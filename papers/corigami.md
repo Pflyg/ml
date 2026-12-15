@@ -57,7 +57,7 @@ Loop extrusion: cohesin extrudes chromatin until it meets convergent **CTCF** si
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Their only input is DNA sequence, which is the same in all cell types, so the output is identical for every cell type. C.Origami adds cell-type-specific CTCF binding and chromatin accessibility tracks as inputs, so changes in these tracks change the prediction. **Keywords:** sequence identical across cell types (1), cell-type-specific inputs CTCF + ATAC (1).
+**Model answer.** Their only input is DNA sequence, which is the same in all cell types, so the output is identical for every cell type. C.Origami adds cell-type-specific CTCF binding and chromatin accessibility tracks as inputs, so changes in these tracks change the prediction. **Keywords:** sequence identical across cell types (1), cell-type-specific inputs CTCF + ATAC (1).
 
 </details>
 
@@ -66,7 +66,7 @@ Their only input is DNA sequence, which is the same in all cell types, so the ou
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Contact frequency decays strongly with distance, so any model reproducing distance decay gets a high global correlation. Stratifying by distance (or using observed/expected) evaluates the cell-specific structure beyond decay. **Keywords:** distance decay dominates (0.75), stratification isolates structure (0.75).
+**Model answer.** Contact frequency decays strongly with distance, so any model reproducing distance decay gets a high global correlation. Stratifying by distance (or using observed/expected) evaluates the cell-specific structure beyond decay. **Keywords:** distance decay dominates (0.75), stratification isolates structure (0.75).
 
 </details>
 
@@ -75,6 +75,6 @@ Contact frequency decays strongly with distance, so any model reproducing distan
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-CRISPR-delete the top-ranked and some low-ranked control elements in the cell line, then perform Hi-C/Micro-C (or 4C on the locus) and compare the measured contact change with the predicted impact score (correlation, precision at top-k), including expression readout of nearby genes. **Keywords:** experimental deletion (0.5), controls (0.5), quantitative comparison metric (0.5).
+**Model answer.** CRISPR-delete the top-ranked and some low-ranked control elements in the cell line, then perform Hi-C/Micro-C (or 4C on the locus) and compare the measured contact change with the predicted impact score (correlation, precision at top-k), including expression readout of nearby genes. **Keywords:** experimental deletion (0.5), controls (0.5), quantitative comparison metric (0.5).
 
 </details>

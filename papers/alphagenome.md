@@ -273,7 +273,7 @@ The same "%" means very different things depending on the metric's floor and cei
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** Attention cost grows as $O(N^2)$ in tokens, so long inputs must be binned. Coarse bins blur base-level features such as splice sites and TF footprints. Enformer uses about 196 kb input with 128 bp output bins. Borzoi uses about 524 kb input with 32 bp bins. Local models (SpliceAI, ChromBPNet) reach 1 bp but see only about 10 kb.
+**Model answer.** **(a)** Attention cost grows as $O(N^2)$ in tokens, so long inputs must be binned. Coarse bins blur base-level features such as splice sites and TF footprints. Enformer uses about 196 kb input with 128 bp output bins. Borzoi uses about 524 kb input with 32 bp bins. Local models (SpliceAI, ChromBPNet) reach 1 bp but see only about 10 kb.
 
 **(b)** Attention runs only at 128 bp (8,192 tokens). A **convolutional decoder with U-Net skip connections** upsamples back to 1 bp and reinjects the encoder's high-resolution features. A pairwise branch at 2,048 bp handles contacts.
 
@@ -294,13 +294,13 @@ The same "%" means very different things depending on the metric's floor and cei
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** $X\in\{0,1\}^{1{,}048{,}576\times4}$ (one-hot A/C/G/T) plus organism ID. $L=2^{20}$ divides cleanly through 7 halvings (128 bp) and further pooling (2,048 bp).
+**Model answer.** **(a)** $X\in\{0,1\}^{1{,}048{,}576\times4}$ (one-hot A/C/G/T) plus organism ID. $L=2^{20}$ divides cleanly through 7 halvings (128 bp) and further pooling (2,048 bp).
 
 **(b)** $2^{20}/128 = 8{,}192$ tokens. $2^{20}/2{,}048 = 512$, so the contact map is $512\times512 = 262{,}144$ entries.
 
 **(c)** $(2^{20})^2/(2^{13})^2 = 2^{14} = 16{,}384\times$ fewer pairs.
 
-**(d)** Advantage: multi-task sharing (modalities regularise each other; one trunk serves both species), while heads keep assay-specific scale and noise. Drawback: new assays or cell types need new or fine-tuned heads, and fixed track sets limit coverage. Negative transfer between modalities is also possible.
+**(d)** The advantage is multi-task learning: a single shared trunk is trained on all modalities and both species at once, so the modalities act as mutual regularisers and the trunk learns representations that generalise, while each head can keep the scale and noise model appropriate to its own assay. The drawback is that the set of output tracks is fixed by the heads, so a new assay or a new cell type requires training or fine-tuning an additional head, and it is also possible for modalities to interfere with one another through negative transfer.
 
 **Grading:** 1 point each. (a) 0.5 shape, 0.5 reason. (b) 0.5 each number. (c) full marks for 16,384 or $128^2$; 0.5 for correct setup with an arithmetic slip. (d) 0.5 advantage, 0.5 drawback.
 
@@ -315,11 +315,11 @@ The same "%" means very different things depending on the metric's floor and cei
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** (1) Pre-training: fold-specific "teacher" models are trained on experimental tracks from human and mouse, with all modalities jointly. (2) Distillation: one student learns to reproduce the teacher ensemble's predictions, including on augmented and mutated sequences that have no experimental labels.
+**Model answer.** **(a)** (1) Pre-training: fold-specific "teacher" models are trained on experimental tracks from human and mouse, with all modalities jointly. (2) Distillation: one student learns to reproduce the teacher ensemble's predictions, including on augmented and mutated sequences that have no experimental labels.
 
 **(b)** $\Delta$ is a small difference between two near-identical inputs, so model noise is a large fraction of it. Ensembling averages out independent model noise (variance ≈ $1/K$). The student gives ensemble quality in **one** pass ($K\times$ cheaper). Because it is trained on perturbed sequences, it learns smooth, consistent behaviour in the neighbourhood of reference sequences, which is exactly where $x_\text{alt}$ lies.
 
-**(c)** Any of: inherits the teachers' systematic biases (it cannot beat their knowledge); confident-but-wrong consistency; extra compute stage; teacher agreement is not ground truth.
+**(c)** The student can only reproduce what the ensemble already represents, so it inherits the teachers' systematic biases and cannot exceed their knowledge. Because distillation makes the student agree with the ensemble everywhere, including where the ensemble is confidently wrong, errors become smooth and consistent rather than visibly noisy, which can make them harder to detect. Distillation also adds a second training stage and its own compute cost, and agreement among teachers is not evidence of correctness.
 
 **Grading**
 
@@ -341,7 +341,7 @@ A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** $\text{LFC}=\log_2(80/320)=\log_2(0.25) = -2$. The alt allele is predicted to reduce G's expression 4-fold (a strong down-regulating effect).
+**Model answer.** **(a)** $\text{LFC}=\log_2(80/320)=\log_2(0.25) = -2$. The alt allele is predicted to reduce G's expression 4-fold (a strong down-regulating effect).
 
 **(b)** Causality uses the unsigned score $\lvert\text{LFC}\rvert$ (any functional effect counts). Direction uses the signed LFC, compared against the sign of the observed eQTL effect.
 
@@ -362,7 +362,7 @@ A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** The AUPRC random baseline equals prevalence (0.005), so 0.06 is about 12× random. That is a real signal, but it still means about 94% false positives at typical operating points. AUROC 0.88 looks excellent only because the huge negative set makes FPR small. Conclusion: useful for *ranking or prioritisation*, not for confident individual calls. Report both metrics and the prevalence.
+**Model answer.** **(a)** The AUPRC random baseline equals prevalence (0.005), so 0.06 is about 12× random. That is a real signal, but it still means about 94% false positives at typical operating points. AUROC 0.88 looks excellent only because the huge negative set makes FPR small. Conclusion: useful for *ranking or prioritisation*, not for confident individual calls. Report both metrics and the prevalence.
 
 **(b)** Sort variants by $\lvert\hat\Delta\rvert$. Recall at sign accuracy is the largest fraction of variants you can call while keeping sign accuracy ≥ a target (for example 80%). It is better because plain sign accuracy over *all* variants is dragged to about 50% by tiny effects. This metric captures the useful operating point: how many direction calls you can trust.
 
@@ -384,16 +384,9 @@ A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** Any two, each with a matching fix:
+**Model answer.** **(a)** One limitation is that the model is trained only on observational data, so its predictions describe statistical associations between sequence and molecular measurements rather than causal effects; this could be addressed by evaluating and fine-tuning the model on interventional data such as CRISPRi enhancer screens and massively parallel reporter assays, which change sequence while holding the rest of the context fixed. A second limitation is that the model can only predict cell types for which training tracks exist and has no native single-cell conditioning, so rare or disease-specific states are inaccessible; this could be addressed by conditioning the model on a cell-state embedding in the manner of scooby and training on single-cell atlases, then evaluating on single-cell eQTLs. Other acceptable pairs include the 1 Mb window and weak effects beyond 100 kb, addressed by longer context through sparse attention or state-space layers together with distal-enhancer CRISPRi benchmarks; poor calibration, addressed by isotonic or temperature calibration on held-out QTLs and by reporting uncertainty; compute cost, addressed by quantisation and caching reference activations; and the lack of validation on personal genomes, addressed by training and testing on individuals with matched genotype and expression data.
 
-- Observational, not causal → evaluate and fine-tune on perturbation data (CRISPRi screens, MPRA).
-- Limited cell types / no single-cell conditioning → condition on cell-state embeddings (scooby-style) and add single-cell atlases.
-- 1 Mb window, weak >100 kb effects → longer context with sparse attention or SSMs; distal-enhancer CRISPRi benchmarks.
-- Calibration → isotonic/temperature calibration on held-out QTLs, uncertainty estimates.
-- Compute → quantisation, caching reference activations.
-- Not validated on personal genomes → train and evaluate on individuals with matched expression.
-
-**(b)** Any of: identical held-out folds/chromosomes for all models (retrain baselines on the same splits and data); remove overlap leakage (variants inside training intervals, shared GTEx samples); evaluate at a matched resolution and context; use LD- and gene-deduplicated variant sets; bootstrap CIs with paired tests; compare to one fixed baseline rather than the "best per task".
+**(b)** The comparison would be fairer if every model were evaluated on identical held-out chromosomes or folds, with the baselines retrained on the same data and splits rather than used as published, so that differences in training data cannot be mistaken for differences in method. Further improvements would be to remove leakage by excluding variants that fall inside any model's training intervals and by accounting for shared GTEx samples, to evaluate all models at a matched resolution and context length, to deduplicate variant sets by linkage disequilibrium and by gene so that correlated variants do not inflate apparent performance, to report bootstrap confidence intervals with paired statistical tests, and to compare against a single fixed baseline rather than the best-performing model per task, since the latter changes the reference point from row to row.
 
 **Grading:** (a) 0.5 per limitation, 0.5 per matching concrete fix (vague fixes like "more data" = 0.25). (b) 1.0 for a specific, justified change.
 

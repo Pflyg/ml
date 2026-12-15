@@ -51,7 +51,7 @@ Read-depth enhancement, cell type annotation, **drug response prediction** (bulk
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Input: a masked expression vector downsampled to depth S, plus tokens S (source total count) and T (target total count). Output: expression of masked genes at depth T, trained with MSE. MLM predicts masked discrete tokens of the same sample; RDA regresses continuous values and links different depths. **Keywords:** downsampling + S/T tokens (1), predict at T / MSE (0.5), contrast with MLM (0.5).
+**Model answer.** Input: a masked expression vector downsampled to depth S, plus tokens S (source total count) and T (target total count). Output: expression of masked genes at depth T, trained with MSE. MLM predicts masked discrete tokens of the same sample; RDA regresses continuous values and links different depths. **Keywords:** downsampling + S/T tokens (1), predict at T / MSE (0.5), contrast with MLM (0.5).
 
 </details>
 
@@ -60,6 +60,6 @@ Input: a masked expression vector downsampled to depth S, plus tokens S (source 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-scBERT: binning discards within-bin magnitude differences (resolution loss). Geneformer: rank encoding discards absolute expression levels and the size of differences between genes, keeping only order. **Keywords:** 0.75 each.
+**Model answer.** scBERT: binning discards within-bin magnitude differences (resolution loss). Geneformer: rank encoding discards absolute expression levels and the size of differences between genes, keeping only order. **Keywords:** 0.75 each.
 
 </details>

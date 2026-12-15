@@ -6,7 +6,7 @@ Each paper page has three parts:
 
 1. **Guide**: a Medium-style walkthrough. Every section notes **what goes into the model and what comes out (with shapes)**, **how each number is computed**, and **the trade-offs behind each model choice and metric**.
 2. **Cheat sheet**: one screen of formulas, numbers and "gotchas" for review.
-3. **Practice exam**: an ML4G-style exam (about 20–22 points, 5–6 multi-part questions). Every question has a collapsible model answer and grading rubric.
+3. **Practice exam**: ML4G-style questions with a collapsible model answer and grading rubric. Every model answer is written as **complete sentences that you can copy and paste straight into an exam**, followed by the grading keywords and their point values.
 
 ## Exam focus
 
@@ -21,13 +21,14 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
 
 ## Start here
 
-- **[All papers (searchable overview)](papers/index.md)**: 23 papers grouped by lecture, with the concepts most likely to be examined. Type in the *Find on page* box to filter the table.
+- **[All papers (searchable overview)](papers/index.md)**: 50 papers grouped by lecture, with the concepts most likely to be examined. Type in the *Find on page* box to filter the table.
 - **[Exam playbook + metrics glossary](exam-playbook.md)**: the six question types from the 2024 SpatialGlue exam, an answer template, an open-internet workflow and a fairness checklist.
 - **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + full practice exam).
 
 ## Searching
 
-- **Across all papers:** the search box at the top of the sidebar indexes every page, down to every heading level.
+- **Sidebar filter:** the box at the top of the sidebar narrows the alphabetical paper list as you type. It matches the paper name and that page's keywords, shows how many pages match, and Enter opens the first hit. Esc clears it.
+- **Across all papers:** the search box below it indexes every page, down to every heading level.
 - **Within a page:** the **Find on page** bar at the top of each page highlights all matches. Enter / Shift+Enter jumps between them, and collapsed model answers open automatically when they contain a hit. Esc clears the search.
 - Each page starts with a **Keywords** line, so searching an acronym (e.g. `FOSCTTM`, `Moran`, `ZINB`) lands on the right paper.
 

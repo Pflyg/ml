@@ -46,7 +46,7 @@ $$K_{ij} = \exp\!\left(-\left(\frac{d_{ij}}{\sigma_i}\right)^2\right)$$
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Build a kNN affinity graph with an adaptive Gaussian kernel, row-normalise it to a Markov matrix $M$, and multiply the data by $M^t$. Each value becomes a diffusion-weighted average over neighbours. $t$ sets how far information spreads; too large oversmooths. **Keywords:** affinity/kernel (0.5), Markov normalisation (0.5), $M^tX$ (0.5), t trade-off (0.5).
+**Model answer.** Build a kNN affinity graph with an adaptive Gaussian kernel, row-normalise it to a Markov matrix $M$, and multiply the data by $M^t$. Each value becomes a diffusion-weighted average over neighbours. $t$ sets how far information spreads; too large oversmooths. **Keywords:** affinity/kernel (0.5), Markov normalisation (0.5), $M^tX$ (0.5), t trade-off (0.5).
 
 </details>
 
@@ -55,6 +55,6 @@ Build a kNN affinity graph with an adaptive Gaussian kernel, row-normalise it to
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Imputed values are averages over neighbours, so they are not independent. Variance shrinks and correlations are induced, which inflates test statistics and produces false positives. Use raw counts with count models for DE. **Keywords:** dependence/smoothing (0.75), inflated significance (0.75).
+**Model answer.** Imputed values are averages over neighbours, so they are not independent. Variance shrinks and correlations are induced, which inflates test statistics and produces false positives. Use raw counts with count models for DE. **Keywords:** dependence/smoothing (0.75), inflated significance (0.75).
 
 </details>

@@ -53,7 +53,7 @@ Held-out genes differ in many correlated features (GC content, CpG islands, gene
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Endogenous genes differ in many correlated sequence and context features, so the model may exploit correlates rather than causal elements. Evolution-generated variation is confounded. Causal claims need interventions that change sequence while holding everything else constant (MPRA, CRISPRi, saturation mutagenesis). **Keywords:** confounded / correlated features (0.5), observational = between-gene variation (0.5), interventions needed (0.5).
+**Model answer.** Endogenous genes differ in many correlated sequence and context features, so the model may exploit correlates rather than causal elements. Evolution-generated variation is confounded. Causal claims need interventions that change sequence while holding everything else constant (MPRA, CRISPRi, saturation mutagenesis). **Keywords:** confounded / correlated features (0.5), observational = between-gene variation (0.5), interventions needed (0.5).
 
 </details>
 
@@ -62,6 +62,6 @@ Endogenous genes differ in many correlated sequence and context features, so the
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Enformer's signal comes mostly from the TSS-proximal ~⅓ of its input; distal enhancer and eQTL effects are underweighted with no distance trend; promoter-only variance dominates predictions (90%). Alternative explanations: more parameters, attention architecture, multi-task/multi-species training data. **Keywords:** proximal signal (0.5), distal underestimation (0.5), alternative explanations (1).
+**Model answer.** Enformer's signal comes mostly from the TSS-proximal ~⅓ of its input; distal enhancer and eQTL effects are underweighted with no distance trend; promoter-only variance dominates predictions (90%). Alternative explanations: more parameters, attention architecture, multi-task/multi-species training data. **Keywords:** proximal signal (0.5), distal underestimation (0.5), alternative explanations (1).
 
 </details>

@@ -54,7 +54,7 @@ Four datasets, all cancer cell lines; original QC not re-done (some failed pertu
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Fig. 1a measures expression error: double perturbations have large effects (≈ the sum of singles), and predicting control ignores them, so the error is large. Fig. 1c measures detection of deviations from additivity: most true interactions are buffering. "No change" implies an effect much smaller than additive for every pair, so it labels everything as a buffering interaction and recovers many true buffering pairs, while other models predict near-additive and miss them. **Keywords:** different targets (absolute vs deviation) (1), buffering prevalence (1).
+**Model answer.** Fig. 1a measures expression error: double perturbations have large effects (≈ the sum of singles), and predicting control ignores them, so the error is large. Fig. 1c measures detection of deviations from additivity: most true interactions are buffering. "No change" implies an effect much smaller than additive for every pair, so it labels everything as a buffering interaction and recovers many true buffering pairs, while other models predict near-additive and miss them. **Keywords:** different targets (absolute vs deviation) (1), buffering prevalence (1).
 
 </details>
 
@@ -63,6 +63,6 @@ Fig. 1a measures expression error: double perturbations have large effects (≈ 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The pretrained embeddings carry some useful information (the linear model matches the models' own complex decoders), but atlas pretraining gives little benefit over random/PCA embeddings. Pretraining on related **perturbation** data (Replogle) helped most. The value is in task-relevant data, not atlas scale. **Keywords:** linear ≥ decoders (0.5), atlas ≈ random (0.5), perturbation pretraining helps (0.5).
+**Model answer.** The pretrained embeddings carry some useful information (the linear model matches the models' own complex decoders), but atlas pretraining gives little benefit over random/PCA embeddings. Pretraining on related **perturbation** data (Replogle) helped most. The value is in task-relevant data, not atlas scale. **Keywords:** linear ≥ decoders (0.5), atlas ≈ random (0.5), perturbation pretraining helps (0.5).
 
 </details>

@@ -59,7 +59,7 @@ $B$: bulk (genes × samples); $S$: signatures (genes × cell types); $P$: propor
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-(1) Dissociation/capture bias: scRNA-seq proportions don't reflect true tissue composition (fragile cells lost, immune cells over-captured). (2) Spatial heterogeneity: bulk and single-cell come from different pieces with different compositions. Also: different technologies and protocols. **Keywords:** 1 point each with explanation.
+**Model answer.** (1) Dissociation/capture bias: scRNA-seq proportions don't reflect true tissue composition (fragile cells lost, immune cells over-captured). (2) Spatial heterogeneity: bulk and single-cell come from different pieces with different compositions. Also: different technologies and protocols. **Keywords:** 1 point each with explanation.
 
 </details>
 
@@ -68,6 +68,6 @@ $B$: bulk (genes × samples); $S$: signatures (genes × cell types); $P$: propor
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The factorisation $B=SP$ is invariant to $S\to SQ$, $P\to Q^{-1}P$ whenever both stay non-negative (scaling, permutation, rotation inside the cone). The objective is non-convex with multiple local optima; results depend on initialisation. Constraints (sum-to-one, sparsity, simplex vertices) reduce the ambiguity. **Keywords:** invariance with Q (0.75), non-convex / initialisation (0.5), fixes (0.25).
+**Model answer.** The factorisation $B=SP$ is invariant to $S\to SQ$, $P\to Q^{-1}P$ whenever both stay non-negative (scaling, permutation, rotation inside the cone). The objective is non-convex with multiple local optima; results depend on initialisation. Constraints (sum-to-one, sparsity, simplex vertices) reduce the ambiguity. **Keywords:** invariance with Q (0.75), non-convex / initialisation (0.5), fixes (0.25).
 
 </details>

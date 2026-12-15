@@ -58,7 +58,7 @@
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Genes form an unordered set, so instead of causal left-to-right masking, scGPT randomly splits genes into known and unknown and uses an attention mask where unknown tokens attend only to known ones. It predicts their values (MSE), optionally iteratively adding confident predictions. **Keywords:** no order (0.5), known/unknown split + attention mask (1), MSE on values / iterative (0.5).
+**Model answer.** Genes form an unordered set, so instead of causal left-to-right masking, scGPT randomly splits genes into known and unknown and uses an attention mask where unknown tokens attend only to known ones. It predicts their values (MSE), optionally iteratively adding confident predictions. **Keywords:** no order (0.5), known/unknown split + attention mask (1), MSE on values / iterative (0.5).
 
 </details>
 
@@ -67,6 +67,6 @@ Genes form an unordered set, so instead of causal left-to-right masking, scGPT r
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Absolute counts depend on sequencing depth and batch. Within-cell quantile bins make the representation relative and robust to scaling differences across datasets. Trade-off: loses magnitude resolution. **Keywords:** depth/batch robustness (1), resolution loss (0.5).
+**Model answer.** Absolute counts depend on sequencing depth and batch. Within-cell quantile bins make the representation relative and robust to scaling differences across datasets. Trade-off: loses magnitude resolution. **Keywords:** depth/batch robustness (1), resolution loss (0.5).
 
 </details>

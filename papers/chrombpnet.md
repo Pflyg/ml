@@ -64,7 +64,7 @@ $$
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-In background regions there is little regulatory signal, so the coverage pattern reflects the enzyme's sequence preference. A low-capacity model trained there learns bias, not TF motifs. Evidence: Tn5 motif disappears from the TF model's contributions after correction; no footprints at a non-expressed TF's motifs (GATA1 in GM12878). **Keywords:** background / non-peak (0.5), enzyme preference not TF (0.5), frozen + residual (0.5), evidence (0.5).
+**Model answer.** In background regions there is little regulatory signal, so the coverage pattern reflects the enzyme's sequence preference. A low-capacity model trained there learns bias, not TF motifs. Evidence: Tn5 motif disappears from the TF model's contributions after correction; no footprints at a non-expressed TF's motifs (GATA1 in GM12878). **Keywords:** background / non-peak (0.5), enzyme preference not TF (0.5), frozen + residual (0.5), evidence (0.5).
 
 </details>
 
@@ -73,7 +73,7 @@ In background regions there is little regulatory signal, so the coverage pattern
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-logFC = $\log_2$ ratio of predicted total counts alt/ref; signed by construction. JSD = divergence between normalised base-level profiles; ≥0, so unsigned. It captures shape changes (footprint loss) at constant total; it can be given logFC's sign. **Keywords:** both definitions (1), logFC signed (0.5), JSD gets sign from logFC / combined IES-IPS (0.5).
+**Model answer.** logFC = $\log_2$ ratio of predicted total counts alt/ref; signed by construction. JSD = divergence between normalised base-level profiles; ≥0, so unsigned. It captures shape changes (footprint loss) at constant total; it can be given logFC's sign. **Keywords:** both definitions (1), logFC signed (0.5), JSD gets sign from logFC / combined IES-IPS (0.5).
 
 </details>
 
@@ -82,6 +82,6 @@ logFC = $\log_2$ ratio of predicted total counts alt/ref; signed by construction
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Any of: Enformer was re-scored by the authors (choice of window affects ranking); dsQTLs come from LCLs, matching the ChromBPNet training cell type; read depth (572M reads) is far above typical data; local variants only, not distal effects; few benchmark sets. **Keywords:** specific confounder (1), which part of the claim it weakens (0.5).
+**Model answer.** The strongest objection is that Enformer's scores were recomputed by the authors over a local window rather than used as originally published, so the comparison depends on a scoring choice made by the people proposing the competing method, and a different window would change the ranking. Other valid objections are that the dsQTL benchmark comes from lymphoblastoid cell lines that match ChromBPNet's training cell type, that the headline result uses an unusually deep dataset of 572 million reads whereas performance falls substantially at realistic depths, that only local variants are tested so the evaluation ignores the distal effects Enformer was designed for, and that the number of benchmark sets is small. **Keywords:** specific confounder (1), which part of the claim it weakens (0.5).
 
 </details>

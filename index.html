@@ -30,6 +30,14 @@
     mark.pf-hit { background: #fff3a3; padding: 0; }
     mark.pf-hit.pf-current { background: #ffb347; }
     tr.pf-hidden { display: none; }
+
+    /* Sidebar filter box */
+    .sb-filter { padding: 0 20px 6px; }
+    .sb-filter input { width: 100%; box-sizing: border-box; padding: .45em .6em; font-size: 14px;
+                       border: 1px solid #ddd; border-radius: 4px; outline: none; }
+    .sb-filter input:focus { border-color: #42b983; }
+    .sb-filter .sb-count { display: block; font-size: 12px; color: #999; margin-top: 4px; }
+    .sidebar li.sb-hidden, .sidebar p.sb-hidden { display: none; }
   </style>
 </head>
 <body>
@@ -126,6 +134,87 @@
       });
     }
 
+    /* ---------- Sidebar filter: type to narrow the A–Z list. Matches the link text and,
+       for paper pages, the keywords line of the page (fetched lazily once). */
+    function sidebarFilterPlugin(hook) {
+      var kwCache = null, kwPromise = null;
+
+      function pageOf(a) {                      /* "#/papers/akita?id=x" -> "papers/akita" */
+        var href = a.getAttribute('href') || '';
+        var m = href.match(/^#\/([^?]+)/);
+        return m && m[1] ? m[1] : null;
+      }
+
+      function loadKeywords(items) {
+        if (kwPromise) return kwPromise;
+        kwCache = {};
+        kwPromise = Promise.all(items.map(function (it) {
+          var page = it.page;
+          if (!page) return Promise.resolve();
+          return fetch(page + '.md').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+            if (!t) return;
+            var kw = (t.match(/\*\*Keywords:\*\*([^\n]*)/) || [])[1] || '';
+            var h1 = (t.match(/^#\s+([^\n]+)/m) || [])[1] || '';
+            kwCache[page] = (h1 + ' ' + kw).toLowerCase();
+          }).catch(function () {});
+        }));
+        return kwPromise;
+      }
+
+      hook.doneEach(function () {
+        var sidebar = document.querySelector('.sidebar-nav') || document.querySelector('.sidebar');
+        if (!sidebar || sidebar.querySelector('.sb-filter')) return;
+
+        var box = document.createElement('div');
+        box.className = 'sb-filter';
+        box.innerHTML = '<input type="search" placeholder="Filter papers…" aria-label="Filter the paper list">' +
+                        '<span class="sb-count"></span>';
+        sidebar.insertBefore(box, sidebar.firstChild);
+
+        var input = box.querySelector('input'), count = box.querySelector('.sb-count');
+
+        /* Only real page links, not the heading anchors Docsify injects for the open page.
+           A heading anchor's href carries "?id=", and its <li> sits inside the active item. */
+        var items = [].slice.call(sidebar.querySelectorAll('li a'))
+          .filter(function (a) { return (a.getAttribute('href') || '').indexOf('?id=') === -1; })
+          .map(function (a) { return { a: a, li: a.closest('li'), page: pageOf(a) }; })
+          .filter(function (it) { return it.li; });
+
+        function apply() {
+          var q = input.value.trim().toLowerCase();
+          if (!q) {
+            [].forEach.call(sidebar.querySelectorAll('.sb-hidden'), function (el) { el.classList.remove('sb-hidden'); });
+            count.textContent = ''; return;
+          }
+          var shown = 0;
+          items.forEach(function (it) {
+            var hay = it.a.textContent.toLowerCase() + ' ' + ((kwCache && it.page && kwCache[it.page]) || '');
+            var hit = hay.indexOf(q) !== -1;
+            it.li.classList.toggle('sb-hidden', !hit);
+            if (hit) shown++;
+          });
+          count.textContent = shown + ' of ' + items.length + ' pages';
+        }
+
+        var timer;
+        input.addEventListener('input', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            apply();
+            loadKeywords(items).then(apply);   /* refine once keywords are available */
+          }, 150);
+        });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') { input.value = ''; apply(); }
+          if (e.key === 'Enter') {
+            for (var i = 0; i < items.length; i++) {
+              if (!items[i].li.classList.contains('sb-hidden') && items[i].page) { items[i].a.click(); break; }
+            }
+          }
+        });
+      });
+    }
+
     window.$docsify = {
       name: 'ML4G Paper Notes',
       repo: '',
@@ -141,7 +230,7 @@
         placeholder: 'Search all papers (metrics, methods, terms)…',
         noData: 'No results. Try a shorter term.'
       },
-      plugins: [pageFindPlugin]
+      plugins: [pageFindPlugin, sidebarFilterPlugin]
     };
   </script>
 

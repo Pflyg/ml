@@ -51,7 +51,7 @@ Gradient × input, attention weights, and in silico mutagenesis (ISM) highlight 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The architecture *can* use distal sequence, but training on observational genome-wide data gives few distal regulatory examples among many candidate elements (class imbalance grows with distance). The loss is dominated by promoter-proximal signal, so learned attention to distal elements is weak. The receptive field is an upper bound, not the effective use. **Keywords:** capacity ≠ use (0.5), class imbalance / few examples (1), promoter-dominated signal (0.5).
+**Model answer.** The architecture *can* use distal sequence, but training on observational genome-wide data gives few distal regulatory examples among many candidate elements (class imbalance grows with distance). The loss is dominated by promoter-proximal signal, so learned attention to distal elements is weak. The receptive field is an upper bound, not the effective use. **Keywords:** capacity ≠ use (0.5), class imbalance / few examples (1), promoter-dominated signal (0.5).
 
 </details>
 
@@ -60,6 +60,6 @@ The architecture *can* use distal sequence, but training on observational genome
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-ABC uses measured H3K27ac/DNase plus Hi-C contact in the cell type, while Enformer uses only sequence, so matching it is impressive. Fairness: Enformer was trained on tracks from K562-type cells used in the CRISPRi screens (cell-type match), and the evaluation set is small and biased toward proximal enhancers. **Keywords:** sequence-only vs experimental inputs (0.5), small biased set / cell-type overlap (1).
+**Model answer.** ABC uses measured H3K27ac/DNase plus Hi-C contact in the cell type, while Enformer uses only sequence, so matching it is impressive. Fairness: Enformer was trained on tracks from K562-type cells used in the CRISPRi screens (cell-type match), and the evaluation set is small and biased toward proximal enhancers. **Keywords:** sequence-only vs experimental inputs (0.5), small biased set / cell-type overlap (1).
 
 </details>

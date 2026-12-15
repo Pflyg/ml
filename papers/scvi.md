@@ -58,7 +58,7 @@ Reconstruction = ZINB log-likelihood on raw counts (no log transform). The KL te
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-ELBO = E_q[log ZINB(x | ℓρ(z,s), θ, π)] − KL(q(z|x,s)‖N(0,I)) − KL(q(ℓ|x,s)‖LogNormal). Reconstruction keeps the latent informative about counts; KL regularises toward the prior (smooth, generative latent). Batch is conditioned in the decoder to remove it from $z$. **Keywords:** ZINB reconstruction (0.75), KL terms (0.75), batch conditioning (0.5).
+**Model answer.** ELBO = E_q[log ZINB(x | ℓρ(z,s), θ, π)] − KL(q(z|x,s)‖N(0,I)) − KL(q(ℓ|x,s)‖LogNormal). Reconstruction keeps the latent informative about counts; KL regularises toward the prior (smooth, generative latent). Batch is conditioned in the decoder to remove it from $z$. **Keywords:** ZINB reconstruction (0.75), KL terms (0.75), batch conditioning (0.5).
 
 </details>
 
@@ -67,6 +67,6 @@ ELBO = E_q[log ZINB(x | ℓρ(z,s), θ, π)] − KL(q(z|x,s)‖N(0,I)) − KL(q(
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The decoder can explain batch-specific shifts using $s$, so the encoder doesn't need to store batch information in $z$. The KL pressure removes redundant information, making $z$ more batch-invariant. **Keywords:** decoder explains batch (0.5), z batch-free (0.5).
+**Model answer.** The decoder can explain batch-specific shifts using $s$, so the encoder doesn't need to store batch information in $z$. The KL pressure removes redundant information, making $z$ more batch-invariant. **Keywords:** decoder explains batch (0.5), z batch-free (0.5).
 
 </details>

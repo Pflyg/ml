@@ -50,7 +50,7 @@ Cell-line mixtures (Jurkat/293T: known truth), PBMC across technologies (10x 3�
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The penalty term $\sum R\log(O/E)$ increases the objective when a cluster's batch composition deviates from the global expectation, so soft assignments favour batch-diverse clusters. Too-high θ forces mixing even when batches truly contain different cell types, merging distinct populations (over-correction; cLISI rises). **Keywords:** O/E batch diversity (1), over-correction with unequal composition (1).
+**Model answer.** The penalty term $\sum R\log(O/E)$ increases the objective when a cluster's batch composition deviates from the global expectation, so soft assignments favour batch-diverse clusters. Too-high θ forces mixing even when batches truly contain different cell types, merging distinct populations (over-correction; cLISI rises). **Keywords:** O/E batch diversity (1), over-correction with unequal composition (1).
 
 </details>
 
@@ -59,6 +59,6 @@ The penalty term $\sum R\log(O/E)$ increases the objective when a cluster's batc
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-iLISI rewards mixing and could be maximised by destroying biology. cLISI checks that cell types stay separated. Together they measure the batch-removal vs bio-conservation trade-off. **Keywords:** over-correction (0.5), trade-off (0.5).
+**Model answer.** iLISI rewards mixing and could be maximised by destroying biology. cLISI checks that cell types stay separated. Together they measure the batch-removal vs bio-conservation trade-off. **Keywords:** over-correction (0.5), trade-off (0.5).
 
 </details>

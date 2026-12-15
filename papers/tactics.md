@@ -232,7 +232,7 @@ $$
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** It discards genes with complex evolutionary histories (duplications → one-to-many or many-to-many), which are often the genes that drive cell-type specialisation. It also loses information that discriminates fine types.
+**Model answer.** **(a)** Restricting the analysis to one-to-one orthologs discards every gene whose evolutionary history involved duplication, because such genes have one-to-many or many-to-many relationships between species and are therefore excluded. These are often exactly the genes whose divergence underlies the functional specialisation of cell types, so the remaining gene set is biased towards conserved housekeeping functions and loses much of the information needed to distinguish closely related cell types.
 
 **(b)** ProtBERT embeds each residue in 1,024-d. Mean-pooling gives one 1,024-d vector per protein. Cosine distance is computed for every cross-species pair. Pairs with $d\le0.005$ are kept, with at most the 5 nearest per gene, restricted so at least one gene is among the 2,000 HVGs. The result is a weighted bipartite graph.
 
@@ -253,7 +253,7 @@ A marmoset gene $m$ matches human genes $h_1, h_2, h_3$ with weights 0.5, 0.3 an
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** $\dfrac{0.5(1.0)+0.3(3.0)+0.2(-2.0)}{0.5+0.3+0.2} = \dfrac{0.5+0.9-0.4}{1.0} = 1.0$
+**Model answer.** **(a)** $\dfrac{0.5(1.0)+0.3(3.0)+0.2(-2.0)}{0.5+0.3+0.2} = \dfrac{0.5+0.9-0.4}{1.0} = 1.0$
 
 **(b)** Paralogs that sub- or neofunctionalised: $h_2$ may be expressed in a different cell type than $m$'s true counterpart, so averaging mixes unrelated signals. Another case: a gene lost or pseudogenised in one lineage.
 
@@ -272,9 +272,9 @@ A marmoset gene $m$ matches human genes $h_1, h_2, h_3$ with weights 0.5, 0.3 an
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** Shared encoder: Linear → ReLU (64) → Linear (32). Per-species heads: Linear + softmax over that species' types. Sharing creates a common embedding, so a classifier trained on A can be applied to B. Separate heads allow different label sets per species.
+**Model answer.** **(a)** The network consists of a shared encoder, made of a linear layer with a ReLU activation producing a 64-dimensional representation followed by a second linear layer producing a 32-dimensional cell embedding, and of one classification head per species, each a linear layer with a softmax over that species' own cell types. The encoder is shared so that both species are mapped into a common embedding space, which is what makes it possible to apply a classifier trained on one species to the cells of the other. The heads are species-specific because the two datasets have different label sets, and a single head could not output the types of both species.
 
-**(b)** Label smoothing: softer probabilities and less overconfidence, which matters because the method reads assignment fractions. Class weights: up-weight poorly classified (often rare) types. Alignment: MSE to the mean of 20 nearest cross-species neighbours pulls corresponding populations together, improving transfer.
+**(b)** Label smoothing replaces the hard one-hot target with a distribution that puts a small amount of probability on the other classes, which prevents the classifier from becoming overconfident; this matters here because the matching step reads the fractions of cells assigned to each type rather than only the top prediction. The accuracy-based class weights are recomputed each epoch so that cell types which are currently classified poorly, typically the rare ones, contribute more to the loss and are not ignored. The alignment loss is a mean squared error between each cell's features and the average features of its twenty nearest cross-species neighbours, which pulls corresponding populations from the two species towards each other and so improves the transfer of labels between them.
 
 **(c)** Nearest neighbours are computed in an imperfect space. Early wrong neighbours (for example for species-specific types) can pull non-corresponding types together and reinforce false matches. It can also over-mix, erasing real species differences.
 
@@ -305,7 +305,7 @@ Directional assignment fractions for three human types (rows) and three mouse ty
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** Element-wise average:
+**Model answer.** **(a)** Element-wise average:
 
 | | M1 | M2 | M3 |
 |---|---|---|---|
@@ -331,7 +331,7 @@ Recall: H1–M1 0.85 is max of row (yes) and column (yes) ✓. H2–M2 0.60: row
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**(a)** Labels and correspondences were defined in a feature space built from BLAST one-to-one genes, so methods using the same genes (Seurat, the BLAST ablation) are favoured. TACTiCS's advantage is likely *underestimated*, while circularity could inflate BLAST-based baselines.
+**Model answer.** **(a)** Labels and correspondences were defined in a feature space built from BLAST one-to-one genes, so methods using the same genes (Seurat, the BLAST ablation) are favoured. TACTiCS's advantage is likely *underestimated*, while circularity could inflate BLAST-based baselines.
 
 **(b)** Examples: a confidence threshold on max softmax or an energy score, marking low-confidence cells "unknown"; an extra "other" class trained with outlier exposure; reconstruction error from an autoencoder; reciprocal-match margin below a threshold. Evaluate by treating species-specific cells (mouse Meis2, Peri, SMC; "NA" cells) as positives and reporting AUROC/AUPRC for detection, plus accuracy on shared types at a fixed rejection rate.
 

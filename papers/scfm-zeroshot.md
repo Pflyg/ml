@@ -55,7 +55,7 @@
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Clustering: AvgBIO = mean(ARI, NMI, ASW). Batch integration: batch silhouette + PCR → Average Batch Score. Reconstruction: MSE / rank correlation vs mean predictor. Baselines HVG, scVI, Harmony on 5 datasets. **Keywords:** tasks (0.75), metric definitions (1), baselines (0.25).
+**Model answer.** Clustering: AvgBIO = mean(ARI, NMI, ASW). Batch integration: batch silhouette + PCR → Average Batch Score. Reconstruction: MSE / rank correlation vs mean predictor. Baselines HVG, scVI, Harmony on 5 datasets. **Keywords:** tasks (0.75), metric definitions (1), baselines (0.25).
 
 </details>
 
@@ -64,6 +64,6 @@ Clustering: AvgBIO = mean(ARI, NMI, ASW). Batch integration: batch silhouette + 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Against: baselines are trained on the target data with batch labels, scFMs not. For: zero-shot generality is the advertised value; baselines reflect realistic cheap practice. Bonus: propose post-hoc batch correction on scFM embeddings. **Keywords:** 0.75 each.
+**Model answer.** One argument against fairness is that scVI and Harmony are trained directly on each target dataset and are additionally given the batch labels, whereas the foundation models see neither the dataset nor the batch structure, so the comparison contrasts a supervised, dataset-specific fit with a fully zero-shot one. One argument in favour of fairness is that general-purpose, label-free representations are precisely what foundation models are claimed to provide, and discovery settings in which labels are unknown are the situation where that claim matters, while scVI and Harmony are cheap enough to train that they represent realistic practice. A good answer adds that the cleanest resolution is to apply a post-hoc batch correction such as Harmony on top of the foundation-model embeddings, which separates the question of representation quality from the question of access to batch information. **Keywords:** 0.75 each.
 
 </details>

@@ -41,7 +41,7 @@ Compared to MOFA+, totalVI and RNA- or ADT-only analysis. WNN gives better separ
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Intuition: trust the modality that best predicts the cell's local neighbourhood. Formally: per cell, predict its profile in modality m from neighbours in m (within) and in the other modality (cross); convert errors to kernel affinities with local bandwidth; weights = softmax over modalities of within/cross affinity ratios; WNN similarity = weighted sum of modality similarities. **Keywords:** intuition (0.5), within vs cross prediction (0.75), softmax/weighted sum (0.75).
+**Model answer.** Intuitively, each cell should trust the modality that best describes its own local neighbourhood, so a T cell whose subtype is resolved by surface protein receives a high protein weight while a cell distinguished mainly by transcription receives a high RNA weight. Formally, for every cell and every modality the method predicts that cell's profile twice: once by averaging its nearest neighbours within the same modality, and once by averaging the cells that are its nearest neighbours in the other modality. The two prediction errors are converted into affinities with an exponential kernel whose bandwidth is set by the cell's own distance to its nearest neighbours, and the modality weights are obtained as a softmax over the ratio of the within-modality to the cross-modality affinity. The final weighted-nearest-neighbour similarity between two cells is then the sum of each modality's similarity multiplied by that cell's weight for that modality, and the weights sum to one. **Keywords:** intuition (0.5), within vs cross prediction (0.75), softmax/weighted sum (0.75).
 
 </details>
 
@@ -50,6 +50,6 @@ Intuition: trust the modality that best predicts the cell's local neighbourhood.
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Direct neighbours across datasets are dominated by batch/technology differences. CCA projects both into a space of maximal shared correlation, so biological states align and mutual nearest neighbours become meaningful anchors. **Keywords:** batch dominates raw space (0.5), shared correlated axes (0.5), MNN anchors (0.5).
+**Model answer.** Direct neighbours across datasets are dominated by batch/technology differences. CCA projects both into a space of maximal shared correlation, so biological states align and mutual nearest neighbours become meaningful anchors. **Keywords:** batch dominates raw space (0.5), shared correlated axes (0.5), MNN anchors (0.5).
 
 </details>

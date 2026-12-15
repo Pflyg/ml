@@ -51,7 +51,7 @@
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-MSA rep: per-sequence, per-residue features capturing evolutionary variation (co-evolution). Pair rep: relationships between residue pairs (distances, contacts). Triangle updates update pair $(i,j)$ via a third residue $k$, which enforces geometric consistency (if i is near k and k near j, constraints follow), approximating the triangle inequality. **Keywords:** MSA = evolution/co-evolution (0.5), pair = residue–residue geometry (0.5), triangle consistency via third residue (1).
+**Model answer.** MSA rep: per-sequence, per-residue features capturing evolutionary variation (co-evolution). Pair rep: relationships between residue pairs (distances, contacts). Triangle updates update pair $(i,j)$ via a third residue $k$, which enforces geometric consistency (if i is near k and k near j, constraints follow), approximating the triangle inequality. **Keywords:** MSA = evolution/co-evolution (0.5), pair = residue–residue geometry (0.5), triangle consistency via third residue (1).
 
 </details>
 
@@ -60,6 +60,6 @@ MSA rep: per-sequence, per-residue features capturing evolutionary variation (co
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Plain coordinate differences depend on global rotation/translation; RMSD needs superposition and is dominated by large domains. FAPE measures errors in local residue frames, so it is invariant to global orientation and sensitive to local geometry, including chirality. **Keywords:** invariance (0.75), local frames / no superposition (0.75).
+**Model answer.** Plain coordinate differences depend on global rotation/translation; RMSD needs superposition and is dominated by large domains. FAPE measures errors in local residue frames, so it is invariant to global orientation and sensitive to local geometry, including chirality. **Keywords:** invariance (0.75), local frames / no superposition (0.75).
 
 </details>

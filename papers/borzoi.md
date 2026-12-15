@@ -59,7 +59,7 @@ An ensemble of 4 replicates gave small gains (bin-level r 0.74 → 0.75; gene-le
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Downsample with convolutions to 128 bp, run transformers there (4,096 tokens, feasible), then a U-Net decoder upsamples to 32 bp with skip connections that reinject high-resolution encoder features. Attention at 32 bp would be 16,384 tokens, quadratically too much memory. **Keywords:** attention at coarse level (0.5), U-Net upsampling + skips (0.5), quadratic memory argument with numbers (1).
+**Model answer.** Downsample with convolutions to 128 bp, run transformers there (4,096 tokens, feasible), then a U-Net decoder upsamples to 32 bp with skip connections that reinject high-resolution encoder features. Attention at 32 bp would be 16,384 tokens, quadratically too much memory. **Keywords:** attention at coarse level (0.5), U-Net upsampling + skips (0.5), quadratic memory argument with numbers (1).
 
 </details>
 
@@ -68,6 +68,6 @@ Downsample with convolutions to 128 bp, run transformers there (4,096 tokens, fe
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Gradients are local linear approximations, evaluated off-simplex. ISM measures actual discrete changes. Redundant/buffered motifs show low ISM but non-zero gradients; non-linear saturation; gradient noise. **Keywords:** linear approximation (0.5), off-simplex (0.5), redundancy/saturation (0.5).
+**Model answer.** Gradients are local linear approximations, evaluated off-simplex. ISM measures actual discrete changes. Redundant/buffered motifs show low ISM but non-zero gradients; non-linear saturation; gradient noise. **Keywords:** linear approximation (0.5), off-simplex (0.5), redundancy/saturation (0.5).
 
 </details>

@@ -58,7 +58,7 @@ Linear decoders limit capacity; performance drops below ~1,000 cells; imputed va
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The discriminator objective drives the *marginal* embedding distributions to match (JS divergence). With different cell-type proportions, matching marginals requires mapping some cells of abundant types onto other types' regions: wrong correspondence. Fix: reweight cells to balance cluster/cell-type proportions across layers (iteratively estimated), then align. **Keywords:** marginal matching (0.75), proportions → forced mismatch (0.75), reweighting (0.5).
+**Model answer.** The discriminator objective drives the *marginal* embedding distributions to match (JS divergence). With different cell-type proportions, matching marginals requires mapping some cells of abundant types onto other types' regions: wrong correspondence. Fix: reweight cells to balance cluster/cell-type proportions across layers (iteratively estimated), then align. **Keywords:** marginal matching (0.75), proportions → forced mismatch (0.75), reweighting (0.5).
 
 </details>
 
@@ -67,6 +67,6 @@ The discriminator objective drives the *marginal* embedding distributions to mat
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Nodes = genes, peaks, methylation features. Positive edges peak → gene if the peak overlaps the gene body or promoter (optionally distance-weighted within 150 kb). Negative edges methylation → gene. Weights in (0,1], self-loops. **Keywords:** nodes (0.25), peak–gene rule (0.5), signed methylation edges (0.5), weights (0.25).
+**Model answer.** Nodes = genes, peaks, methylation features. Positive edges peak → gene if the peak overlaps the gene body or promoter (optionally distance-weighted within 150 kb). Negative edges methylation → gene. Weights in (0,1], self-loops. **Keywords:** nodes (0.25), peak–gene rule (0.5), signed methylation edges (0.5), weights (0.25).
 
 </details>

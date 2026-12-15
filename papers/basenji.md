@@ -45,7 +45,7 @@
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Dilation spaces kernel taps, so the receptive field doubles per layer (exponential growth) without pooling away resolution or adding many parameters. The limit: still a finite (~40 kb) window and fixed, content-independent interactions; attention gives content-dependent long-range interactions. **Keywords:** exponential receptive field (0.5), cheap / resolution preserved (0.5), limit (0.5).
+**Model answer.** Dilated convolutions space out the positions that each kernel reads, so stacking layers with doubling dilation rates makes the receptive field grow exponentially with depth while the number of parameters grows only linearly, and unlike repeated pooling this does not reduce the output resolution. Their limit is that the receptive field is still finite, roughly forty kilobases in Basenji, and that the interactions they encode are fixed by the architecture rather than by the input, so every position combines information from its neighbours in the same way. Self-attention, as used in Enformer, instead computes interaction weights from the content of the sequence itself, which is what allows a specific enhancer to act on a specific distant promoter. **Keywords:** exponential receptive field (0.5), cheap / resolution preserved (0.5), limit (0.5).
 
 </details>
 
@@ -54,6 +54,6 @@ Dilation spaces kernel taps, so the receptive field doubles per layer (exponenti
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-The targets are read counts (non-negative, variance ∝ mean). Poisson NLL matches that noise model and doesn't over-penalise errors on high-coverage bins the way MSE does. **Keywords:** counts (0.5), mean–variance relationship (0.5).
+**Model answer.** The targets are read counts (non-negative, variance ∝ mean). Poisson NLL matches that noise model and doesn't over-penalise errors on high-coverage bins the way MSE does. **Keywords:** counts (0.5), mean–variance relationship (0.5).
 
 </details>

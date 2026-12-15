@@ -48,7 +48,7 @@ $$
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Mixing is additive in linear expression space: bulk = Σ fraction × signature. The log of a sum is not the sum of logs, so log space breaks the linear model and biases fractions. **Keywords:** linear mixing (0.75), log breaks additivity (0.75).
+**Model answer.** Mixing is additive in linear expression space: bulk = Σ fraction × signature. The log of a sum is not the sum of logs, so log space breaks the linear model and biases fractions. **Keywords:** linear mixing (0.75), log breaks additivity (0.75).
 
 </details>
 
@@ -57,6 +57,6 @@ Mixing is additive in linear expression space: bulk = Σ fraction × signature. 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Reference-based: identifiable, interpretable, accurate for known types; but it cannot discover new types and depends on reference quality and matching. Blind: needs no reference and can find new sources; but it is non-unique (rotation/scaling), $k$ is unknown and sources need post-hoc annotation. **Keywords:** one advantage + one limitation each (0.5 × 4).
+**Model answer.** Reference-based: identifiable, interpretable, accurate for known types; but it cannot discover new types and depends on reference quality and matching. Blind: needs no reference and can find new sources; but it is non-unique (rotation/scaling), $k$ is unknown and sources need post-hoc annotation. **Keywords:** one advantage + one limitation each (0.5 × 4).
 
 </details>

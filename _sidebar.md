@@ -1,44 +1,56 @@
 - [Home](/)
-- [All papers (overview)](papers/index.md)
-- [Exam playbook + metrics glossary](exam-playbook.md)
+- [All papers (table)](papers/index.md)
+- [Exam playbook](exam-playbook.md)
 
-- **Papers & Exams**
-  - [AlphaGenome (Nature 2026)](papers/alphagenome.md)
-  - [TACTiCS (Bioinformatics 2023)](papers/tactics.md)
-  - [SpatialGlue: 2024 exam (Nat Methods 2024)](papers/spatialglue.md)
-
-- **L2–L3 · DNA**
-  - [ChromBPNet](papers/chrombpnet.md)
-  - [ML pitfalls in genomics](papers/ml-pitfalls.md)
-
-- **L4 · Chromatin & expression**
-  - [Basenji](papers/basenji.md)
-  - [Enformer](papers/enformer.md)
-  - [Borzoi](papers/borzoi.md)
-
-- **L5 · Folding & 3D**
-  - [Karollus: promoters vs enhancers](papers/karollus-enhancers.md)
-  - [C.Origami](papers/corigami.md)
+- **Papers A–Z**
+  - [Akita](papers/akita.md)
   - [AlphaFold 2](papers/alphafold2.md)
-
-- **L6 · Deconvolution**
+  - [AlphaGenome](papers/alphagenome.md)
+  - [ASAP](papers/asap.md)
+  - [Basenji](papers/basenji.md)
+  - [BayesPrism](papers/bayesprism.md)
+  - [Borzoi](papers/borzoi.md)
+  - [BPNet](papers/bpnet.md)
+  - [CDState](papers/cdstate.md)
+  - [Chiron3D](papers/chiron3d.md)
+  - [CHROMATIX](papers/chromatix.md)
+  - [ChromBPNet](papers/chrombpnet.md)
   - [CIBERSORT](papers/cibersort.md)
-  - [Deconvolution benchmark (NAR 2024)](papers/deconvolution-benchmark.md)
-
-- **L7 · Single cell I**
-  - [MAGIC](papers/magic.md)
-  - [scVI](papers/scvi.md)
-  - [scFoundation](papers/scfoundation.md)
-
-- **L8 · Single cell II**
-  - [Harmony](papers/harmony.md)
-  - [scGPT](papers/scgpt.md)
-  - [Zero-shot scFM evaluation](papers/scfm-zeroshot.md)
-
-- **L9 · Trajectories & perturbations**
-  - [Trajectory inference benchmark](papers/trajectory-benchmark.md)
-  - [Perturbation linear baselines](papers/perturbation-baselines.md)
-
-- **L11 · Integration**
-  - [Seurat v3/v4 (CCA, WNN)](papers/seurat-wnn.md)
+  - [CIBERSORTx](papers/cibersortx.md)
+  - [CNN architecture optimisation](papers/cnn-architecture-optimization.md)
+  - [C.Origami](papers/corigami.md)
+  - [Deconvolution benchmark](papers/deconvolution-benchmark.md)
+  - [DOT](papers/dot.md)
+  - [DriverOmicsNet](papers/driveromicsnet.md)
+  - [ENCODE cCRE registry](papers/encode-ccres.md)
+  - [Enformer](papers/enformer.md)
+  - [EPCOT](papers/epcot.md)
+  - [EpiMap](papers/epimap.md)
+  - [Fixed-Point Reasoners](papers/fixed-point-reasoners.md)
+  - [GeneICL](papers/geneicl.md)
+  - [GeneTrajectory](papers/genetrajectory.md)
   - [GLUE](papers/glue.md)
+  - [GRASS-MIL](papers/grass-mil.md)
+  - [Harmony](papers/harmony.md)
+  - [H&Enium](papers/henium.md)
+  - [Karollus: promoters vs enhancers](papers/karollus-enhancers.md)
+  - [MAGIC](papers/magic.md)
+  - [ML pitfalls in genomics](papers/ml-pitfalls.md)
+  - [OmicsTweezer](papers/omicstweezer.md)
+  - [Orca](papers/orca.md)
+  - [Perturbation linear baselines](papers/perturbation-baselines.md)
+  - [SAEs for scFMs](papers/sae-scfms.md)
+  - [scFoundation](papers/scfoundation.md)
+  - [scGPT](papers/scgpt.md)
+  - [scTree](papers/sctree.md)
+  - [scVI](papers/scvi.md)
+  - [Sei](papers/sei.md)
+  - [Seurat v3/v4 (CCA, WNN)](papers/seurat-wnn.md)
+  - [sparsesurv](papers/sparsesurv.md)
+  - [SpatialGlue](papers/spatialglue.md)
+  - [SurvBoard](papers/survboard.md)
+  - [TACTiCS](papers/tactics.md)
+  - [Trajectory inference benchmark](papers/trajectory-benchmark.md)
+  - [UniversalEPI](papers/universalepi.md)
+  - [Waddington-OT & moscot](papers/waddington-ot.md)
+  - [Zero-shot scFM evaluation](papers/scfm-zeroshot.md)

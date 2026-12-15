@@ -52,7 +52,7 @@
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-A trajectory has several aspects: topology, branch membership, ordering/positions and important features. A method can get one right and others wrong. The geometric mean penalises failing any one aspect (a zero kills the score), unlike the arithmetic mean. **Keywords:** multiple aspects (1), geometric mean penalises weak aspect (1).
+**Model answer.** A trajectory has several aspects: topology, branch membership, ordering/positions and important features. A method can get one right and others wrong. The geometric mean penalises failing any one aspect (a zero kills the score), unlike the arithmetic mean. **Keywords:** multiple aspects (1), geometric mean penalises weak aspect (1).
 
 </details>
 
@@ -61,6 +61,6 @@ A trajectory has several aspects: topology, branch membership, ordering/position
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Reduce dimensions (ICA/PCA), build a complete graph over cells or clusters weighted by distance, take the minimum spanning tree, find the longest path (backbone), choose a root, and assign each cell its geodesic distance from the root along the tree as pseudotime. **Keywords:** reduction (0.25), MST (0.5), root + geodesic distance (0.75).
+**Model answer.** Reduce dimensions (ICA/PCA), build a complete graph over cells or clusters weighted by distance, take the minimum spanning tree, find the longest path (backbone), choose a root, and assign each cell its geodesic distance from the root along the tree as pseudotime. **Keywords:** reduction (0.25), MST (0.5), root + geodesic distance (0.75).
 
 </details>

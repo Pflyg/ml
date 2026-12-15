@@ -39,7 +39,7 @@ For any benchmark question, run the checklist: *Who generated the ground truth? 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-A collider is a common *effect* of two variables. Conditioning on it (stratifying, filtering, adjusting) opens a non-causal path and induces association between its causes. Example: only analysing ChIP-seq peaks (peak calling depends on binding and on accessibility/GC), so GC appears associated with binding; or only QC-passing samples. **Keywords:** common effect (0.5), conditioning opens path (0.5), concrete example (1).
+**Model answer.** A collider is a common *effect* of two variables. Conditioning on it (stratifying, filtering, adjusting) opens a non-causal path and induces association between its causes. Example: only analysing ChIP-seq peaks (peak calling depends on binding and on accessibility/GC), so GC appears associated with binding; or only QC-passing samples. **Keywords:** common effect (0.5), conditioning opens path (0.5), concrete example (1).
 
 </details>
 
@@ -48,6 +48,6 @@ A collider is a common *effect* of two variables. Conditioning on it (stratifyin
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Dependent examples (overlapping windows leak) → chromosome hold-out. Class imbalance (binding sites rare) → report AUPRC and prevalence. Also possible: leaky preprocessing (motif filtering on all data) or GC confounding (use GC-matched negatives). **Keywords:** any two pitfalls (0.5 each) with matching fix (0.5 each).
+**Model answer.** The first problem is dependent examples: because the windows overlap, a window in the test fold shares most of its sequence with windows used for training, so the model can score well by recognising near-duplicates rather than by generalising, and random k-fold cross-validation does nothing to prevent this. The fix is to split the data by chromosome, so that training and test sequences cannot overlap, and ideally also to group homologous or repeated regions. The second problem is class imbalance: true binding sites are rare relative to the genome, so AUROC is dominated by the large negative set and can look excellent even when most top-ranked predictions are false. The fix is to report the area under the precision–recall curve together with the positive rate, since the AUPRC baseline equals prevalence. Other defensible answers are leaky preprocessing, if motif selection or normalisation was fitted on all the data before splitting, which is fixed by fitting every preprocessing step inside the training fold only, and GC-content confounding, which is fixed by using GC-matched negative sequences. **Keywords:** any two pitfalls (0.5 each) with matching fix (0.5 each).
 
 </details>

@@ -79,7 +79,7 @@ Weights are **per spot** and sum to 1. Intuition: $\alpha$ = "trust spatial neig
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Moran's I measures spatial autocorrelation of cluster labels; high = compact, homogeneous domains. In disordered tissue (cancer, infiltrating immune cells), the truth is spatially mixed, so a correct method should score *lower*. Moran's I also rewards oversmoothing by spatial graphs. **Keywords:** spatial autocorrelation (0.5), range −1…1 (0.5), disordered tissue (0.5), oversmoothing / Jaccard still valid (0.5).
+**Model answer.** Moran's I measures spatial autocorrelation of cluster labels; high = compact, homogeneous domains. In disordered tissue (cancer, infiltrating immune cells), the truth is spatially mixed, so a correct method should score *lower*. Moran's I also rewards oversmoothing by spatial graphs. **Keywords:** spatial autocorrelation (0.5), range −1…1 (0.5), disordered tissue (0.5), oversmoothing / Jaccard still valid (0.5).
 
 </details>
 
@@ -88,7 +88,7 @@ Moran's I measures spatial autocorrelation of cluster labels; high = compact, ho
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-$g_i^m=v^\top\tanh(W y_i^m+b)$, $\beta_i^m=\text{softmax}_m(g_i^m)$, $z_i=\sum_m\beta_i^m y_i^m$. A learned per-spot importance of each modality; it sums to 1. **Keywords:** score → softmax → weighted sum (1), per spot (0.5), interpretation as modality importance (0.5).
+**Model answer.** $g_i^m=v^\top\tanh(W y_i^m+b)$, $\beta_i^m=\text{softmax}_m(g_i^m)$, $z_i=\sum_m\beta_i^m y_i^m$. A learned per-spot importance of each modality; it sums to 1. **Keywords:** score → softmax → weighted sum (1), per spot (0.5), interpretation as modality importance (0.5).
 
 </details>
 
@@ -97,7 +97,7 @@ $g_i^m=v^\top\tanh(W y_i^m+b)$, $\beta_i^m=\text{softmax}_m(g_i^m)$, $z_i=\sum_m
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-Subsample the richer modality to the same number of raw features as the protein panel (or simulate modalities with equal feature counts but different informativeness) and check whether the weight ranking persists. Also permute a modality's features to destroy its signal: its weight should drop. **Keywords:** equalise feature counts (1), control or simulation (0.5), expected outcome (0.5).
+**Model answer.** Subsample the richer modality to the same number of raw features as the protein panel (or simulate modalities with equal feature counts but different informativeness) and check whether the weight ranking persists. Also permute a modality's features to destroy its signal: its weight should drop. **Keywords:** equalise feature counts (1), control or simulation (0.5), expected outcome (0.5).
 
 </details>
 

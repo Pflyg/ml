@@ -15,6 +15,10 @@
 | 5 | **Model internals with math** | "What do the attention weights represent? Intuition, then formal definition. Trends? Confounders?" | Intuition first; equations (score → softmax → weighted sum); figure references; a confounder plus whether the authors addressed it | Methods equations, main figures, Extended Data |
 | 6 | **Training & loss** | "What data is the model trained on? Which loss? Components mathematically and intuitively? Did they ablate them?" | Training set (often *the same dataset*, unsupervised); each loss term written out; role of each; the ablation figure, with a critique and a better ablation | Methods "Loss", Extended Data ablation |
 
+## Model answers on this site
+
+Every answer under **Show Model Answer & Grading Scheme** starts with `**Model answer.**` and is written in complete sentences, so it can be copied into an exam as it stands. The `**Grading keywords**` line below it lists the points a grader looks for, with their values.
+
 ## Answer template that maps to the grading keywords
 
 1. **One-line direct answer** (the keyword the grader looks for).
