@@ -1,0 +1,413 @@
+# AlphaGenome: One Megabase In, Base-Pair Biology Out
+
+**Paper:** Avsec, Ž., Latysheva, N., Cheng, J. *et al.* "Advancing regulatory variant effect prediction with AlphaGenome." *Nature* 649, 1206–1218 (2026). [doi:10.1038/s41586-025-10014-0](https://doi.org/10.1038/s41586-025-10014-0)
+**Model and code:** [AlphaGenome on Hugging Face](https://huggingface.co/google/alphagenome-all-folds) · [DeepMind blog](https://deepmind.google/blog/alphagenome-ai-for-better-understanding-the-genome/)
+
+> **TL;DR.** AlphaGenome reads about 1 Mb of DNA plus an organism label (human or mouse). It predicts thousands of functional-genomics tracks across 11 modalities (RNA-seq, CAGE, PRO-cap, DNase, ATAC, histone and TF ChIP-seq, splicing, 3D contacts), at resolutions down to **1 bp**. It scores a variant by predicting the reference and alternate sequences and comparing the outputs. A U-Net (convolutions plus a Transformer at the coarse level) gives it Enformer-scale context *and* SpliceAI/ChromBPNet-scale resolution. Distilling several models into one makes it fast and robust. It matched or beat the strongest external model in **22/24 track** and **25/26 variant-effect** evaluations.
+
+**Legend used throughout**
+
+- 📥 **In / 📤 Out**: what enters and leaves a component, with tensor shapes
+- 🧮 **Computation**: how a number is actually calculated (with worked examples)
+- ⚖️ **Trade-off**: what a design or metric choice buys, and what it costs
+
+---
+
+## Part 1: The Guide
+
+### 1. The problem: 98% of the genome and a context-vs-resolution dilemma
+
+About 98% of human genetic variation falls in **non-coding** DNA. These variants do not change proteins. They change *how much, where and when* genes are used: promoter and enhancer activity, chromatin accessibility, splicing, polyadenylation and 3D folding. AlphaMissense covers the coding 2%. AlphaGenome targets the regulatory 98%.
+
+Sequence-to-function (seq2func) models predict experimental read-outs straight from DNA. Before AlphaGenome you had to choose one of two kinds:
+
+| Family | Example | Input context | Output resolution | Good at | Bad at |
+|---|---|---|---|---|---|
+| Local, high-resolution | SpliceAI, ChromBPNet, BPNet | about 1–10 kb | 1 bp | Motifs, splice sites, footprints | Distal enhancers, gene-level expression |
+| Long-context, binned | Enformer | 196,608 bp | 128 bp bins (896 output bins = 114,688 bp) | Enhancer–promoter effects, CAGE | Base-level detail, splicing |
+| Long-context, finer | Borzoi | 524,288 bp | 32 bp bins (6,144 bins = 196,608 bp) | RNA-seq coverage, splicing via coverage | Still not 1 bp; no contact maps |
+| **Unified** | **AlphaGenome** | **1,048,576 bp ($2^{20}$)** | **1 bp** (most 1D tracks), 128 bp (ChIP), 2,048 bp (contact maps) | All of the above in one forward pass | Compute, >100 kb effects, cell-type coverage |
+
+⚖️ **Why the dilemma exists.** Self-attention costs $O(N^2)$ in the number of tokens $N$. At 1 bp per token, a 1 Mb window has $N = 2^{20}$ tokens:
+
+$$
+N^2 = (2^{20})^2 \approx 1.1 \times 10^{12} \text{ token pairs per head per layer}
+$$
+
+That is infeasible. Binning to 128 bp gives $N = 2^{20}/2^{7} = 8{,}192$ tokens and $N^2 \approx 6.7\times10^{7}$, which is $128^2 = 16{,}384\times$ cheaper. Earlier models therefore attended at a coarse level **and predicted** at that coarse level too. AlphaGenome's idea is to attend coarsely but **decode back to 1 bp**.
+
+⚖️ **Model-choice annotation: why not some other architecture?**
+
+| Option | Pros | Cons, and why it was not chosen |
+|---|---|---|
+| Pure dilated CNN (SpliceAI-style) | Cheap, strong local motif bias, 1 bp output | Receptive field grows slowly; reaching 1 Mb needs very deep or very dilated stacks; weak at "this enhancer talks to that promoter" |
+| Pure Transformer at 1 bp | Global context | $O(N^2)$ memory and time make it infeasible at 1 Mb |
+| Long-conv / SSM DNA language models (Hyena, Caduceus, Evo) | Sub-quadratic, self-supervised, no labels needed | Trained on likelihoods, not assays; zero-shot variant effects for regulatory read-outs are weaker than supervised seq2func |
+| **U-Net: CNN encoder → Transformer at 128 bp → CNN decoder with skips** | CNNs handle motifs at 1 bp; attention handles 1 Mb at 128 bp; skips restore detail | Architectural complexity; needs sequence parallelism across devices; 2D contact head adds memory |
+
+---
+
+### 2. Inputs and outputs
+
+📥 **Inputs**
+
+| Input | Shape / type | Notes |
+|---|---|---|
+| DNA sequence | $X \in \{0,1\}^{L\times 4}$, $L = 1{,}048{,}576$ | One-hot A/C/G/T (N is all zeros). That is $4{,}194{,}304$ binary entries. Training intervals were extended by 2,048 bp on each side to allow random shifting. |
+| Organism ID | Categorical: human or mouse | Selects organism-specific output heads and track sets. One trunk is shared by both species. |
+
+🧮 **Why exactly $2^{20}$?** Seven downsampling stages each halve the length ($2^7 = 128$), and the contact-map level pools a further 16× ($128 \times 16 = 2{,}048$). A power of two divides cleanly at every level:
+
+$$
+\frac{2^{20}}{2^{7}} = 8{,}192 \text{ tokens}, \qquad \frac{2^{20}}{2^{11}} = 512 \text{ pair-bins} \;\Rightarrow\; 512 \times 512 \text{ contact map}
+$$
+
+📤 **Outputs** (5,930 human / 1,128 mouse tracks across 11 modalities)
+
+| Modality group | Assays | Output resolution | Output type |
+|---|---|---|---|
+| Gene expression | RNA-seq (stranded/unstranded), CAGE, PRO-cap | 1 bp | Non-negative coverage per track |
+| Accessibility | DNase-seq, ATAC-seq | 1 bp | Coverage |
+| Chromatin marks / TFs | Histone ChIP-seq, TF ChIP-seq | 128 bp | Coverage |
+| Splicing | Splice sites, splice-site usage, splice junctions | 1 bp / junction pairs | Class probabilities; usage fraction in [0, 1]; junction read counts |
+| 3D genome | Contact maps (Hi-C/Micro-C-like) | 2,048 bp | $512\times512$ pairwise matrix |
+
+⚖️ **Trade-off of per-modality resolution.** ChIP peaks are hundreds of bp wide and noisy, so 128 bp loses little and saves memory. Splice sites and TF footprints need single-base precision. Contacts are only measured robustly at kb scale. Predicting each modality at its *native* resolution avoids spending capacity on detail the data cannot support.
+
+---
+
+### 3. Architecture walk-through
+
+```
+one-hot DNA (1,048,576 × 4)  + organism ID
+        │
+  ┌─────▼──────────────── ENCODER (convolutions) ─────────────┐
+  │  1 bp → 2 → 4 → … → 128 bp   (7 × [conv block + pool/2])   │──┐ skip connections
+  └─────┬─────────────────────────────────────────────────────┘  │ (one per resolution)
+        │ 8,192 tokens @128 bp
+  ┌─────▼──────── TRANSFORMER TOWER (global attention) ───────┐  │
+  │  1D tokens attend over the full 1 Mb                       │  │
+  │  ─► pairwise branch: pool to 2,048 bp → 512×512 2D embedding│  │
+  └─────┬─────────────────────────────────────────────────────┘  │
+  ┌─────▼──────────────── DECODER (convolutions) ─────────────┐  │
+  │  128 bp → 64 → … → 1 bp, adding encoder features (U-Net)   │◄─┘
+  └─────┬─────────────────────────────────────────────────────┘
+        ▼
+  Modality- and organism-specific HEADS
+  (1 bp tracks · 128 bp tracks · splice sites/usage/junctions · 2D contact maps)
+```
+
+**3.1 Convolutional encoder**
+📥 $1{,}048{,}576 \times 4$ → 📤 $8{,}192 \times C$ (channel width grows with depth; summaries of the paper's Extended Data report about 768 channels at 1 bp rising to about 1,536 at 128 bp).
+Convolutions learn **motif detectors** (PWM-like filters). Pooling compresses the sequence while widening each unit's receptive field.
+⚖️ Convolutions are translation-equivariant and data-efficient for motifs. Pooling discards exact position, which the skips later recover.
+
+**3.2 Transformer tower**
+📥 $8{,}192$ tokens → 📤 $8{,}192$ tokens (contextualised) **plus** a $512\times512$ pairwise representation.
+Attention lets an enhancer token 300 kb away directly change a promoter token. The pairwise ("2D") branch represents *relationships between* loci. Contact maps are read from it, and it can feed back into the 1D stream.
+🧮 Compute is spread across devices with **sequence parallelism**: the 8,192 tokens are sharded across groups of 4 interconnected TPUv3 chips, which exchange information inside attention.
+⚖️ Global attention gives full-window context but is the memory bottleneck. Sharding makes 1 Mb trainable, at the cost of communication overhead and hardware coupling.
+
+**3.3 Decoder with U-Net skip connections**
+📥 $8{,}192 \times C$ (+ encoder features at each scale) → 📤 $1{,}048{,}576 \times C'$.
+Upsampling alone would give blurry, 128 bp-blocky tracks. The **skip connections** reinject the encoder's high-resolution features at each scale, so the output combines *global context* (from the Transformer) with *local sequence detail* (from the skips).
+⚖️ Skips are cheap and very effective for localisation. The risk is that the model leans on local features and under-uses long-range context. The authors' ablations of resolution and sequence length probe this.
+
+**3.4 Modality-specific heads**
+Small output layers per modality **and per organism** map shared embeddings to tracks. Coverage heads need non-negative outputs (for example a softplus). Splice-site heads output class probabilities. Junction heads score *pairs* of donor/acceptor positions. The contact head reads the 2D embedding.
+⚖️ A shared trunk means multi-task learning: modalities regularise each other (for example accessibility helps expression). Separate heads keep assay-specific scales and noise models apart. The cost is that adding a new assay means at least fine-tuning a head.
+
+---
+
+### 4. Training: pre-training, then distillation
+
+**Stage 1: pre-training ("teachers").** The genome is split into folds of held-out intervals for cross-validation. One model is trained per fold on experimental tracks from both organisms. All modalities are trained jointly, with likelihood-style losses suited to each read-out: count/coverage losses for tracks, classification losses for splice sites, and a regression loss for contact maps. Pre-training ran on 256 TPUv3 chips. DeepMind reports that one model (without distillation) took **about 4 hours**, using **about half the compute** of the original Enformer.
+
+**Stage 2: distillation ("student").** A single student network learns to reproduce the **predictions of an ensemble of teachers**. Because labels now come from teachers, the student can be trained on **sequences that have no experimental measurement**, such as shifted, reverse-complemented and *perturbed/mutated* sequences. These are exactly the kinds of inputs variant scoring will feed it. Distillation ran on 64 NVIDIA H100 GPUs, without sequence parallelism.
+
+🧮 **Why distillation helps variant scoring.** A variant effect is a *difference* between two nearly identical inputs:
+
+$$
+\Delta = f(x_{\text{alt}}) - f(x_{\text{ref}})
+$$
+
+If each model has independent noise $\varepsilon$ around the true function, an ensemble of $K$ models cuts noise variance by about $1/K$. The student approximates the ensemble in **one** forward pass, which is $K\times$ cheaper at inference. Training on mutated inputs teaches the student to be smooth and consistent in exactly the region where $x_{\text{ref}}$ and $x_{\text{alt}}$ live.
+
+⚖️ **Trade-offs of distillation**
+
+| Gain | Cost / risk |
+|---|---|
+| Ensemble-level accuracy and robustness in one pass | Inherits the teachers' biases; cannot exceed what the teachers know |
+| Unlimited "labels" on augmented and mutated sequences | Extra training stage and compute |
+| More stable small $\Delta$s (variant effects) | Teacher agreement ≠ truth; can make predictions confidently wrong in a consistent way |
+
+---
+
+### 5. Variant-effect scoring
+
+🧮 **Generic recipe**
+
+1. Centre a 1 Mb window on the variant. Build $x_{\text{ref}}$ and $x_{\text{alt}}$ (substitution or indel).
+2. Run both through the model: $\hat{Y}_{\text{ref}}, \hat{Y}_{\text{alt}} \in \mathbb{R}^{L'\times T}$ (positions × tracks).
+3. **Aggregate** each prediction over a modality-specific region $R$ (a gene's exons, a window around the variant, a splice junction, a contact row).
+4. **Compare** ref vs alt (difference or log ratio).
+5. Optionally **normalise** against a background distribution of scores (for example common variants) to get quantiles that are comparable across tracks.
+
+**Log2 fold change (expression-like scores)**
+
+$$
+\text{LFC} = \log_2\!\left(\frac{\sum_{i\in R}\hat{y}^{\text{alt}}_i + \epsilon}{\sum_{i\in R}\hat{y}^{\text{ref}}_i + \epsilon}\right)
+$$
+
+*Worked example (illustrative numbers).* Summed predicted RNA-seq coverage over gene exons: ref = 200, alt = 150, $\epsilon = 1$.
+
+$$
+\text{LFC} = \log_2\frac{151}{201} = \log_2(0.751) \approx -0.41
+$$
+
+So the alt allele lowers predicted expression by about 25%. The **sign** (−) is the predicted direction of the eQTL, and $|\text{LFC}|$ is its strength.
+
+⚖️ **Why log ratios?** They are scale-free: a 2× change scores the same in a lowly and a highly expressed gene. They are symmetric (2× up = +1, 2× down = −1) and comparable to eQTL effect sizes (often reported as allelic fold change). The pseudocount $\epsilon$ prevents division by zero, but it shrinks LFCs for weakly expressed genes. That is a deliberate bias toward ignoring noise, but it can hide real effects on low-expression genes.
+
+**Scorer menu by modality**
+
+| Modality | Region $R$ / aggregation | Comparison | Trade-off |
+|---|---|---|---|
+| RNA-seq / CAGE / PRO-cap | Gene exons or TSS window, summed | LFC | Gene-level and interpretable; misses isoform shifts that leave the total unchanged |
+| DNase / ATAC / ChIP | Window centred on variant (a few hundred bp), summed | LFC or difference | Captures local chromatin; misses distal knock-on effects |
+| Splice sites / usage | Max over positions in gene | Max $\lvert\Delta p\rvert$ / $\lvert\Delta \text{usage}\rvert$ | Sensitive to new or lost sites; max-pooling is noisy |
+| Splice junctions | Junctions overlapping the gene | Max $\lvert\Delta\log(\text{count})\rvert$ | Shows *which* junction changes; needs a sensible junction set |
+| Contact maps | Rows/bins around variant | Mean $\lvert\Delta\rvert$ | Detects TAD-boundary disruption; coarse (2 kb) |
+
+**Signed vs unsigned scores.** Signed scores (LFC) are needed for *direction* tasks (does the alt allele raise or lower expression?). Unsigned scores ($\lvert\text{LFC}\rvert$, max $\lvert\Delta\rvert$) are used for *causality / prioritisation* tasks (is this variant functional at all?).
+
+---
+
+### 6. Datasets
+
+- **Training tracks:** large public consortia, including **ENCODE** (accessibility, ChIP, RNA-seq), **GTEx** (tissue RNA-seq), **FANTOM5** (CAGE) and **4D Nucleome** (contact maps), covering hundreds of human and mouse cell types and tissues.
+- **Held-out evaluation:** test intervals from held-out folds (track prediction), plus external variant sets:
+  - **QTLs:** eQTLs (GTEx: fine-mapped causal vs non-causal, and effect direction), sQTLs, paQTLs (polyadenylation), caQTLs and bQTLs (accessibility / TF binding).
+  - **Reporter assays:** MPRA / saturation mutagenesis (for example the CAGI5 challenge), MFASS (splicing).
+  - **Clinical / disease:** ClinVar splicing variants; **GWAS credible sets**.
+  - **Case study:** non-coding mutations near the **TAL1** oncogene in T-ALL, where predictions recapitulate a known mechanism (a new MYB binding site creating an enhancer).
+
+---
+
+### 7. Metrics: computation, trade-offs, and when they mislead
+
+| Metric | 🧮 Computation | Used for | ⚖️ Strength | ⚠️ Fails / misleads when |
+|---|---|---|---|---|
+| **Pearson r** | $\dfrac{\operatorname{cov}(\hat y,y)}{\sigma_{\hat y}\sigma_y}$ | Track correlation, contact maps | Measures linear agreement, including scale | Dominated by a few huge peaks; high r can coexist with poor peak *shape*; depends on resolution and log-transform |
+| **Spearman ρ** | Pearson on ranks | eQTL effect-size agreement | Robust to outliers and monotone distortions | Ignores magnitude; ties and many near-zero effects add noise |
+| **AUROC** | $P(\text{score}_{+} > \text{score}_{-})$ | Causal vs non-causal variant classification | Threshold-free; 0.5 = random | Insensitive to rare positives: with 1% positives a model can have high AUROC yet mostly false hits at the top |
+| **AUPRC** | Area under precision–recall | Splice sites, rare positives | Focuses on the positives you'd act on | Baseline = positive rate (not 0.5), so values aren't comparable across datasets with different imbalance |
+| **Sign accuracy** | Fraction of variants where $\operatorname{sign}(\hat\Delta) = \operatorname{sign}(\Delta_{\text{obs}})$ | eQTL / caQTL direction | Directly answers "up or down?" | Tiny, noisy effects are coin flips; easy to inflate by scoring only large-effect variants |
+| **Recall at sign accuracy** | Rank variants by $\lvert\hat\Delta\rvert$; find the largest set whose sign accuracy is ≥ a target (for example 80%); report the fraction of variants in it | Confident direction calls | Explicit precision-coverage trade-off ("how many can I call at 80% correctness?") | Depends on the chosen target; unstable when few variants pass |
+| **GWAS credible-set coverage** | Fraction of GWAS credible sets where the model nominates a confident variant → gene/direction | Disease interpretation | Measures real downstream usefulness; complements colocalisation (COLOC) | No ground truth for most sets: "coverage" ≠ correctness; LD makes the causal variant ambiguous |
+| **Profile JSD** | Jensen–Shannon divergence between normalised predicted and observed base-level profiles (lower = better) | 1 bp ATAC/DNase shape (vs ChromBPNet) | Tests *shape*, independent of total counts | Undefined/noisy at low coverage; needs a sign flip in "relative improvement" |
+| **Relative improvement** | $\dfrac{M_{\text{AG}} - M_{\text{base}}}{M_{\text{base}}}\times100\%$ (sign flipped if lower is better) | Headline comparison bars | One number across very different tasks | Small baselines exaggerate gains; near-ceiling metrics shrink them; often vs the *best* model per task (different baselines per bar) |
+
+🧮 **Worked example: relative improvement can mislead (illustrative)**
+Task A: baseline AUROC 0.60 → 0.66 gives **+10%**, but on the *above-chance* scale $(0.66-0.5)/(0.60-0.5)$ = **+60%**.
+Task B: baseline Pearson 0.90 → 0.92 gives only **+2.2%**, yet the remaining error $1-r$ falls from 0.10 to 0.08, which is **−20%**.
+The same "%" means very different things depending on the metric's floor and ceiling. A fairer alternative is to report absolute deltas with confidence intervals, or improvement over a chance-level baseline.
+
+🧮 **Worked example: AUROC vs AUPRC (illustrative)**
+10,000 candidate variants, 100 truly causal (1%). A model ranks most causal variants in the top 20%, so AUROC ≈ 0.9. Among the top 200 predictions, only 40 are causal, so precision = 0.20. AUPRC is about 0.2–0.3, while the random baseline is **0.01**. Report both, and state the positive rate.
+
+**Headline results (from the paper / official model card)**
+
+- Matched or beat the best external model on **22 of 24** track-prediction and **25 of 26** variant-effect evaluations.
+- RNA-seq coverage at 1 bp: Pearson r = 0.59, **+28.2%** vs Borzoi.
+- eQTL direction (distilled model): Spearman r = 0.49, **+25.5%** vs Borzoi. *(This implies a Borzoi value of about 0.49/1.255 ≈ 0.39.)*
+- Contact maps at 4 kb: Pearson r = 0.79, **+6.3%** vs Orca.
+- Splice-site classification: auPRC = 0.79, **+1.0%** vs DeltaSplice.
+- A few rows are slightly **negative**, for example CAGE at 128 bp vs Enformer and MFASS vs Pangolin. A generalist is not best at every niche.
+
+---
+
+### 8. Limitations, and how to fix them
+
+| Limitation | Why it matters | Concrete improvement |
+|---|---|---|
+| **Correlation ≠ causation** | Trained on observational tracks; predicts *molecular* consequences, not traits or disease mechanisms | Train/evaluate on perturbation data (CRISPRi/a screens, MPRA, base-editing); use interventional benchmarks; report as "predicted molecular effect" |
+| **Cell-type / tissue coverage** | Only cell types with measured tracks can be predicted; rare or disease states are missing | Condition on cell-state embeddings instead of fixed track heads; add single-cell atlases; few-shot heads |
+| **No native single-cell conditioning** | Tracks are bulk/pseudo-bulk averages; *scooby* (a Borzoi-based model) predicts single-cell coverage conditioned on a cell embedding | Add a cell-embedding input (scooby-style) or a single-cell decoder; evaluate on single-cell eQTLs |
+| **1 Mb window; distal effects >100 kb still hard** | Some enhancers act >1 Mb away; attention may under-use far tokens | Longer context via sparse/linear attention or SSM layers; explicit 3D priors from contacts; targeted distal-enhancer benchmarks (CRISPRi-FlowFISH) |
+| **Compute** | 1 Mb × 2 alleles per variant; training needs TPU pods | Distillation (done), quantisation, caching reference embeddings, scoring only affected outputs |
+| **Reference-genome training; personal genomes** | Not designed or validated for an individual's full genome; cross-individual variation is poorly captured by seq2func models generally | Train on personal genomes + matched expression (for example GTEx/GEUVADIS individuals); evaluate per-individual prediction |
+| **Calibration** | Raw $\Delta$ scales differ by track; "how confident?" is unclear | Quantile-normalise against background variants (done); temperature/isotonic calibration on held-out QTLs; ensemble or MC-dropout uncertainty; report expected calibration error for sign calls |
+| **Benchmark fairness** | Baselines differ in context, training data and folds; leakage via overlapping intervals or shared GTEx data; "best per task" picks a different baseline each time | Same held-out chromosomes/folds for all models; retrain baselines on identical data where feasible; deduplicate by LD and gene; bootstrap CIs and paired tests; report absolute metrics alongside % |
+
+---
+
+## Part 2: Cheat Sheet
+
+| Item | Value / formula |
+|---|---|
+| Input | One-hot DNA $1{,}048{,}576\times4$ ($2^{20}$ bp) + organism ID (human / mouse) |
+| Output | 5,930 human / 1,128 mouse tracks, 11 modalities |
+| Resolutions | 1 bp (RNA, CAGE, PRO-cap, DNase, ATAC, splicing) · 128 bp (ChIP) · 2,048 bp (contacts, $512\times512$) |
+| Architecture | Conv encoder (1→128 bp, 7 × /2) → Transformer tower (8,192 tokens) + 2D pairwise branch → conv decoder (128→1 bp) with U-Net skips → modality/organism heads |
+| Attention saving | $(2^{20})^2 / (2^{13})^2 = 128^2 = 16{,}384\times$ |
+| Training | Fold-wise pre-training (256 TPUv3, sequence parallelism over 4 chips) → distil ensemble into one student (64 H100), trained on augmented/mutated sequences |
+| Variant score | $\Delta = \text{agg}_R f(x_\text{alt}) \text{ vs } \text{agg}_R f(x_\text{ref})$; LFC $= \log_2\frac{\sum \hat y^{alt}+\epsilon}{\sum \hat y^{ref}+\epsilon}$ |
+| Signed vs unsigned | Sign → direction tasks; $\lvert\cdot\rvert$ → causality/prioritisation |
+| Context predecessors | Enformer 196 kb → 128 bp · Borzoi 524 kb → 32 bp · AlphaGenome 1 Mb → 1 bp |
+| Headline | ≥ SOTA in 22/24 track and 25/26 VEP evaluations |
+| Metric gotchas | Pearson ← peaks; AUROC hides rare positives; AUPRC baseline = prevalence; relative % depends on baseline and ceiling |
+| Key limitations | Not causal; limited cell types; no single-cell conditioning; >100 kb effects; compute; not for personal genomes |
+
+---
+
+## Part 3: Practice Exam (22 points)
+
+*Suggested time: 60 minutes. Show calculations.*
+
+### Question 1: Context vs resolution (3 points)
+
+(a) Explain the context-vs-resolution trade-off faced by Enformer and Borzoi. Give each model's input length and output bin size. **(1.5 pts)**
+(b) How does AlphaGenome escape this trade-off architecturally? Name the two components responsible. **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**(a)** Attention cost grows as $O(N^2)$ in tokens, so long inputs must be binned. Coarse bins blur base-level features such as splice sites and TF footprints. Enformer uses about 196 kb input with 128 bp output bins. Borzoi uses about 524 kb input with 32 bp bins. Local models (SpliceAI, ChromBPNet) reach 1 bp but see only about 10 kb.
+
+**(b)** Attention runs only at 128 bp (8,192 tokens). A **convolutional decoder with U-Net skip connections** upsamples back to 1 bp and reinjects the encoder's high-resolution features. A pairwise branch at 2,048 bp handles contacts.
+
+**Grading**
+
+- (a) 0.5: identifies quadratic cost / binning as the cause. 0.5: names a consequence (blurred fine-scale features). 0.5: gives both lengths and bin sizes (lose 0.25 per wrong number).
+- (b) 0.75: attention at a coarse level. 0.75: decoder with skip connections restores 1 bp. "Bigger GPU" alone = 0.
+
+</details>
+
+### Question 2: Inputs, shapes and architecture (4 points)
+
+(a) State the input tensor shape and why $L = 1{,}048{,}576$ is a convenient length. **(1 pt)**
+(b) Compute the number of tokens entering the Transformer and the size of the contact map. **(1 pt)**
+(c) By what factor does attending at 128 bp reduce the number of attention pairs compared with 1 bp? **(1 pt)**
+(d) Why use separate modality- and organism-specific heads on a shared trunk? Give one advantage and one drawback. **(1 pt)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**(a)** $X\in\{0,1\}^{1{,}048{,}576\times4}$ (one-hot A/C/G/T) plus organism ID. $L=2^{20}$ divides cleanly through 7 halvings (128 bp) and further pooling (2,048 bp).
+
+**(b)** $2^{20}/128 = 8{,}192$ tokens. $2^{20}/2{,}048 = 512$, so the contact map is $512\times512 = 262{,}144$ entries.
+
+**(c)** $(2^{20})^2/(2^{13})^2 = 2^{14} = 16{,}384\times$ fewer pairs.
+
+**(d)** Advantage: multi-task sharing (modalities regularise each other; one trunk serves both species), while heads keep assay-specific scale and noise. Drawback: new assays or cell types need new or fine-tuned heads, and fixed track sets limit coverage. Negative transfer between modalities is also possible.
+
+**Grading:** 1 point each. (a) 0.5 shape, 0.5 reason. (b) 0.5 each number. (c) full marks for 16,384 or $128^2$; 0.5 for correct setup with an arithmetic slip. (d) 0.5 advantage, 0.5 drawback.
+
+</details>
+
+### Question 3: Training and distillation (4 points)
+
+(a) Describe the two training stages. **(1 pt)**
+(b) Explain why distillation particularly benefits *variant-effect* prediction. Use the expression $\Delta = f(x_\text{alt}) - f(x_\text{ref})$. **(2 pts)**
+(c) Give one risk or limitation of distillation. **(1 pt)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**(a)** (1) Pre-training: fold-specific "teacher" models are trained on experimental tracks from human and mouse, with all modalities jointly. (2) Distillation: one student learns to reproduce the teacher ensemble's predictions, including on augmented and mutated sequences that have no experimental labels.
+
+**(b)** $\Delta$ is a small difference between two near-identical inputs, so model noise is a large fraction of it. Ensembling averages out independent model noise (variance ≈ $1/K$). The student gives ensemble quality in **one** pass ($K\times$ cheaper). Because it is trained on perturbed sequences, it learns smooth, consistent behaviour in the neighbourhood of reference sequences, which is exactly where $x_\text{alt}$ lies.
+
+**(c)** Any of: inherits the teachers' systematic biases (it cannot beat their knowledge); confident-but-wrong consistency; extra compute stage; teacher agreement is not ground truth.
+
+**Grading**
+
+- (a) 0.5 per stage.
+- (b) 1.0: noise in small differences / variance reduction. 0.5: single-pass efficiency. 0.5: mutated-sequence training matches the inference distribution.
+- (c) 1.0 for any valid, explained risk.
+
+</details>
+
+### Question 4: Variant scoring computation (4 points)
+
+A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's exons is 320 (ref) and 80 (alt). Use pseudocount $\epsilon = 0$.
+
+(a) Compute the log2 fold change and interpret it. **(1.5 pts)**
+(b) For a *causality* benchmark (is this eQTL causal?) versus a *direction* benchmark, which form of the score would you use, and why? **(1 pt)**
+(c) Why is a pseudocount usually added, and what bias does it introduce? **(1 pt)**
+(d) Why is quantile normalisation of scores across tracks useful? **(0.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**(a)** $\text{LFC}=\log_2(80/320)=\log_2(0.25) = -2$. The alt allele is predicted to reduce G's expression 4-fold (a strong down-regulating effect).
+
+**(b)** Causality uses the unsigned score $\lvert\text{LFC}\rvert$ (any functional effect counts). Direction uses the signed LFC, compared against the sign of the observed eQTL effect.
+
+**(c)** It avoids $\log(0)$ and division by zero when predicted coverage is about 0. It shrinks LFCs toward 0 for lowly expressed genes, which suppresses noise but can hide real effects there.
+
+**(d)** Raw $\Delta$s have different scales per assay and track. Converting each to a quantile against a background of (for example common) variants makes scores comparable and interpretable ("top 1% effect").
+
+**Grading:** (a) 1.0 correct value, 0.5 interpretation (fold and direction). (b) 0.5 per correct pairing with reason. (c) 0.5 purpose, 0.5 bias. (d) 0.5.
+
+</details>
+
+### Question 5: Metrics and where they mislead (4 points)
+
+(a) A causal-eQTL benchmark has 0.5% positives. Model A has AUROC 0.88 and AUPRC 0.06. Is Model A good? Discuss. **(1.5 pts)**
+(b) Define *recall at sign accuracy* and explain why it can be more useful than plain sign accuracy. **(1 pt)**
+(c) Model X improves Pearson from 0.90 to 0.92 (+2.2%), while Model Y improves AUROC from 0.55 to 0.60 (+9.1%). Which improvement is larger? Argue with an appropriate reformulation. **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**(a)** The AUPRC random baseline equals prevalence (0.005), so 0.06 is about 12× random. That is a real signal, but it still means about 94% false positives at typical operating points. AUROC 0.88 looks excellent only because the huge negative set makes FPR small. Conclusion: useful for *ranking or prioritisation*, not for confident individual calls. Report both metrics and the prevalence.
+
+**(b)** Sort variants by $\lvert\hat\Delta\rvert$. Recall at sign accuracy is the largest fraction of variants you can call while keeping sign accuracy ≥ a target (for example 80%). It is better because plain sign accuracy over *all* variants is dragged to about 50% by tiny effects. This metric captures the useful operating point: how many direction calls you can trust.
+
+**(c)** In relative-error terms, X's error $1-r$ falls 0.10 → 0.08 (−20%). Y's above-chance AUROC goes 0.05 → 0.10 (+100%), from a weak base. Neither "%" is directly comparable. The better answer reformulates (error reduction or improvement above chance), adds CIs, and notes that each metric's floor and ceiling distorts relative improvement.
+
+**Grading**
+
+- (a) 0.5: prevalence baseline. 0.5: AUROC inflation with imbalance. 0.5: nuanced conclusion.
+- (b) 0.5 definition, 0.5 why better.
+- (c) 1.0 for a valid reformulation with numbers. 0.5 for noting relative % is misleading.
+
+</details>
+
+### Question 6: Limitations and improvements (3 points)
+
+(a) Name two limitations of AlphaGenome and propose a concrete fix for each. **(2 pts)**
+(b) Propose one change that would make the benchmark comparison against Borzoi and Enformer fairer. **(1 pt)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**(a)** Any two, each with a matching fix:
+
+- Observational, not causal → evaluate and fine-tune on perturbation data (CRISPRi screens, MPRA).
+- Limited cell types / no single-cell conditioning → condition on cell-state embeddings (scooby-style) and add single-cell atlases.
+- 1 Mb window, weak >100 kb effects → longer context with sparse attention or SSMs; distal-enhancer CRISPRi benchmarks.
+- Calibration → isotonic/temperature calibration on held-out QTLs, uncertainty estimates.
+- Compute → quantisation, caching reference activations.
+- Not validated on personal genomes → train and evaluate on individuals with matched expression.
+
+**(b)** Any of: identical held-out folds/chromosomes for all models (retrain baselines on the same splits and data); remove overlap leakage (variants inside training intervals, shared GTEx samples); evaluate at a matched resolution and context; use LD- and gene-deduplicated variant sets; bootstrap CIs with paired tests; compare to one fixed baseline rather than the "best per task".
+
+**Grading:** (a) 0.5 per limitation, 0.5 per matching concrete fix (vague fixes like "more data" = 0.25). (b) 1.0 for a specific, justified change.
+
+</details>
+
+**Total: 3 + 4 + 4 + 4 + 4 + 3 = 22 points**
+
+---
+
+## Sources
+
+- Avsec *et al.*, *Nature* 649, 1206–1218 (2026): [doi:10.1038/s41586-025-10014-0](https://doi.org/10.1038/s41586-025-10014-0) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/41606153/)
+- Google DeepMind blog: [AlphaGenome: AI for better understanding the genome](https://deepmind.google/blog/alphagenome-ai-for-better-understanding-the-genome/)
+- Official model card: [google/alphagenome on Hugging Face](https://huggingface.co/google/alphagenome-fold-3/blob/main/README.md)
+- Background: Avsec *et al.* 2021 (Enformer, *Nat. Methods*); Linder *et al.* 2025 (Borzoi, *Nat. Genet.*); Hingerl *et al.* (scooby, single-cell seq2func).
+
+*Architecture channel widths and per-modality loss details are summarised from secondary write-ups of the paper's Methods. Check the Methods and Extended Data before quoting them in an exam.*

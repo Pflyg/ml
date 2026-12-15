@@ -1,0 +1,60 @@
+# CompBio × ML Paper Notes
+
+A fast, zero-build study site for computational biology and machine learning papers. It is plain Markdown, rendered in the browser by [Docsify](https://docsify.js.org). There's no build step and no dependencies.
+
+Each paper page has three parts:
+
+1. **Guide**: a Medium-style walkthrough. Every section notes **what goes into the model and what comes out (with shapes)**, **how each number is computed**, and **the trade-offs behind each model choice and metric**.
+2. **Cheat sheet**: one screen of formulas, numbers and "gotchas" for review.
+3. **Practice exam**: an ML4G-style exam (about 20–22 points, 5–6 multi-part questions). Every question has a collapsible model answer and grading rubric.
+
+## Exam focus
+
+The exams test the questions a reviewer, examiner or interviewer would ask:
+
+- **Why this design?** Context vs. resolution, inductive biases, what was given up.
+- **What exactly is computed?** Shapes, scores (for example log2 fold change), losses and metrics. Worked numbers are included.
+- **Do the metrics measure what we care about?** When Pearson, AUROC or "relative improvement" mislead, and how benchmarks can be unfair.
+- **What would you change?** Limitations, calibration and better evaluation.
+
+Try each question first, then open **Show Model Answer & Grading Scheme**.
+
+## Papers
+
+| Paper | Topic | Page |
+|---|---|---|
+| Avsec et al., *Nature* 2026: **AlphaGenome** | Sequence-to-function, variant-effect prediction | [Open](papers/alphagenome.md) |
+| Biharie et al., *Bioinformatics* 2023: **TACTiCS** | Cross-species cell-type matching with protein language models | [Open](papers/tactics.md) |
+
+## Adding a new paper
+
+1. Copy an existing file in `papers/` to `papers/<short-name>.md`.
+2. Keep the same skeleton: `Guide → Cheat sheet → Practice exam → Sources`.
+3. Wrap every model answer in:
+
+   ```html
+   <details>
+   <summary>Show Model Answer & Grading Scheme</summary>
+
+   ...answer in Markdown (leave the blank lines above and below)...
+
+   </details>
+   ```
+
+4. Add one line to `_sidebar.md` under **Papers & Exams**:
+   `  - [Paper name (Venue Year)](papers/<short-name>.md)`
+5. Commit. GitHub Pages redeploys in about a minute.
+
+## Writing conventions
+
+- Math: `$inline$` and `$$display$$` on their own lines. Inside Markdown tables, avoid writing a literal pipe character in formulas.
+- Every number from a paper should be traceable to the paper or its official model card. Your own illustrative numbers should be labelled *"worked example"*.
+- **Medium export:** Medium does not render LaTeX or `<details>`. Paste the Guide section, turn display equations into images or code blocks, and leave out the exam (or link back to this site).
+
+## Deploying on GitHub Pages (one time)
+
+1. Create a public repo and upload `index.html`, `README.md`, `_sidebar.md`, `.nojekyll` and the `papers/` folder.
+2. Go to **Settings → Pages → Build and deployment → Deploy from a branch**, then choose `main` and `/ (root)`.
+3. Open `https://<user>.github.io/<repo>/`.
+
+`.nojekyll` is required. Without it, GitHub's Jekyll step hides files that start with `_`, such as `_sidebar.md`.

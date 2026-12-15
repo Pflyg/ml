@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CompBio × ML Paper Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Study notes, cheat sheets and practice exams for computational biology / ML papers">
+
+  <!-- Docsify v4 theme -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+  <!-- KaTeX styles (needed by docsify-katex) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+  <style>
+    /* Small readability tweaks for exam blocks and tables */
+    details { background: #f8f8f8; border-left: 4px solid #42b983; padding: .6em 1em; margin: 1em 0; border-radius: 4px; }
+    details summary { cursor: pointer; font-weight: 600; color: #2c3e50; }
+    details[open] summary { margin-bottom: .6em; }
+    .markdown-section table { display: table; width: 100%; }
+    .markdown-section td, .markdown-section th { vertical-align: top; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3em 0; }
+  </style>
+</head>
+<body>
+  <div id="app">Loading…</div>
+
+  <script>
+    window.$docsify = {
+      name: 'CompBio × ML Paper Notes',
+      repo: '',                 // optional: 'your-user/your-repo' shows a GitHub corner
+      loadSidebar: true,        // reads _sidebar.md
+      alias: {                  // every sub-folder reuses the root sidebar
+        '/.*/_sidebar.md': '/_sidebar.md'
+      },
+      subMaxLevel: 2,           // show H2 headings of the open page in the sidebar
+      auto2top: true,
+      search: {
+        maxAge: 86400000,       // index cache: 1 day
+        paths: 'auto',
+        placeholder: 'Search papers, metrics, terms…',
+        noData: 'No results',
+        depth: 3
+      }
+    };
+  </script>
+
+  <!-- Docsify core (v4) -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+  <!-- Full-text search -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <!-- KaTeX math: $inline$ and $$display$$ -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify-katex@1.4.4/dist/docsify-katex.js"></script>
+</body>
+</html>
