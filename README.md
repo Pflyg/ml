@@ -19,12 +19,17 @@ The exams test the questions a reviewer, examiner or interviewer would ask:
 
 Try each question first, then open **Show Model Answer & Grading Scheme**.
 
-## Papers
+## Start here
 
-| Paper | Topic | Page |
-|---|---|---|
-| Avsec et al., *Nature* 2026: **AlphaGenome** | Sequence-to-function, variant-effect prediction | [Open](papers/alphagenome.md) |
-| Biharie et al., *Bioinformatics* 2023: **TACTiCS** | Cross-species cell-type matching with protein language models | [Open](papers/tactics.md) |
+- **[All papers (searchable overview)](papers/index.md)**: 23 papers grouped by lecture, with the concepts most likely to be examined. Type in the *Find on page* box to filter the table.
+- **[Exam playbook + metrics glossary](exam-playbook.md)**: the six question types from the 2024 SpatialGlue exam, an answer template, an open-internet workflow and a fairness checklist.
+- **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + full practice exam).
+
+## Searching
+
+- **Across all papers:** the search box at the top of the sidebar indexes every page, down to every heading level.
+- **Within a page:** the **Find on page** bar at the top of each page highlights all matches. Enter / Shift+Enter jumps between them, and collapsed model answers open automatically when they contain a hit. Esc clears the search.
+- Each page starts with a **Keywords** line, so searching an acronym (e.g. `FOSCTTM`, `Moran`, `ZINB`) lands on the right paper.
 
 ## Adding a new paper
 
@@ -41,8 +46,8 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
    </details>
    ```
 
-4. Add one line to `_sidebar.md` under **Papers & Exams**:
-   `  - [Paper name (Venue Year)](papers/<short-name>.md)`
+4. Add one line to `_sidebar.md` under the matching lecture group, e.g.
+   `  - [Paper name (Venue Year)](papers/<short-name>.md)`. Add one row to `papers/index.md`. The site search only indexes pages linked from the sidebar.
 5. Commit. GitHub Pages redeploys in about a minute.
 
 ## Writing conventions

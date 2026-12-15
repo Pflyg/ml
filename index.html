@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CompBio × ML Paper Notes</title>
+  <title>ML4G Paper Notes</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Study notes, cheat sheets and practice exams for computational biology / ML papers">
+  <meta name="description" content="Study notes, cheat sheets and practice exams for computational biology / ML papers (ML4G)">
 
   <!-- Docsify v4 theme -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
@@ -12,41 +12,142 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 
   <style>
-    /* Small readability tweaks for exam blocks and tables */
+    /* Exam answer blocks */
     details { background: #f8f8f8; border-left: 4px solid #42b983; padding: .6em 1em; margin: 1em 0; border-radius: 4px; }
     details summary { cursor: pointer; font-weight: 600; color: #2c3e50; }
     details[open] summary { margin-bottom: .6em; }
     .markdown-section table { display: table; width: 100%; }
     .markdown-section td, .markdown-section th { vertical-align: top; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3em 0; }
+
+    /* Find-on-page bar */
+    .page-find { position: sticky; top: 0; z-index: 20; display: flex; gap: .5em; align-items: center;
+                 background: #fff; padding: .6em 0; border-bottom: 1px solid #eee; margin-bottom: 1em; }
+    .page-find input { flex: 1; padding: .5em .75em; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+    .page-find input:focus { border-color: #42b983; }
+    .page-find button { padding: .45em .7em; border: 1px solid #ccc; background: #fafafa; border-radius: 4px; cursor: pointer; }
+    .page-find .pf-count { font-size: 13px; color: #777; min-width: 5.5em; text-align: right; }
+    mark.pf-hit { background: #fff3a3; padding: 0; }
+    mark.pf-hit.pf-current { background: #ffb347; }
+    tr.pf-hidden { display: none; }
   </style>
 </head>
 <body>
   <div id="app">Loading…</div>
 
   <script>
+    /* ---------- Find on page: highlights every match, Enter / Shift+Enter jumps,
+       opens collapsed answers that contain a match, and filters rows on the overview page. */
+    function pageFindPlugin(hook, vm) {
+      var hits = [], idx = -1;
+
+      function clearMarks(root) {
+        root.querySelectorAll('mark.pf-hit').forEach(function (m) {
+          var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+        });
+        root.querySelectorAll('tr.pf-hidden').forEach(function (tr) { tr.classList.remove('pf-hidden'); });
+        hits = []; idx = -1;
+      }
+
+      function markAll(root, q) {
+        var re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            var el = n.parentElement;
+            if (el.closest('.page-find, script, style, .katex, mark')) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var text = node.nodeValue; re.lastIndex = 0;
+          if (!re.test(text)) return;
+          re.lastIndex = 0;
+          var frag = document.createDocumentFragment(), last = 0, m;
+          while ((m = re.exec(text)) !== null) {
+            frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            var mark = document.createElement('mark'); mark.className = 'pf-hit'; mark.textContent = m[0];
+            frag.appendChild(mark); hits.push(mark); last = m.index + m[0].length;
+          }
+          frag.appendChild(document.createTextNode(text.slice(last)));
+          node.parentNode.replaceChild(frag, node);
+        });
+      }
+
+      function filterOverviewRows(root, q) {
+        if (!/papers\/index/.test(vm.route.path)) return;
+        root.querySelectorAll('table tbody tr').forEach(function (tr) {
+          if (tr.textContent.toLowerCase().indexOf(q.toLowerCase()) === -1) tr.classList.add('pf-hidden');
+        });
+      }
+
+      function go(step, countEl) {
+        var visible = hits.filter(function (h) { return !h.closest('tr.pf-hidden'); });
+        if (!visible.length) { countEl.textContent = hits.length ? '0 visible' : 'no matches'; return; }
+        if (idx >= 0 && visible[idx]) visible[idx].classList.remove('pf-current');
+        idx = (idx + step + visible.length) % visible.length;
+        var cur = visible[idx]; cur.classList.add('pf-current');
+        var d = cur.closest('details'); if (d) d.open = true;
+        cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        countEl.textContent = (idx + 1) + ' / ' + visible.length;
+      }
+
+      hook.doneEach(function () {
+        var section = document.querySelector('.markdown-section');
+        if (!section || section.querySelector('.page-find')) return;
+        var bar = document.createElement('div'); bar.className = 'page-find';
+        bar.innerHTML = '<input type="search" placeholder="Find on this page… (Enter = next, Shift+Enter = previous)" aria-label="Find on this page">' +
+                        '<button type="button" data-step="-1" title="Previous">↑</button>' +
+                        '<button type="button" data-step="1" title="Next">↓</button>' +
+                        '<span class="pf-count"></span>';
+        section.insertBefore(bar, section.firstChild);
+        var input = bar.querySelector('input'), countEl = bar.querySelector('.pf-count'), timer;
+
+        function run() {
+          clearMarks(section);
+          var q = input.value.trim();
+          if (q.length < 2) { countEl.textContent = ''; return; }
+          markAll(section, q);
+          filterOverviewRows(section, q);
+          go(1, countEl);
+        }
+        input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 200); });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); go(e.shiftKey ? -1 : 1, countEl); }
+          if (e.key === 'Escape') { input.value = ''; run(); }
+        });
+        bar.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () { go(parseInt(b.dataset.step, 10), countEl); });
+        });
+        /* Carry a site-search term into the page: ?find=term */
+        var m = location.hash.match(/[?&]find=([^&]+)/);
+        if (m) { input.value = decodeURIComponent(m[1]); run(); }
+      });
+    }
+
     window.$docsify = {
-      name: 'CompBio × ML Paper Notes',
-      repo: '',                 // optional: 'your-user/your-repo' shows a GitHub corner
-      loadSidebar: true,        // reads _sidebar.md
-      alias: {                  // every sub-folder reuses the root sidebar
-        '/.*/_sidebar.md': '/_sidebar.md'
-      },
-      subMaxLevel: 2,           // show H2 headings of the open page in the sidebar
+      name: 'ML4G Paper Notes',
+      repo: '',
+      loadSidebar: true,
+      alias: { '/.*/_sidebar.md': '/_sidebar.md' },
+      subMaxLevel: 2,
       auto2top: true,
       search: {
-        maxAge: 86400000,       // index cache: 1 day
-        paths: 'auto',
-        placeholder: 'Search papers, metrics, terms…',
-        noData: 'No results',
-        depth: 3
-      }
+        paths: 'auto',             // index every page linked from the sidebar
+        depth: 6,                  // index all heading levels
+        maxAge: 3600000,           // refresh the search index hourly
+        namespace: 'ml4g-notes',
+        placeholder: 'Search all papers (metrics, methods, terms)…',
+        noData: 'No results. Try a shorter term.'
+      },
+      plugins: [pageFindPlugin]
     };
   </script>
 
   <!-- Docsify core (v4) -->
   <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
-  <!-- Full-text search -->
+  <!-- Full-text site search -->
   <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
   <!-- KaTeX math: $inline$ and $$display$$ -->
   <script src="https://cdn.jsdelivr.net/npm/docsify-katex@1.4.4/dist/docsify-katex.js"></script>
