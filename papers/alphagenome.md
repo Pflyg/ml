@@ -392,7 +392,76 @@ A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's 
 
 </details>
 
-**Total: 3 + 4 + 4 + 4 + 4 + 3 = 22 points**
+### Question 7: Knowledge distillation in depth (4 points)
+
+(a) Explain why the student can be trained on sequences that have no experimental measurement. **(1.5 pts)**
+(b) Why does training on mutated sequences specifically help variant-effect prediction? **(1.5 pts)**
+(c) Give one way distillation could make the model confidently wrong. **(1 pt)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** During distillation the training targets are no longer experimental measurements but the predictions of the teacher ensemble, and a teacher can be evaluated on any sequence whatsoever. The supply of labelled training data is therefore no longer limited to genomic regions where assays were performed, and the student can be trained on shifted, reverse-complemented, perturbed and otherwise synthetic sequences for which no measurement exists or could exist.
+
+**(b)** Variant-effect prediction asks for the difference between the predictions for two sequences that differ at a single position, so what matters is the model's behaviour in the immediate neighbourhood of a reference sequence rather than its accuracy at the reference itself. Training on deliberately mutated sequences places training examples exactly in that neighbourhood, so the student learns a smooth and consistent response to small sequence changes instead of extrapolating there, and the inference distribution matches the training distribution.
+
+**(c)** Because the student is trained to agree with the ensemble everywhere, including wherever the ensemble is systematically mistaken, its errors become smooth, confident and consistent rather than noisy and visibly uncertain, so disagreement between replicates can no longer be used as a warning signal and a shared bias of the teachers is reproduced faithfully.
+
+**Grading**
+
+- (a) 1.0: targets come from teachers, not measurements. 0.5: therefore any sequence can be labelled.
+- (b) 1.0: effects are local differences, so the neighbourhood of the reference is what matters. 0.5: training and inference distributions match.
+- (c) 1.0 for identifying the loss of ensemble disagreement as a warning signal, or an equivalent explanation of confident shared bias.
+
+</details>
+
+### Question 8: Reading the benchmark table (4 points)
+
+The model card reports eQTL direction with Spearman r = 0.49 for AlphaGenome against Borzoi, stated as +25.5%.
+
+(a) What was Borzoi's value, and show the calculation. **(1 pt)**
+(b) A different row reports CAGE at 128 bp as slightly *negative* against Enformer. How should that be interpreted? **(1.5 pts)**
+(c) Each row compares against a different "best external model". What problem does that create, and what would you report instead? **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** Relative improvement is the new value minus the baseline, divided by the baseline. Writing the baseline as b, we have (0.49 − b)/b = 0.255, so b = 0.49/1.255 ≈ 0.39. Borzoi's Spearman correlation was therefore about 0.39.
+
+**(b)** It means that on that specific task and resolution the specialist predecessor remains slightly better, and the honest reading is that a generalist trained across eleven modalities pays a small tax on individual tasks that a predecessor was optimised for. It should not be hidden: a model claiming to unify modalities is credible precisely because it reports where unification costs something, and a reader should check whether the deficit is larger than the variation between training replicates before treating it as meaningful.
+
+**(c)** Comparing each row against whichever external model happens to be best for that task means the reference point changes from row to row, so the percentages are not commensurable and cannot be averaged, and the comparison is also biased because the best-of-several baselines is itself an optimistic selection. I would instead report absolute metric values for every model on every task in a full matrix, with confidence intervals from bootstrapping and paired tests on the same evaluation examples, and additionally report improvement relative to one fixed, pre-specified baseline so that the numbers can be compared across rows.
+
+**Grading**
+
+- (a) 0.5 for the correct formula, 0.5 for ≈0.39.
+- (b) 0.75: generalist tax on a specialist's task. 0.75: should be reported, and compared against replicate variation.
+- (c) 0.75: shifting reference point, non-commensurable and optimistically selected. 0.75: full matrix of absolute values with CIs, paired tests and one fixed baseline.
+
+</details>
+
+### Question 9: Designing the missing experiment (4 points)
+
+AlphaGenome lists lack of single-cell conditioning and difficulty with effects beyond 100 kb among its limitations.
+
+(a) Describe concretely how you would add single-cell conditioning, naming an existing model that does this. **(2 pts)**
+(b) Design an evaluation that would reveal whether a longer-context model genuinely uses distal sequence. **(2 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** I would add a conditioning input that places each prediction in a cell state, following scooby: take a precomputed single-cell embedding of the target dataset, pass a cell's coordinates in that embedding to a decoder that sits on top of the shared sequence trunk, and fine-tune the trunk with low-rank adapters so that the pretrained bulk representation is retained while being adapted to sparse single-cell targets. Training targets would be single-cell RNA coverage and ATAC insertions rather than bulk tracks, and the genomic splits would be inherited from pretraining so that no region leaks. Conditioning on a continuous embedding rather than on discrete cell-type labels is important because it allows queries for intermediate states and for cells whose type was never annotated.
+
+**(b)** The evaluation must distinguish nominal receptive field from effective use, which means intervening at distance rather than correlating. I would take enhancer–gene pairs validated by CRISPR interference, stratify them by genomic distance, and compare the model's predicted effect of deleting or shuffling each enhancer in silico against the measured effect, computing the correlation within each distance stratum rather than pooling, since pooling lets proximal pairs carry the result. In parallel I would measure how much of the prediction's variance survives when the distal portion of the input is replaced by shuffled sequence, as Karollus and colleagues did, and I would include a promoter-only control model, so that any claimed benefit of long context must exceed what a promoter-only model achieves. The decisive outcome is whether, for pairs beyond one hundred kilobases, predicted and measured effects correlate at all once the proximal contribution is removed.
+
+**Grading**
+
+- (a) 1.0: cell embedding conditioning on a decoder, scooby named. 0.5: parameter-efficient fine-tuning and single-cell targets. 0.5: continuous embedding rather than labels, splits preserved.
+- (b) 0.75: distance-stratified comparison with perturbation data, within-stratum correlation. 0.75: shuffling the distal input to measure variance contribution. 0.5: promoter-only control and the explicit decisive outcome.
+
+</details>
+
+**Total: 3 + 4 + 4 + 4 + 4 + 3 + 4 + 4 + 4 = 34 points**
 
 ---
 

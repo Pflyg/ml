@@ -71,3 +71,80 @@ An ensemble of 4 replicates gave small gains (bin-level r 0.74 → 0.75; gene-le
 **Model answer.** Gradients are local linear approximations, evaluated off-simplex. ISM measures actual discrete changes. Redundant/buffered motifs show low ISM but non-zero gradients; non-linear saturation; gradient noise. **Keywords:** linear approximation (0.5), off-simplex (0.5), redundancy/saturation (0.5).
 
 </details>
+
+**Q3.** Why is predicting RNA-seq coverage harder than predicting CAGE or accessibility, and what extra information does it give?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** RNA-seq coverage is harder because it is the combined output of several distinct regulatory processes rather than of one: the coverage profile along a gene reflects transcription initiation, splicing, which creates sharp exon-to-intron transitions, termination and polyadenylation, which determine where coverage ends, and RNA stability, which scales the whole profile; it also spans entire gene bodies of tens to hundreds of kilobases, so the model needs both long context and fine resolution, and it has an enormous dynamic range between highly and weakly expressed genes. The compensating benefit is that a single model trained on this one read-out can answer questions about all of those processes, so variants can be scored for their effect on expression level, on splice-site usage through exon-to-intron coverage ratios, and on three-prime end choice through coverage ratios across cleavage sites, whereas CAGE reports only transcription initiation at the five-prime end and accessibility reports only which elements are open.
+
+**Grading keywords:** integrates initiation, splicing, termination/polyA and stability (0.75); long gene bodies plus fine resolution plus huge dynamic range (0.5); one read-out yields expression, splicing and polyadenylation scores, unlike CAGE (0.75).
+
+</details>
+
+**Q4.** On which tasks does Borzoi beat Enformer and where does it lag?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Borzoi is better at expression quantitative trait locus classification, with a mean area under the receiver operating characteristic curve of 0.794 against Enformer's 0.747, and at predicting eQTL effect sizes, with a correlation of 0.334 against 0.227; it also links distal enhancers to genes at distances up to two hundred and sixty-two kilobases and is more accurate for CAGE. It lags Enformer in average Pearson correlation for DNase accessibility, and on the other assays that both models cover the two are roughly comparable. The pattern is consistent with the design: Borzoi's longer window and finer bins plus its RNA-seq training help most where transcript-level and distal information matter, while for a purely local chromatin read-out such as DNase the additional context brings nothing and the reallocation of capacity costs a little accuracy.
+
+**Grading keywords:** better on eQTL classification and effect size with the numbers (0.75); better distal enhancer linking and CAGE (0.5); worse on DNase average Pearson, similar elsewhere, with the explanation (0.75).
+
+</details>
+
+**Q5.** Explain the squashed scale transformation and why it is needed.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** RNA-seq coverage spans an enormous dynamic range, because a handful of extremely highly expressed genes produce bin values orders of magnitude above the rest, so an untransformed loss would be dominated almost entirely by those few loci and the model would learn little about the vast majority of genes. Borzoi therefore raises each bin value to the power of three quarters, which compresses large values while leaving small ones nearly unchanged, and applies an additional square-root transformation to values still above three hundred and eighty-four, further compressing the extreme tail. The effect is that the contribution of each locus to the loss becomes comparable, so the model is trained to get the shape and level right across the expression range rather than only at the top, at the cost that predictions must be back-transformed for interpretation and that errors on very highly expressed genes are under-penalised relative to their biological magnitude.
+
+**Grading keywords:** huge dynamic range would let few loci dominate the loss (0.75); power of three quarters plus extra square root above 384 (0.5); comparable contributions across loci, with the back-transformation caveat (0.5).
+
+</details>
+
+**Q6.** Borzoi trains an ensemble of four replicates for a small gain. When is ensembling worth it?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The reported gain is modest, raising bin-level correlation from 0.74 to 0.75 and gene-level correlation from 0.86 to 0.87, so for predicting tracks the ensemble is barely worth four times the training cost. It becomes worthwhile when the quantity of interest is a small difference between two nearly identical inputs, as in variant-effect prediction, because there the independent noise of a single model is a large fraction of the signal and averaging several models reduces that noise roughly in proportion to the number of replicates, which is exactly the reasoning behind AlphaGenome's decision to distil an ensemble of teachers into a single student. Ensembling is also valuable when an estimate of uncertainty is needed, since the disagreement between replicates provides an epistemic uncertainty, as UniversalEPI uses to decide which differential interactions are statistically supported.
+
+**Grading keywords:** small gain on tracks, poor value for the compute (0.5); valuable for small differences such as variant effects, noise averaging (0.75); also for uncertainty estimation, with AlphaGenome and UniversalEPI as examples (0.75).
+
+</details>
+
+**Q7.** Why can attention not be run at 32 bp resolution, with the numbers?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Self-attention compares every pair of tokens, so its memory and compute cost grow with the square of the sequence length. At thirty-two base pair resolution a five hundred and twenty-four thousand base pair input becomes sixteen thousand three hundred and eighty-four tokens, giving on the order of two hundred and seventy million token pairs for every attention head in every layer, which exceeds the memory of current accelerators once activations for the backward pass are included. Borzoi therefore runs attention at one hundred and twenty-eight base pair resolution, where the sequence is four thousand and ninety-six tokens and the number of pairs is sixteen times smaller, and recovers thirty-two base pair resolution afterwards with two U-net upsampling stages whose skip connections reinject the higher-resolution features from the convolutional encoder.
+
+**Grading keywords:** quadratic cost of attention (0.5); 16,384 tokens and about 2.7 times ten to the eighth pairs, exceeding memory (0.75); attention at 128 bp with 4,096 tokens, U-net upsampling with skips (0.75).
+
+</details>
+
+**Q8.** How do gradient-based attributions compare with in silico mutagenesis in Borzoi, and what explains disagreements?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Gradient times input requires a single backward pass per output and is therefore cheap enough to apply across a five hundred kilobase window, but it is noisier because it is a local linear approximation evaluated off the one-hot simplex, that is at non-physical inputs that are infinitesimal perturbations of a discrete encoding. In silico mutagenesis instead substitutes each base and re-predicts, so it measures an actual discrete change and gives better-calibrated attributions across outputs, but its cost scales with sequence length times the number of alternatives and is prohibitive for long sequences. Disagreements arise where the model's response is non-linear: redundant or buffered motifs show a small mutagenesis effect, because removing one copy changes little, while still receiving a non-zero gradient, and saturated responses likewise flatten the measured effect without flattening the gradient; the authors found that shuffling whole windows rather than single bases worked better for three-prime untranslated regions precisely because of such buffering.
+
+**Grading keywords:** one backward pass versus re-prediction per substitution, cost contrast (0.5); gradients are local and off-simplex, hence noisier (0.5); redundancy, buffering and saturation explain disagreement, window shuffling for 3' UTRs (0.75).
+
+</details>
+
+**Q9.** Borzoi reports that most tissue-specific alternative splicing is not captured. Diagnose why and propose a fix.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Several factors conspire. The model predicts coverage in thirty-two base pair bins, whereas a splice site is a single position, so the sharp exon-to-intron transition that encodes splicing is represented only as a step between bins and small shifts in inclusion produce changes below the resolution of the representation. The loss is dominated by overall coverage level rather than by the relatively small differences in exon inclusion between tissues, so the model minimises error by predicting something close to the average RNA-seq shape across tissues, which is what the authors observed. Tissue-specific splicing is additionally driven by the concentrations of trans-acting splicing factors, which sequence alone does not determine, and read biases such as three-prime and GC bias introduce artefacts that the authors note caused false positives in splice-site analyses. A reasonable fix is to add an explicit splicing head trained on measured inclusion levels with a loss defined on inclusion ratios rather than on coverage, to supply a cell-state conditioning input as scooby does so that trans factor availability can be represented, and to evaluate specifically on tissue-differential exons rather than on average coverage so that the metric rewards what is being claimed.
+
+**Grading keywords:** 32 bp bins blur a single-nucleotide event (0.75); coverage-dominated loss drives predictions toward the average shape (0.75); trans factor concentrations not determined by sequence, plus read biases (0.5); splicing head on inclusion ratios, cell-state conditioning, differential-exon evaluation (0.5).
+
+</details>

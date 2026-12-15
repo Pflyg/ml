@@ -341,7 +341,87 @@ Recall: H1–M1 0.85 is max of row (yes) and column (yes) ✓. H2–M2 0.60: row
 
 </details>
 
-**Total: 4 + 3 + 4 + 5 + 4 = 20 points**
+### Question 6: ProtBERT versus BLAST (3 points)
+
+(a) ProtBERT and BLAST top-1 matches agree for about 94% of human genes that have a one-to-one BLAST ortholog, yet replacing ProtBERT with BLAST many-to-many matches drops cross-species ADS from 0.856 to 0.509. Reconcile these two facts. **(2 pts)**
+(b) What does this imply about where the method's benefit comes from? **(1 pt)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** The 94% agreement is measured only on the subset of genes that already have a clean one-to-one BLAST ortholog, which are the easy cases where sequence similarity is unambiguous, so agreement there says nothing about the hard cases. The performance collapse occurs when BLAST is used in its many-to-many mode across all genes, where a single gene matches many partners on the basis of raw sequence similarity, including paralogues that have diverged in function; those spurious edges then propagate into the imputation step, so a cell's value for a cross-species gene becomes a weighted average over functionally unrelated genes and the shared feature space is corrupted. The two facts are therefore consistent: the methods agree where the problem is easy and diverge sharply where it is hard, and it is the hard cases that determine performance at fine cell-type resolution.
+
+**(b)** The benefit comes specifically from resolving genes with complex evolutionary histories rather than from better handling of straightforward orthologues, which is exactly the subset that the one-to-one filter used by competing methods discards and that matters most for distinguishing closely related cell types.
+
+**Grading**
+
+- (a) 1.0: the 94% is conditioned on easy one-to-one cases. 0.5: many-to-many BLAST adds functionally divergent paralogue edges. 0.5: corrupted edges propagate through imputation into the feature space.
+- (b) 1.0: benefit is in the hard, duplicated gene families, which is where fine cell-type resolution lives.
+
+</details>
+
+### Question 7: Reading the results table (3 points)
+
+Cross-species ADS is 0.920 for human–marmoset, 0.856 for human–mouse and 0.735 for mouse–marmoset.
+
+(a) Explain the ordering. **(1.5 pts)**
+(b) Why is this ordering reassuring rather than a problem? **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** The ordering tracks evolutionary distance. Human and marmoset are both primates and therefore have the most similar protein sequences and the most similar cell-type programmes, so both the gene matching and the transfer of labels are easiest. Human and mouse are separated by a much greater distance, so more genes lack clean counterparts and cell-type programmes have diverged further. Mouse and marmoset are the most distant pair among those compared, and in addition neither is the reference species around which the annotation was originally built, so performance is lowest there.
+
+**(b)** It is reassuring because it is the pattern a method that genuinely exploits sequence and expression homology must produce: if performance were unrelated to evolutionary distance one would suspect that the scores were being driven by something other than cross-species correspondence, such as dataset size or label granularity. A monotone relationship with divergence is therefore evidence that the method is measuring what it claims to measure, while also honestly bounding its applicability to more distant comparisons.
+
+**Grading**
+
+- (a) 1.0: ordering follows evolutionary distance, with the primate pair easiest. 0.5: mouse–marmoset is the most distant and neither is the annotation reference.
+- (b) 1.0: the expected pattern for a homology-based method, so its absence would be suspicious. 0.5: it bounds applicability to distant species.
+
+</details>
+
+### Question 8: The rejection problem (3 points)
+
+(a) Mouse Meis2, Peri and SMC are species-specific subclasses. Explain precisely what happens to those cells and why ADS excludes them. **(1.5 pts)**
+(b) Propose a concrete modification that would let the method flag them, and the metric you would use. **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** Every classifier ends in a softmax over the other species' cell types and the transferred label is the arg max, so a cell has no option but to be assigned to some existing type; cells of a species-specific subclass are therefore distributed across whichever types they most resemble rather than being identified as unmatched. The average diagonal score excludes them because there is no corresponding pair on the diagonal to score: by construction they have no counterpart in the other species, so including them would penalise the method for a correspondence that does not exist, and the authors note that low scores can only suggest species specificity rather than detect it.
+
+**(b)** I would add an explicit rejection mechanism, for example a confidence threshold on the maximum softmax probability or an energy score computed from the logits, below which a cell is labelled unknown, or an additional reject class trained with outlier exposure using held-out cell types. Evaluation should then treat the known species-specific cells and the cells labelled NA as positives for a detection task and report the area under the precision-recall curve for identifying them, together with the accuracy retained on shared cell types at a fixed rejection rate, so that the cost of rejection in terms of lost correct assignments is explicit.
+
+**Grading**
+
+- (a) 0.75: arg max over the other species' types forces an assignment, so cells spread over look-alikes. 0.75: ADS has no diagonal entry for them, and low scores only suggest specificity.
+- (b) 0.75: concrete rejection mechanism. 0.75: detection metric with positives defined, plus accuracy at a fixed rejection rate.
+
+</details>
+
+### Question 9: Circular ground truth (3 points)
+
+The ground-truth cross-species labels were produced by analyses that used BLAST one-to-one orthologues.
+
+(a) In which direction does this bias the comparison, and why? **(1.5 pts)**
+(b) Propose two sources of ground truth that are independent of gene matching. **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** The correspondences that the evaluation treats as true were themselves derived in a feature space built from one-to-one BLAST orthologues, so methods that use the same gene set, namely Seurat and the BLAST ablation of TACTiCS, are being scored against labels defined in their own representation, which flatters them. The bias therefore runs against TACTiCS: its ProtBERT matching contributes information about genes that the ground-truth procedure never used, and any correspondence it finds that disagrees with the BLAST-derived labels is counted as an error even if it is biologically correct, so the reported advantage is if anything an underestimate.
+
+**(b)** Independent ground truth can come from modalities that do not involve cross-species gene matching at all. Patch-seq links transcriptomic identity to morphology and electrophysiology in the same cell, so corresponding types across species can be identified by their intrinsic physiological and morphological properties; spatial transcriptomics or in situ hybridisation gives the laminar and anatomical position of each type within cortex, which is conserved and independent of which genes were matched; a third option is a curated panel of conserved marker proteins assessed by immunohistochemistry. Agreement with any of these provides a test that cannot be satisfied simply by reproducing the BLAST-based analysis.
+
+**Grading**
+
+- (a) 0.75: labels defined in the BLAST one-to-one space, so BLAST-based methods are scored in their own representation. 0.75: bias runs against TACTiCS, whose advantage is underestimated.
+- (b) 0.75 each for two genuinely independent sources, for example Patch-seq morphology and electrophysiology, spatial or laminar position, or conserved marker protein panels.
+
+</details>
+
+**Total: 4 + 3 + 4 + 5 + 4 + 3 + 3 + 3 + 3 = 32 points**
 
 ---
 

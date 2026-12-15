@@ -102,3 +102,69 @@ Weights are **per spot** and sum to 1. Intuition: $\alpha$ = "trust spatial neig
 </details>
 
 **Sources:** [PMC full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11399094/) · 2024 past paper with grading scheme.
+
+**Q4.** Which two molecular features does spatial ATAC-RNA-seq profile, and are they related?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The assay profiles chromatin accessibility and gene expression on the same tissue section, so each spot carries both an ATAC and an RNA measurement with its spatial coordinates preserved. The two are related causally rather than independent: open chromatin at promoters and enhancers is what allows transcription factors and the transcriptional machinery to bind, so accessibility determines which genes can be transcribed and therefore shapes the expression profile measured in the same spot. The relationship is nonetheless imperfect, because an accessible element may be poised rather than active and because expression is additionally controlled post-transcriptionally, which is precisely why integrating both modalities adds information beyond either alone.
+
+**Grading keywords:** chromatin accessibility and gene expression on one section (0.5); open chromatin enables TF and machinery binding, regulating transcription (0.75); imperfect coupling motivates integration (0.25).
+
+</details>
+
+**Q5.** Why do the number of features differ so much between modalities, why is that a problem for this model, and what did the authors do?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The modalities are measured by different technologies with different feature spaces: RNA sequencing covers the whole transcriptome, on the order of twenty-three to thirty-two thousand genes, chromatin assays cover very large numbers of genomic regions or bins, whereas protein measurement relies on antibody panels and is therefore limited to a few tens of targets, from twenty-one to fifty-one antibody-derived tags in the datasets used, with the SPOTS platform capturing up to thirty-two surface proteins. This is a problem because the model requires the same number of input dimensions for each modality, so all modalities are limited by the one with the fewest captured features, usually protein, and information from the richer modality can be lost. The authors therefore reduce every modality to a common low dimension by principal component analysis, argue in the discussion that the thirty-two proteins of SPOTS are not overly restrictive, and show in a supplementary ablation that the reduced input performs comparably to the full input and that adding components beyond about twenty-five does not help.
+
+**Grading keywords:** different technologies, whole transcriptome or many regions versus small antibody panels with numbers (0.75); model needs equal dimensions, limited by the smallest modality (0.75); PCA to a common dimension, with the ablation and discussion evidence (0.5).
+
+</details>
+
+**Q6.** Against which methods was SpatialGlue compared, how were their parameters chosen, and give one reason the comparison is fair and one reason it is not.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** It was compared against seven non-spatial single-cell multi-omics integration methods, namely Seurat with weighted nearest neighbours, totalVI, MultiVI, MOFA+, MEFISTO, scMM and StabMap, and against three spatial single-omics methods, SpaGCN, STAGATE and GraphST, applied to concatenated features from both modalities. All competing methods were run with their default parameters. The comparison is fair in the sense that most users do run these tools with defaults, so the benchmark reflects realistic practice rather than an idealised best case that few would achieve. It is unfair in that the inputs given to the different methods vary widely and several of the tools were never designed for spatially resolved multi-omics data at all, so they are being evaluated outside their intended domain, and only the authors' own method benefited from tuning to this setting.
+
+**Grading keywords:** seven non-spatial multi-omics methods named (0.75); three spatial single-omics methods named (0.5); default parameters (0.25); fair because defaults are realistic, unfair because inputs differ and tools are off-domain (0.5).
+
+</details>
+
+**Q7.** Propose an experiment that would improve the fairness of that benchmark, and say what shortcoming it addresses.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** I would select the one or two best-performing competing methods and tune their hyperparameters on the same datasets with the same budget that was spent on SpatialGlue, reporting their optimised rather than default performance. This addresses the central shortcoming that only the proposed method was developed and tuned for this task, so the reported margin partly measures tuning effort rather than method quality. I would strengthen it further by standardising the inputs, giving every method the same principal components from the same preprocessing so that differences cannot arise from preprocessing choices, by excluding or clearly flagging methods that cannot in principle use spatial information, and by repeating each method over several random seeds and reporting variability, since a margin smaller than the seed-to-seed variation is not evidence of superiority.
+
+**Grading keywords:** tune the top competitors with a matched budget (0.75); addresses tuning asymmetry (0.5); identical inputs, flag off-domain tools, multiple seeds with variability (0.75).
+
+</details>
+
+**Q8.** Describe the general trends in the attention weights on the non-simulated datasets and name a confounder, stating whether the authors addressed it.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Across the real datasets the cross-modality weights show that RNA is generally weighted above protein, while ATAC is weighted above RNA and the H3K27ac histone mark is also weighted above RNA, and the within-modality weights show that the spatial graph and the feature graph are weighted roughly equally, with the spatial graph sometimes exceeding the RNA feature graph; these trends are visible in the main attention figures and the corresponding supplementary panels. A clear confounder is the number of features originally measured in each modality, since the ranking of modality importance tracks that number, with the small antibody panels receiving the lowest weights and the large chromatin feature spaces the highest, so the attention weights may reflect how much data each modality supplies rather than how informative it is biologically. The authors do not address this, and the natural test would be to repeat the analysis with an equal number of measured features per modality or on simulated data where informativeness is controlled by construction.
+
+**Grading keywords:** RNA above protein, ATAC and H3K27ac above RNA, spatial roughly equal to feature graph (0.75); confounder is the original number of measured features (0.5); not addressed, with the controlled test proposed (0.5).
+
+</details>
+
+**Q9.** Did the authors assess the contribution of the loss components, and how would you improve that assessment?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** They did perform an ablation, reported in the extended data, in which the model was trained with and without the loss components and the resulting clusterings were compared, which does show that the components help. The assessment is nonetheless weak: it uses a single dataset, is barely discussed in the text, and quantifies the result with Moran's I alone, a metric that rewards spatial compactness and therefore favours any change that smooths the output, so it cannot distinguish a genuinely better integration from a more heavily smoothed one. I would make the ablation systematic by removing each component in turn, including the reconstruction terms for each modality and each correspondence direction separately, running it across all datasets rather than one, reporting supervised metrics such as the adjusted Rand index and normalised mutual information wherever annotations or simulations provide ground truth, adding the Jaccard neighbourhood metric alongside Moran's I, and repeating over several seeds so that the effect of each component can be compared with run-to-run variability.
+
+**Grading keywords:** yes, an extended-data ablation comparing clusterings (0.5); criticism: one dataset, barely discussed, Moran's I alone which rewards smoothing (0.75); systematic per-component ablation on all datasets with supervised metrics and seeds (0.75).
+
+</details>
