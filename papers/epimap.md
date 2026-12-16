@@ -1,35 +1,160 @@
 # EpiMap: Regulatory Genomic Circuitry of Human Disease Loci
 
 **Paper:** Boix, C. A., James, B. T., Park, Y. P., Meuleman, W. & Kellis, M. "Regulatory genomic circuitry of human disease loci by integrative epigenomics." *Nature* 590, 300–307 (2021). [doi:10.1038/s41586-020-03145-z](https://doi.org/10.1038/s41586-020-03145-z)
-**Lecture link:** L4 (chromatin states, ChromHMM, epigenome imputation).
-**Keywords:** epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac, H3K4me1, enhancers, enhancer–gene links, GWAS enrichment, ENCODE, Roadmap, biosamples, modules
+**Lecture link:** L4 (chromatin states). Built on [ChromHMM](papers/chromhmm.md); the data resource companion to [ENCODE cCREs](papers/encode-ccres.md).
+**Keywords:** epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac, H3K4me1, H3K4me3, H3K27me3, enhancers, enhancer modules, enhancer-gene links, GWAS enrichment, heritability partitioning, ENCODE, Roadmap, 800 biosamples, tissue of action, upstream regulators, target genes
 
-> **TL;DR.** EpiMap integrates **>800 biosamples** of ENCODE/Roadmap epigenomic data, **imputes** missing marks (thousands of datasets) to obtain complete profiles, annotates **chromatin states** (ChromHMM), defines **enhancers** and groups them into **modules**, links enhancers to genes, and uses these annotations to interpret **GWAS loci**: trait-associated variants are enriched in enhancers of relevant tissues, which helps identify the tissues, regulators and target genes behind disease loci.
+> **🧭 EXAM USE.** EpiMap is the **imputation-then-annotation** resource. Know (i) why imputation is needed (the biosample × mark matrix is mostly empty), (ii) how imputation works and its central risk, (iii) the chain from enhancer modules to GWAS interpretation — tissue, regulator, target gene.
 
-## Pipeline (computations)
+---
 
-1. **Uniform processing** of observed histone ChIP-seq/DNase across biosamples.
-2. **Imputation (ChromImpute-style):** predict each missing mark–biosample track from observed marks in the same biosample and the same mark in similar biosamples (regression ensembles). This gives a complete matrix of biosamples × marks.
-3. **Chromatin states** via an HMM (ChromHMM) over the marks (e.g. active promoter, strong enhancer, poised, Polycomb, heterochromatin).
-4. **Enhancer modules:** cluster enhancers by activity pattern across biosamples.
-5. **Enhancer–gene links:** correlation of enhancer activity with gene expression across biosamples, plus distance.
-6. **GWAS:** enrichment of trait variants in tissue/module enhancers; prioritise regulators and genes.
+## 1. The problem: a sparse matrix of experiments
 
-## Trade-offs and limitations
+ENCODE and Roadmap together measured many histone marks across many biosamples, but **not every mark in every biosample**. The matrix of biosamples × marks is mostly empty: a typical sample has a handful of marks, often only H3K4me3 and H3K27ac, while comprehensive characterisation needs a dozen.
 
-- ⚖️ Imputation completes the matrix and denoises, but imputed tracks can smooth away sample-specific signal and propagate biases; evaluation needs held-out observed tracks.
-- Correlation-based enhancer–gene links are not causal (validate with CRISPRi, eQTL).
-- Biosample coverage is biased toward cell lines and common tissues.
+This blocks comparative analysis. ChromHMM assigns a chromatin state by reading the *combination* of marks at a position, so a biosample missing H3K27me3 cannot be given a Polycomb-repressed state at all, and its states are not comparable with a fully measured sample's. Any cross-biosample comparison — which enhancers are active where, which tissue a GWAS signal acts in — therefore requires a **complete, uniformly processed matrix**.
 
-## Exam-style question
+🧮 **Scale of the gap.** With ~800 biosamples and ~10 marks, a complete matrix would need ~8,000 tracks; the observed data cover a fraction of that, so most of the matrix is filled by imputation. That ratio is the reason the imputation risk below is not a technicality.
 
-**Q1 (1.5 pts).** Why does EpiMap impute missing epigenomic tracks, and what is the main risk of doing so?
+## 2. The pipeline
+
+### Step 1 — uniform processing
+Reprocess all observed histone ChIP-seq and DNase data through one pipeline, so that differences between tracks are not pipeline artefacts.
+
+### Step 2 — imputation (ChromImpute-style)
+Predict each missing mark–biosample track from two sources of information:
+
+- **the other marks measured in the same biosample** (marks are correlated: H3K27ac and H3K4me1 co-occur at active enhancers), and
+- **the same mark in similar biosamples** (a liver sample's H3K27me3 is informative about another liver sample's).
+
+Regression ensembles combine the two. The result is a complete matrix of ~8,000 tracks.
+
+⚖️ **The central risk, stated precisely.** An imputed track is a prediction from what is typical, so it is **regressed toward the consensus**. Sample-specific or rare regulatory activity — exactly the thing that makes a biosample interesting — is the part least predictable from other samples and is therefore smoothed away. Biases in the observed data propagate into every imputed track that borrows from them. The only honest evaluation is on **held-out observed tracks**, and any downstream result should be checked for whether it survives when restricted to observed data.
+
+### Step 3 — chromatin states
+Run an HMM (ChromHMM) over the (now complete) marks to label the genome in each biosample with states: active promoter, strong enhancer, weak/poised enhancer, transcribed, Polycomb-repressed, heterochromatin, quiescent.
+
+### Step 4 — enhancer modules
+Cluster enhancers by their **activity pattern across biosamples**. A module is a set of enhancers that are active in the same tissues, which makes it a tissue- or programme-level unit rather than a single element.
+
+### Step 5 — enhancer–gene links
+Correlate enhancer activity with gene expression **across biosamples**, combined with genomic distance. If an enhancer is active in precisely the biosamples where a gene is expressed, it is a candidate regulator of that gene.
+
+### Step 6 — GWAS interpretation
+Test trait-associated variants for enrichment in the enhancers of each tissue and module. This yields three things for a locus:
+
+| Output | How obtained |
+|---|---|
+| **Tissue of action** | Which tissue's enhancers the trait's variants are enriched in |
+| **Upstream regulators** | Which transcription-factor motifs are enriched in those enhancers |
+| **Target gene** | Which gene the implicated enhancer is linked to |
+
+## 3. Limitations
+
+- **Imputation smooths and propagates bias** (above); the fraction of the matrix that is imputed is large.
+- **Enhancer–gene links are correlational**, built from co-variation across biosamples plus distance; they do not establish that the enhancer regulates the gene, and they are confounded by the fact that nearby genes in the same tissue co-vary for many reasons. Validation requires CRISPRi, eQTL or reporter evidence.
+- **Biosample coverage is biased** toward cell lines and commonly studied tissues, so a trait acting in an under-represented tissue cannot be assigned to it — absence of enrichment is not evidence of absence.
+- Chromatin state is a **biochemical** annotation, not proof of function (same caveat as cCREs).
+- Correlation across biosamples requires variation across biosamples: an enhancer active everywhere cannot be linked to any gene by this method.
+- GWAS enrichment inherits linkage disequilibrium: the enriched enhancer may simply be in LD with the causal variant.
+
+## 4. Exam-style questions
+
+**Q1.** Why does EpiMap impute missing epigenomic tracks?
 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**Model answer.** Most biosamples have only a few of the possible histone marks measured, so comparing chromatin states or enhancers across hundreds of biosamples requires a complete and uniform matrix. EpiMap imputes each missing track from the other marks measured in the same biosample and from the same mark in similar biosamples, which fills the gaps and also reduces noise. The main risk is that imputed tracks reflect patterns learned from other samples rather than the actual biosample, so sample-specific or rare regulatory activity can be smoothed away and downstream conclusions may partly depend on the imputation model.
+**Model answer.** The matrix of biosamples by histone marks is mostly empty, because most biosamples have only a few marks measured, often just H3K4me3 and H3K27ac, while a comprehensive chromatin annotation requires around ten. This blocks comparative analysis for a specific reason: a chromatin-state model such as ChromHMM assigns a state by reading the combination of marks present at a position, so a biosample lacking H3K27me3 cannot be assigned a Polycomb-repressed state at all and its state annotation is not comparable with that of a fully measured sample. Since the purpose of the resource is to compare enhancer activity across hundreds of biosamples and to ask in which tissue a disease variant acts, a complete and uniformly processed matrix is a prerequisite, and imputing each missing track from the other marks in the same biosample and from the same mark in similar biosamples is how that completeness is obtained; imputation additionally reduces noise in the resulting tracks.
 
-**Grading keywords:** incomplete measurements / uniform matrix (0.75); risk: smoothing, propagated bias (0.75).
+**Grading keywords:** the biosample-by-mark matrix is mostly empty, few marks per sample (0.5); state models read mark combinations, so missing marks make states incomparable, with an example (0.75); comparison across biosamples requires a complete uniform matrix (0.5); imputation also denoises (0.25).
+
+</details>
+
+**Q2.** How does the imputation work?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Each missing track, meaning one mark in one biosample, is predicted using two complementary sources of information. The first is the other marks that were measured in the same biosample, which is informative because marks are correlated with one another: H3K27ac and H3K4me1 co-occur at active enhancers, H3K4me3 marks active promoters, and accessibility accompanies both, so the presence of some marks constrains the likely level of another at the same position. The second is the same mark measured in biosamples similar to the target one, which is informative because related tissues share much of their regulatory landscape, so another liver sample's H3K27me3 predicts a great deal about this liver sample's. Regression ensembles combine predictions from these two sources across the genome, following the ChromImpute approach, and the output is a complete matrix of roughly eight thousand tracks over about eight hundred biosamples and ten marks.
+
+**Grading keywords:** other marks in the same biosample, justified by mark correlation with a concrete example (0.75); the same mark in similar biosamples, justified by shared regulatory landscape (0.75); regression ensembles combining both, ChromImpute-style, yielding a complete matrix (0.5).
+
+</details>
+
+**Q3.** What is the main risk of imputation and how would you assess it?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** An imputed track is a prediction of what is typical given the other marks and similar samples, so it is regressed toward the consensus of the data it was learned from; the consequence is that activity peculiar to one biosample, which is precisely what makes that biosample biologically interesting, is the least predictable component and is therefore the part most likely to be smoothed away, while systematic biases in the observed tracks propagate into every imputed track that borrows from them. There is also a circularity risk in downstream analysis, since clustering biosamples by imputed profiles can recover the similarity structure that the imputation itself used. Assessment requires held-out observed tracks: measured tracks are withheld, imputed, and the imputation compared with the truth, reported not as a single genome-wide correlation, which would be dominated by the easy agreement at constitutive regions, but separately for sample-specific regions, for regions of low signal and for each mark. Beyond that, any substantive downstream conclusion should be repeated using only observed data for the biosamples that have the relevant marks, and should be reported as robust only if it survives.
+
+**Grading keywords:** imputation regresses toward the consensus, so sample-specific activity is smoothed away (0.75); observed-data biases propagate; circularity in clustering (0.5); evaluation on held-out observed tracks stratified by region type and mark, not a single global correlation (0.75); repeat key conclusions on observed data only (0.5).
+
+</details>
+
+**Q4.** What is an enhancer module and why cluster at all?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** An enhancer module is a group of enhancers whose activity pattern across the biosamples is similar, meaning they are active in the same tissues and inactive in the same tissues. Clustering is useful for three reasons. First, it moves the unit of analysis from the single element, whose activity estimate is noisy, to a set of elements whose shared pattern is far better determined, so enrichment tests gain power. Second, a module corresponds to a tissue or a regulatory programme rather than to an arbitrary genomic interval, which makes it interpretable: one can ask which transcription-factor motifs are enriched within a module and thereby identify candidate upstream regulators of that programme. Third, it is the natural unit for GWAS interpretation, since asking whether a trait's variants are enriched in a module answers the question of which programme the trait acts through, whereas asking about individual enhancers would be underpowered and would not generalise.
+
+**Grading keywords:** definition as enhancers sharing an activity pattern across biosamples (0.5); aggregation reduces noise and gains power over single elements (0.5); modules are interpretable as tissues or programmes, enabling motif-based regulator inference (0.75); the natural unit for GWAS enrichment (0.25).
+
+</details>
+
+**Q5.** How are enhancer–gene links derived and why are they not causal?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Links are derived by correlating an enhancer's activity with a gene's expression across the hundreds of biosamples, combined with a constraint on genomic distance, so that an enhancer active in precisely those biosamples in which a gene is expressed becomes a candidate regulator of that gene. They are not causal for several reasons. The evidence is co-variation across samples, and co-variation has many explanations other than regulation: an enhancer and a gene in the same tissue-specific locus will co-vary because both respond to the same upstream tissue identity programme, without the enhancer acting on that gene at all, and neighbouring genes in a co-regulated domain co-vary with each other. The distance constraint means the nearest gene is favoured, which is known frequently to be the wrong target. The method also cannot detect a link for an enhancer that is active in all biosamples, since there is no variation to correlate, so the absence of a link is uninformative. Establishing causality requires perturbation, specifically CRISPR interference or deletion of the enhancer in its native context with measurement of the candidate gene, supported where available by eQTL evidence and reporter assays.
+
+**Grading keywords:** correlation of enhancer activity with gene expression across biosamples plus a distance constraint (0.75); co-variation confounded by shared upstream tissue programmes and co-regulated neighbourhoods (0.75); distance bias toward the nearest gene, which is often wrong; invariant enhancers unlinkable (0.5); causality requires CRISPRi or deletion, with eQTL and reporter support (0.5).
+
+</details>
+
+**Q6.** Explain the chain from a GWAS locus to a mechanistic hypothesis.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The starting point is a set of trait-associated variants, most of which lie in non-coding sequence and therefore have no interpretation from the genome annotation alone. The first step is to ask in which tissue the trait acts, by testing whether the variants are enriched in the enhancers annotated as active in each biosample or module, which converts a statistical association into a statement about a tissue; a trait enriched in liver enhancers is acting through liver regulation. The second step is to ask which upstream regulators are involved, by testing which transcription-factor binding motifs are over-represented in the implicated enhancers, which nominates the factors whose activity the variants plausibly modulate. The third step is to ask which gene is affected, by following the enhancer-gene links from the implicated enhancer to its candidate target. The product is a mechanistic hypothesis of the form that a variant in an enhancer active in a named tissue disrupts a named factor's binding and thereby alters a named gene's expression. Every step is enrichment and correlation rather than demonstration, so the output is an ordered set of hypotheses for experimental testing, and it is constrained by linkage disequilibrium, since the enriched enhancer may merely be in linkage with the causal variant.
+
+**Grading keywords:** tissue of action from enrichment of variants in biosample or module enhancers (0.75); upstream regulators from motif enrichment in those enhancers (0.5); target gene from the enhancer-gene links (0.5); the composite hypothesis stated, and the caveat that each step is correlational and LD-limited (0.5).
+
+</details>
+
+**Q7.** Why does biosample coverage bias matter for the conclusions?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The method can only assign a trait to a tissue that is represented in the collection, and coverage is uneven, being richer for immortalised cell lines and commonly studied tissues than for rare, hard-to-obtain or developmental tissues and for specific cell types within complex organs. The consequence is an asymmetry in what the results can support: enrichment in a well-covered tissue is evidence that the trait acts there, but the absence of enrichment in a tissue is not evidence that the trait does not act there, since it may simply be absent or thinly sampled, so a null result must never be reported as a negative finding. The bias is also positive rather than merely absent, because a trait acting in an unrepresented tissue will tend to be assigned to whichever represented tissue is most similar to it, producing a confident but wrong tissue attribution. Imputation compounds this, because a thinly sampled tissue's tracks are imputed largely from the better-covered tissues it resembles and therefore look more like them than they should. The practical requirements are to report coverage per tissue alongside the enrichment, to treat attributions in sparsely covered areas as provisional, and to check whether a result depends on imputed rather than observed tracks.
+
+**Grading keywords:** coverage is uneven, favouring cell lines and common tissues (0.5); absence of enrichment is not evidence of absence (0.75); traits in unrepresented tissues are misassigned to similar represented ones (0.75); imputation compounds it by pulling sparse tissues toward well-covered ones; report coverage and check observed-only (0.5).
+
+</details>
+
+**Q8.** How does EpiMap relate to the ENCODE cCRE registry?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Both convert the same kind of raw epigenomic data into a reusable annotation of candidate regulatory elements, and both are explicit that their elements are defined by biochemical signal rather than by demonstrated function, but they differ in emphasis. The ENCODE registry defines elements from observed data only, taking representative DNase hypersensitive sites and requiring high accessibility together with high H3K4me3, H3K27ac or CTCF signal, and classifies each element by its signal combination and its distance to a transcription start site, with activity in each biosample annotated separately. EpiMap instead fills in the missing marks by imputation so as to obtain a complete, uniform matrix across around eight hundred biosamples, then applies a chromatin-state model, groups enhancers into modules by their cross-biosample activity patterns, links them to genes by correlation, and uses the result to interpret GWAS loci. The trade-off is therefore comprehensiveness against directness: EpiMap can compare all biosamples at once and supports the tissue-regulator-target chain, but a large fraction of its matrix is predicted rather than measured, whereas the registry is observed throughout but cannot support comparisons that require marks nobody measured. In practice they are complementary, and a result that holds in both is considerably more secure than one that holds in either alone.
+
+**Grading keywords:** both are biochemical candidate-element resources, not functional (0.5); registry built from observed rDHS plus marks with distance-based classes (0.5); EpiMap imputes to completeness, then states, modules, links and GWAS interpretation (0.75); trade-off comprehensiveness versus directness, and the value of agreement between them (0.5).
+
+</details>
+
+**Q9.** Design a validation of an EpiMap enhancer–gene link.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The claim is that a specific enhancer regulates a specific gene in a specific tissue, so the validation has to perturb the enhancer in a cell type where it is annotated as active and measure that gene. The decisive experiment is CRISPR interference, or deletion with Cas9, targeted to the enhancer in its native genomic context in a relevant cell line or primary cell, with quantification of the candidate gene's expression and of the other genes within the surrounding domain, since a real link should move the nominated target and leave neighbours comparatively unaffected. Several controls are needed: non-targeting and distant-locus guides to establish the baseline effect of the perturbation itself; the same perturbation in a cell type in which the enhancer is annotated as inactive, where no effect should be seen, which tests the tissue specificity rather than merely the existence of a link; and perturbation of the nearest gene's promoter-proximal region as a comparison, because distance-based links are biased toward the nearest gene. I would seek converging evidence that does not share the same assumptions, namely whether a variant in the enhancer is an eQTL for the gene in the matching tissue, whether the two regions are in physical contact according to Hi-C or a capture-based assay, and whether the enhancer drives expression in a reporter assay, noting that a reporter tests sufficiency out of context rather than necessity in context. Finally I would state the limits of a positive result: a confirmed link in one cell line is not a claim about every tissue, and the effect size matters, since a statistically detectable but very small change may not be the mechanism behind the disease association.
+
+**Grading keywords:** CRISPRi or deletion of the enhancer in its native context in an active cell type, measuring the target and its neighbours (0.75); controls, non-targeting guides, an inactive cell type for specificity, nearest-gene comparison (0.75); orthogonal convergence from eQTL, physical contact and reporter assays with the sufficiency caveat (0.75); limits of a positive result, cell-type scope and effect size (0.25).
 
 </details>
