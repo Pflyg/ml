@@ -4,6 +4,9 @@
 **Lecture link:** L8 (foundation models). The model benchmarked in the [zero-shot scFM evaluation](papers/scfm-zeroshot.md), in [perturbation baselines](papers/perturbation-baselines.md) and dissected in [SAEs for scFMs](papers/sae-scfms.md). Compare [scGPT](papers/scgpt.md) (value binning) and [scFoundation](papers/scfoundation.md) (continuous values).
 **Keywords:** rank value encoding, Genecorpus-30M, masked language modelling, BERT, transformer, attention, context-aware embeddings, gene embeddings, cell embeddings, fine-tuning, zero-shot, in silico deletion, in silico perturbation, network biology, dosage-sensitive genes, chromatin dynamics, network hierarchy, cardiomyopathy, limited data settings
 
+**Recent (2025–26):** [TranscriptFormer](papers/transcriptformer.md), [scPRINT](papers/scprint.md), [Nicheformer](papers/nicheformer.md).
+
+
 > **TL;DR.** Geneformer is a BERT-style transformer pretrained on **Genecorpus-30M**, about 30 million human single cells, using **masked language modelling**. Its distinguishing choice is the input representation: each cell becomes a **rank-ordered list of genes**, sorted by expression normalised by each gene's median across the corpus, so the model sees *which genes are relatively more active in this cell* rather than absolute values. The paper's claim is **transfer learning for network biology**: fine-tuning on small datasets predicts dosage-sensitive genes, chromatin-dynamics regulators and network hierarchy, and **in silico deletion** of genes from a cell's rank list identifies therapeutic targets, demonstrated in cardiomyopathy.
 
 ---

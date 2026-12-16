@@ -4,6 +4,9 @@
 **Lecture link:** Spatial omics and multimodal integration (L11-adjacent).
 **Keywords:** contrastive learning, CLIP, BLEEP, soft alignment target, projection heads, frozen foundation models, UNI2, CONCH, CellPLM, scGPT, Xenium, single-cell H&E, cell type classification, PanNuke, gene expression prediction, PCC, RVD
 
+**Recent (2025–26):** [pathology foundation models](papers/pathology-foundation-models.md).
+
+
 > **TL;DR.** Xenium gives gene expression **and** an H&E image for the **same segmented single cells**, but spatial transcriptomics is expensive and low-throughput. H&Enium freezes a **pathology foundation model** (UNI2) and a **transcriptomics foundation model** (CellPLM) and trains only two small **projection heads** with a **contrastive loss**, so image and expression embeddings of the same cell land close together. The aligned image embeddings then classify cell types from H&E alone better than unaligned embeddings, which would let existing large H&E archives be analysed spatially.
 
 > **🧭 EXAM USE.** H&Enium is the **contrastive alignment** paper. Its examinable idea is the **soft alignment target computed from frozen pre-projection embeddings** (BLEEP_input), which fixes CLIP's false-negative problem without the circularity of computing the target in the space being learned. Also know the modality gap: F1 ≈ 0.64 from images versus 0.90 from expression.

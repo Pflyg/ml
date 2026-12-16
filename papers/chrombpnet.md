@@ -4,6 +4,9 @@
 **Lecture link:** L2 (working with DNA), after-lecture paper.
 **Keywords:** ATAC-seq, DNase-seq, Tn5 bias, DNase bias, BPNet, dilated CNN, profile head, count head, multinomial loss, DeepLIFT, DeepSHAP, TF-MoDISco, motif, footprint, logFC, JSD, AAQ, IES, IPS, caQTL, dsQTL, bQTL
 
+**Recent (2025–26):** [GET](papers/get.md).
+
+
 > **TL;DR.** ATAC and DNase signal mixes **TF/regulatory activity** with **enzyme sequence preference** (Tn5/DNase I bias). ChromBPNet trains a small **bias model** on background (non-peak) regions, freezes it, and trains a larger BPNet-style CNN to explain the **residual**. Removing the bias head leaves a bias-corrected model. Interpreting it gives clean TF motifs and footprints, and scoring variants with it ranks regulatory variants as well as Enformer at a fraction of the input length.
 
 ## 1. Inputs → outputs

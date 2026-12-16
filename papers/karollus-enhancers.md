@@ -4,6 +4,9 @@
 **Lecture link:** L5, after-lecture paper. **A model answer for "observational vs interventional evaluation" questions.**
 **Keywords:** Enformer, Basenji1, Basenji2, ExPecto, Xpresso, receptive field, observational data, interventional data, CRISPRi, MPRA, TRIP-seq, GTEx, ridge regression, shift averaging, class imbalance, distal enhancers, causality
 
+**Recent (2025–26):** [Decima](papers/decima.md).
+
+
 **See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md).
 
 

@@ -4,6 +4,9 @@
 **Lecture link:** L4 ("ChromHMM (2012) provided the first solution to this based on Hidden Markov Models"; "Hidden Markov Models (1966!)"). Used downstream by [EpiMap](papers/epimap.md); the unsupervised counterpart of [Sei](papers/sei.md)'s sequence classes.
 **Keywords:** hidden Markov model, HMM, emission probabilities, transition probabilities, Baum-Welch, expectation maximisation, forward-backward, Viterbi, posterior decoding, binarisation, Poisson background, multivariate HMM, chromatin states, promoter, enhancer, transcription, Polycomb, heterochromatin, model selection, number of states, genome annotation, concatenated versus stacked models
 
+**Recent (2025–26):** [GET](papers/get.md), [single-cell epigenome foundation models](papers/scatac-foundation-models.md).
+
+
 > **TL;DR.** Dozens of histone marks per cell type are impossible to read track by track, but they recur in a small number of **combinations**. ChromHMM models the genome as a sequence of 200 bp bins emitted by a **multivariate hidden Markov model**: each hidden state has a characteristic probability of each mark being present, and states have transition probabilities between adjacent bins. Fitting it with **Baum-Welch** and decoding the genome gives a compact annotation — promoter, enhancer, transcribed, repressed, heterochromatin — that is learned without labels and is comparable across cell types.
 
 ---

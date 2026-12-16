@@ -4,6 +4,9 @@
 **Lecture link:** L7 (single cell I: dropouts and imputation). Independent benchmark: Ho, Ji & Ji (2020). Contrast [scVI](papers/scvi.md), which models dropout rather than smoothing it away.
 **Keywords:** imputation, dropout, technical zeros, biological zeros, data diffusion, Markov transition matrix, random walk, adaptive Gaussian kernel, alpha-decay, bandwidth, k nearest neighbours, diffusion time t, powering the operator, manifold, gene-gene correlation, EMT, oversmoothing, false correlations, invalid differential expression
 
+**Recent (2025–26):** [single-cell epigenome foundation models](papers/scatac-foundation-models.md).
+
+
 > **🧭 EXAM USE.** MAGIC is the canonical "smoothing" imputation method. Know the four computational steps, the role of $t$, and above all **why you must never run differential expression on MAGIC output** — that is the standard exam question.
 
 ---

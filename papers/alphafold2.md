@@ -4,6 +4,9 @@
 **Lecture link:** L5 (folding), paper presentation 4. Contrast: RGN2 (paper presentation 5) for orphan proteins; RoseTTAFold.
 **Keywords:** MSA, multiple sequence alignment, Evoformer, pair representation, triangle attention, triangle multiplicative update, structure module, invariant point attention, IPA, recycling, FAPE loss, pLDDT, PAE, CASP14, GDT, lDDT, self-distillation, templates
 
+**Recent (2025–26):** [AlphaFold 3 and Boltz-2](papers/alphafold3-boltz2.md) — diffusion, complexes and affinity.
+
+
 > **TL;DR.** AlphaFold 2 maps an amino-acid sequence plus its **MSA** (and optional templates) to 3D atomic coordinates. The **Evoformer** jointly refines an MSA representation and a **pair representation** using attention with **triangle updates** that enforce geometric consistency. A **structure module** with **invariant point attention** builds the backbone frames and side chains. Iterative **recycling** and a **FAPE** loss complete the model. It reached near-experimental accuracy at CASP14.
 
 > **🧭 EXAM USE.** For AlphaFold 2 the examinable mechanics are the **two representations** (MSA and pair), the **triangle updates** that enforce geometric consistency, **invariant point attention**, **FAPE** and **recycling** — plus the single biggest limitation, dependence on **deep MSAs**.

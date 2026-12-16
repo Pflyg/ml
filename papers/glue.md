@@ -4,6 +4,9 @@
 **Lecture link:** L9 (multi-omic integration). Compare [Seurat WNN](papers/seurat-wnn.md) (paired data, no graph) and [scVI](papers/scvi.md) (single modality, same VAE machinery).
 **Keywords:** unpaired integration, diagonal integration, guidance graph, prior knowledge, variational autoencoder, modality-specific encoder, modality-specific decoder, ZINB, Bernoulli, adversarial discriminator, graph variational autoencoder, feature embedding, regulatory inference, triple-omics, FOSCTTM, cell-type transfer, Seurat v3 anchors, LIGER, scMoMaT
 
+**Recent (2025–26):** [single-cell epigenome foundation models](papers/scatac-foundation-models.md).
+
+
 > **🧭 EXAM USE.** GLUE is *the* unpaired multi-omic integration method. The exam hook is the **guidance graph**: why unpaired integration is impossible without prior knowledge, how the graph supplies it, and that the graph is itself learned and therefore gives regulatory inference for free.
 
 ---

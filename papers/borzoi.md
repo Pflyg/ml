@@ -4,6 +4,9 @@
 **Lecture link:** L4, after-lecture paper. Predecessor of AlphaGenome; base model for *scooby*.
 **Keywords:** RNA-seq coverage, 524 kb, 32 bp, U-Net, transformer at 128 bp, squashed scale, Poisson + multinomial loss, splicing, polyadenylation, eQTL, sQTL, paQTL, gradient saliency, in silico mutagenesis, ISM, ensemble
 
+**Recent (2025–26):** [Decima](papers/decima.md) — Borzoi re-pointed at single-cell contexts.
+
+
 **See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md) — the interventional benchmark Borzoi and its successors are scored against.
 
 

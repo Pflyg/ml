@@ -4,6 +4,9 @@
 **Lecture link:** L4 (chromatin). The source of training data for most models on this site — [Basenji](papers/basenji.md), [Enformer](papers/enformer.md), [Borzoi](papers/borzoi.md), [AlphaGenome](papers/alphagenome.md), [DeepSEA](papers/deepsea.md). Compare [EpiMap](papers/epimap.md) (imputation-based).
 **Keywords:** ENCODE, cCRE, registry, rDHS, representative DHS, DNase-seq, H3K4me3, H3K27ac, CTCF, promoter-like signature, PLS, proximal enhancer-like, pELS, distal enhancer-like, dELS, CTCF-only, DNase-H3K4me3, Z-score, SCREEN, biosample-specific activity, MPRA, CRISPRi validation
 
+**Recent (2025–26):** [single-cell epigenome foundation models](papers/scatac-foundation-models.md) — which use cCREs as a vocabulary.
+
+
 > **🧭 EXAM USE.** The word that carries the whole exam point is **"candidate"**. Know the four construction steps, the five classes and their rules, and the "biochemical signal is not function" argument with its validation experiments. This is also the answer to "where does your model's training data come from and what is wrong with it".
 
 ---

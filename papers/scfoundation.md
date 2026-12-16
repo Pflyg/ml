@@ -4,6 +4,9 @@
 **Lecture link:** L7, after-lecture paper (graded). Compare scGPT (L8), the zero-shot scFM evaluation (L8) and perturbation baselines (L9).
 **Keywords:** foundation model, xTrimoGene, asymmetric encoder–decoder, read-depth-aware pretraining, RDA, masked regression, T and S tokens, total counts, continuous value embedding, scBERT binning, Geneformer rank, 50 million cells, 19,264 genes, 100M parameters, read-depth enhancement, drug response, perturbation
 
+**Recent (2025–26):** [TranscriptFormer](papers/transcriptformer.md), [State](papers/state.md).
+
+
 > **TL;DR.** scFoundation is a ~100M-parameter transformer pretrained on **>50M human cells** over **19,264 genes**. It uses the **xTrimoGene** asymmetric design: the encoder processes only non-zero (and unmasked) genes, and a lighter decoder covers all genes. Its **read-depth-aware (RDA)** objective feeds a cell's downsampled profile plus two total-count tokens and asks the model to recover the full-depth profile. Genes are embedded from **continuous** values, not bins or ranks.
 
 > **🧭 EXAM USE.** scFoundation is the **continuous-value, read-depth-aware** foundation model. The three-way comparison of expression representations — Geneformer's **ranks**, scGPT's **bins**, scFoundation's **continuous values** — is the single most examinable table in the foundation-model block. Know RDA and the asymmetric encoder-decoder too.

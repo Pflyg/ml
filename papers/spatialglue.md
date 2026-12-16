@@ -4,6 +4,9 @@
 **Lecture link:** L11 (single-cell and spatial integration). **This was the 2024 exam paper** (see [Exam Playbook](exam-playbook.md)).
 **Keywords:** spatial multi-omics, GCN, graph neural network, within-modality attention, cross-modality attention, Moran's I, Jaccard, spatial ATAC-RNA-seq, CITE-seq, SPOTS, Stereo-CITE-seq, reconstruction loss, correspondence loss
 
+**Recent (2025–26):** [Nicheformer](papers/nicheformer.md).
+
+
 **See also:** [MrVI](papers/mrvi.md).
 
 

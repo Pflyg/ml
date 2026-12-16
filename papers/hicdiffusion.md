@@ -4,6 +4,9 @@
 **Lecture link:** L5 (3D genome). Compare [Akita](papers/akita.md), [Orca](papers/orca.md), [DeepC](papers/deepc.md) (all encoder–decoder, all blurry), and [C.Origami](papers/corigami.md), which it is benchmarked against despite receiving less input.
 **Keywords:** diffusion model, denoising diffusion, generative model, residual prediction, encoder-decoder, transformer encoder, 2,097,152 bp input, blurring, Fréchet Inception Distance, FID, perceptual realism, sequence-only, personalised genomes, transfer learning, high-resolution Hi-C
 
+**Recent (2025–26):** [AlphaFold 3 and Boltz-2](papers/alphafold3-boltz2.md) — the same diffusion trade-off in structure.
+
+
 > **TL;DR.** Every encoder–decoder Hi-C predictor — Akita, Orca, DeepC, C.Origami — produces maps that score well on correlation but **look wrong**: they are smooth and blurred, because a model trained with a regression loss predicts the *conditional mean* of the target and the mean of many plausible sharp maps is a blurry one. HiCDiffusion keeps a conventional encoder–decoder but adds a **diffusion model that generates the residual**, guided by the encoder–decoder's latent representation. The result is a sharp, realistic-looking map at the same correlation, measured with a **generative** metric — **Fréchet Inception Distance** — rather than only with correlation.
 
 > **🧭 EXAM USE.** This paper is the course's clearest example of **the loss function determining the output's character**. Be able to explain (1) *why regression losses blur*, which is a statement about conditional means and not about capacity; (2) what a diffusion model adds and why it predicts the **residual**; (3) why **FID** is the metric the claim requires and what FID does *not* tell you. It is also a good "is this improvement real?" discussion case.

@@ -2,6 +2,9 @@
 
 A fast, zero-build study site for computational biology and machine learning papers. It is plain Markdown, rendered in the browser by [Docsify](https://docsify.js.org). There's no build step and no dependencies.
 
+- 📖 **Live site:** <https://luisaellamueller.github.io/ml/>
+- 💾 **Repository:** <https://github.com/luisaellamueller/ml>
+
 Each paper page has three parts:
 
 1. **Guide**: a Medium-style walkthrough. Every section notes **what goes into the model and what comes out (with shapes)**, **how each number is computed**, and **the trade-offs behind each model choice and metric**.
@@ -21,7 +24,7 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
 
 ## Start here
 
-- **[All papers (searchable overview)](papers/index.md)**: 50 papers grouped by lecture, with the concepts most likely to be examined. Type in the *Find on page* box to filter the table.
+- **[All papers (searchable overview)](papers/index.md)**: 87 papers with their lecture links, keywords and every exam question, 786 in total.
 - **[Exam playbook + metrics glossary](exam-playbook.md)**: the six question types from the 2024 SpatialGlue exam, an answer template, an open-internet workflow and a fairness checklist.
 - **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + full practice exam).
 
@@ -59,8 +62,11 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
 
 ## Deploying on GitHub Pages (one time)
 
-1. Create a public repo and upload `index.html`, `README.md`, `_sidebar.md`, `.nojekyll` and the `papers/` folder.
-2. Go to **Settings → Pages → Build and deployment → Deploy from a branch**, then choose `main` and `/ (root)`.
-3. Open `https://<user>.github.io/<repo>/`.
+1. Push `index.html`, `README.md`, `_sidebar.md`, `exam-playbook.md`, `.nojekyll` and the `papers/` folder to the repo.
+2. Go to **[Settings → Pages](https://github.com/luisaellamueller/ml/settings/pages) → Build and deployment → Deploy from a branch**, then choose `main` and `/ (root)`.
+3. Open <https://luisaellamueller.github.io/ml/>. The first deploy takes a few minutes; later pushes go live in about a minute.
+
+Deep links work too, so you can bookmark a single paper, e.g.
+<https://luisaellamueller.github.io/ml/#/papers/mrvi> or <https://luisaellamueller.github.io/ml/#/papers/alphagenome>.
 
 `.nojekyll` is required. Without it, GitHub's Jekyll step hides files that start with `_`, such as `_sidebar.md`.

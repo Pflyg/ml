@@ -1,6 +1,9 @@
 # TACTiCS: Matching Cell Types Across Species with Protein Language Models
 
 **Paper:** Biharie, K., Michielsen, L., Reinders, M. J. T. & Mahfouz, A. "Cell type matching across species using protein embeddings and transfer learning." *Bioinformatics* 39 (Suppl. 1), i404–i412 (2023), ISMB 2023. [doi:10.1093/bioinformatics/btad248](https://doi.org/10.1093/bioinformatics/btad248)
+
+**Recent (2025–26):** [TranscriptFormer](papers/transcriptformer.md) — the same orthologue problem at 1.5 billion years.
+
 **Code:** [github.com/kbiharie/TACTiCS](https://github.com/kbiharie/TACTiCS) · **Data / models:** [Zenodo 7582460](https://doi.org/10.5281/zenodo.7582460)
 
 > **TL;DR.** To tell which mouse or marmoset neuron type corresponds to which human type, you first need to know which genes correspond. TACTiCS (**T**ransfer and **A**lign **C**ell **T**ypes **i**n **C**ross-**S**pecies) matches genes by comparing **ProtBERT embeddings of their protein sequences**, instead of BLAST one-to-one orthologs. It maps both species' scRNA-seq into a shared gene space and trains a neural classifier per species on a shared embedding. Each classifier then labels the *other* species' cells, and the two directions are combined into a cell-type match matrix. On primary motor cortex data from human, mouse and marmoset, it matched cell types better than Seurat and SAMap, especially at fine resolution.

@@ -4,6 +4,9 @@
 **Lecture link:** L4 (sequence-to-function). The successor of [scooby](papers/scooby.md), which did the same thing for Borzoi. Read with [AlphaGenome](papers/alphagenome.md), [AlphaGenome 2](papers/alphagenome2.md) (which attacks the same problem by conditioning rather than fine-tuning) and [Borzoi](papers/borzoi.md).
 **Keywords:** single-cell resolution, cell-specific decoder, fine-tuning, frozen backbone, AlphaGenome backbone, distilled model, scRNA-seq coverage, single-cell ATAC, OneK1K, fine-mapped eQTL, Spearman concordance, cell embedding, pseudo-bulk, bulk-derived tracks
 
+**Recent (2025–26):** [Decima](papers/decima.md).
+
+
 > **TL;DR.** AlphaGenome beats Borzoi on most benchmarks, but like all its predecessors it predicts tracks only for a **predefined catalogue of mostly bulk-derived cell types and tissues**. scooby had already extended **Borzoi** to single-cell resolution by attaching a cell-specific decoder; Scooby-2 does the same for **AlphaGenome**, combining the AlphaGenome backbone with a cell-specific decoder to predict **single-cell RNA-seq coverage and chromatin-accessibility tracks** from DNA sequence. Using the **distilled** AlphaGenome backbone, variant-effect concordance on fine-mapped **OneK1K** eQTLs rose from **0.37 to 0.47 Spearman** — an improvement the authors note is **consistent in size with AlphaGenome's own improvement over Borzoi**.
 
 > **🧭 EXAM USE.** This page is most useful as a **comparison**: Scooby-2 and AlphaGenome 2 solve the *same* problem — bulk-track catalogues cannot resolve cell types — by **opposite strategies**. Scooby-2 bolts a cell-specific decoder onto a frozen backbone (cheap, open, reusable); AlphaGenome 2 rebuilds the model as conditional (more general, closed, more expensive per query). Being able to argue which you would choose, and why, is an excellent exam answer.

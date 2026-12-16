@@ -4,6 +4,9 @@
 **Lecture link:** L4–L5. Baseline in [UniversalEPI](papers/universalepi.md). Compare [C.Origami](papers/corigami.md) (also needs CTCF ChIP-seq) and [Akita](papers/akita.md) (sequence only).
 **Keywords:** pretraining, transfer learning, DNA sequence plus chromatin accessibility, DNase-seq, ATAC-seq, epigenomic features, TF binding, histone marks, CAGE, gene expression, Hi-C, Micro-C, ChIA-PET, enhancer activity, STARR-seq, cross-cell-type generalisation, multi-task
 
+**Recent (2025–26):** [GET](papers/get.md) — the accessibility-based foundation model.
+
+
 > **TL;DR.** EPCOT takes only **DNA sequence plus one cheap cell-type-specific measurement, chromatin accessibility**. It is **pretrained** to predict a large panel of epigenomic profiles (TF binding and histone marks) across many cell types, and the pretrained encoder is then **fine-tuned** for four downstream families: **gene expression**, **3D contact maps**, **chromatin loops** and **enhancer activity**. Because accessibility differs between cell types, the same trained model can be applied to a **new cell type** by supplying that cell type's ATAC or DNase track.
 
 > **🧭 EXAM USE.** EPCOT is the **pretext-task** paper: pretrain on the epigenome, fine-tune for expression, 3D contacts, loops and enhancer activity. Know why *(sequence, accessibility) → occupancy* is the right shared substrate, and why accessibility alone is the cheapest route to cell-type generalisation.

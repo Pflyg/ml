@@ -4,6 +4,9 @@
 **Lecture link:** L11 / spatial omics. Compare [SpatialGlue](papers/spatialglue.md), [H&Enium](papers/henium.md).
 **Keywords:** multiple instance learning, MIL, attention, graph neural network, cellular neighbourhoods, niches, spatial proteomics, CosMx, Xenium, MERFISH, cross-platform, additive attribution, signed contributions, logit decomposition, AUROC, NSCLC relapse, HGSOC treatment status, lung adenocarcinoma mortality
 
+**Recent (2025–26):** [pathology foundation models](papers/pathology-foundation-models.md) — the feature extractors underneath.
+
+
 > **TL;DR.** Sample-level phenotypes (relapse, treatment status, survival) depend on **where** cells sit, not only on which cells are present. GRASS-MIL treats a tissue sample as a **bag of cellular neighbourhoods** (graph-based instances) and learns, with **multiple-instance learning**, both the relevance of each neighbourhood and its **class-specific evidence**. Its central design feature: each sample-level prediction **decomposes into signed contributions from individual neighbourhoods that sum exactly to the predicted logit**, so the explanation is exact rather than a heuristic attention score. Because samples are linked only by a **shared cell-type vocabulary**, one model can be trained jointly across **CosMx, Xenium and MERFISH**.
 
 > **🧭 EXAM USE.** GRASS-MIL's distinctive claim is **exact additive attribution**: the sample-level logit is the sum of signed per-neighbourhood contributions, so the explanation *is* the prediction rather than a saliency heuristic. Note the modest AUROCs (0.57–0.74) — the value is niche-level explanation, not clinical prediction.

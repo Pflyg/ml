@@ -4,6 +4,9 @@
 **Lecture link:** L4/L7 bridge. This is the model [AlphaGenome](papers/alphagenome.md) names as the missing single-cell conditioning, and it is built directly on [Borzoi](papers/borzoi.md).
 **Keywords:** single-cell resolution, scRNA-seq coverage, scATAC-seq insertions, Borzoi foundation model, LoRA, parameter-efficient fine-tuning, cell-state-specific decoder, cell embedding conditioning, 524 kb, 32 bp, hematopoiesis, in silico motif deletion, lineage transcription factors, eQTL decomposition, single-cell variant effects, pseudobulk, held-out genes, sequence-level splits
 
+**Recent (2025–26):** [Decima](papers/decima.md), [GET](papers/get.md).
+
+
 > **TL;DR.** Bulk sequence-to-function models predict an average over a tissue. scooby makes the prediction **cell-specific** by taking a pretrained **Borzoi** (524 kb → 32 bp coverage), adapting its stem with **LoRA**, and replacing its fixed output heads with a **decoder conditioned on a cell's position in a precomputed single-cell embedding**. The same sequence therefore yields different profiles for different cells. It predicts **scRNA-seq coverage and scATAC-seq insertion profiles** jointly, recovers cell-specific expression of held-out genes, identifies lineage transcription factors by in silico motif deletion, and **decomposes bulk eQTL effects into single-cell effects** across accessibility and expression.
 
 ---
