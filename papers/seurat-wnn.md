@@ -8,6 +8,24 @@
 
 ---
 
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | CITE-seq measures RNA and surface protein in the *same* cell, so the correspondence is known; the open problem is not alignment but **weighting** — how much each modality should count when defining which cells are neighbours | §1 |
+| **Results 1 — the WNN algorithm** | Within- and cross-modality prediction, the accuracy ratio through a kernel, per-cell modality weights, and the weighted nearest-neighbour graph | §2 |
+| **Results 2 — a 228-antibody CITE-seq reference** | A deep PBMC dataset in which protein alone resolves fine subsets, which is what makes the weighting question answerable rather than hypothetical | §4 |
+| **Results 3 — subsets invisible to one modality** | Naive versus memory CD8, regulatory T-cell subsets, dendritic-cell subsets recovered by WNN but not by either modality alone | §4 |
+| **Results 4 — the weights as a result** | Plotting the per-cell protein weight shows it is high in T-cell territory and low where the panel lacks markers: a biological finding and a diagnostic at once | §4 |
+| **Results 5 — extension to RNA + ATAC** | The same machinery on paired Multiome data, showing the method is not CITE-seq-specific | §4 |
+| **Results 6 — reference mapping** | Projecting a query dataset onto the annotated multimodal reference and transferring labels, with the supervised-PCA machinery that became **Azimuth** | §4 |
+| **Discussion** | Multimodal analysis as the default for paired assays, with panel design as the binding constraint | §5 |
+| **Methods** | Per-modality preprocessing and reduction, prediction construction, bandwidth and kernel, graph combination, reference-mapping procedure | §2 |
+
+**How the Results work as an argument.** (1) The algorithm is motivated by a problem no global weight can solve; (2) a deep enough dataset is needed before the problem is even visible, which is why the 228-antibody panel comes before the biology; (3) the biology — subsets that neither modality resolves alone — is the proof that the weighting does work; (4) the weights themselves are shown to be interpretable, which converts a hyperparameter into a read-out; and (5)–(6) generalise the method beyond the assay and turn it into infrastructure. Step (4) is the one worth dwelling on in an exam, because a learned weight that can be plotted and read biologically is rare and is what distinguishes WNN from a tuning knob.
+
+---
+
 ## 1. The problem WNN solves
 
 In CITE-seq, both RNA (≈20,000 genes) and surface protein (a panel of tens to a few hundred antibodies) are measured **in the same cell**, so the correspondence is known exactly. The question is not alignment but **weighting**: how much should each modality contribute when defining which cells are neighbours?
@@ -38,6 +56,11 @@ Measure the prediction accuracy of each (distance from the cell's true profile).
 
 ### Step 4 — the WNN graph
 Combine the per-cell, per-modality affinities with these weights into a single **weighted nearest neighbour graph**, which is then used for everything downstream: clustering, UMAP, trajectory analysis.
+
+🧮 **Why a graph rather than a combined embedding.** One could instead build a single joint embedding and run everything on that, but a graph is the more conservative object: it requires only a notion of which cells are near which, not a coordinate system in which both modalities' geometry must be reconciled. Since the modalities have incomparable scales and different intrinsic dimensionalities, any joint coordinate space would need an additional and arbitrary decision about how to place them relative to one another, whereas the weights already answer the only question the graph needs. The graph is also exactly the input that Leiden clustering, UMAP and most trajectory methods consume, so nothing downstream has to be modified.
+
+### Why reference mapping follows naturally
+Once a well-annotated multimodal reference exists, a new query dataset — often RNA only — can be projected onto it and labels transferred, which is the workflow that became **Azimuth**. The point to note is that the reference's annotation was obtained using *both* modalities, so an RNA-only query inherits distinctions that RNA alone could not have made: the naive-versus-memory CD8 boundary was drawn with protein, and a query cell can be assigned across it even though its own protein was never measured. That is the practical payoff of the whole exercise, and the corresponding risk is that any error in the reference's annotation is propagated silently to every query mapped onto it.
 
 ## 3. Inputs → outputs
 

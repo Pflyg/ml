@@ -8,6 +8,23 @@
 
 ---
 
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | Hi-C and Micro-C exist for few cell types; folding is known to depend on sequence (CTCF motifs, boundaries), so a sequence-to-structure model should be possible — but no model had crossed from a 1D input to a 2D output | §1 |
+| **Results 1 — Akita predicts contact maps from sequence** | Architecture: Basenji-style 1D trunk → 1D→2D transformation → 2D dilated convolutions → symmetrisation; multi-task over five cell types; the log(observed/expected) target; accuracy on held-out sequence | §2–§3 |
+| **Results 2 — generalisation across cell types** | Separate output heads per cell type from a shared trunk, and the extent to which cell-type-specific folding is recovered | §4 |
+| **Results 3 — determinants of folding** | In silico mutagenesis: CTCF motifs dominate predicted boundaries, and **orientation** matters — convergent pairs give boundaries and corner dots, and inverting one motif abolishes the loop | §4 |
+| **Results 4 — structural variants** | Predicting the architectural consequences of deletions and inversions, which made Akita a standard tool for asking what a patient's variant does to local architecture | §4 |
+| **Results 5 — cross-species** | Prediction in another species' genome, testing whether the learned sequence rules are general rather than human-specific | §4 |
+| **Discussion** | Sequence encodes much of folding; the cell-type problem and the single scale are the acknowledged gaps | §5 |
+| **Methods** | Trunk architecture, pair-feature construction, target normalisation and clipping, chromosome hold-outs, distance-stratified evaluation | §2–§3 |
+
+**How the Results work as an argument.** The chain is: (1) contact maps are predictable from sequence alone at all, which was the open question; (2) the predictions are cell-type-aware to the extent the multi-task heads allow; (3) **in silico mutagenesis recovers the convergent-CTCF rule even though the model was never told about CTCF, cohesin or extrusion** — this is the step that turns a predictive model into evidence about biology, and it is the result to quote; (4) structural variants and (5) cross-species transfer show the learned rules are usable and general. Step (3) carries the paper: without it, Akita would be a map-fitting exercise rather than a demonstration that folding grammar is written in the sequence.
+
+---
+
 ## 1. The task and why it is awkward
 
 Predict a **Hi-C or Micro-C contact map** — a matrix of pairwise contact frequencies between genomic bins — from DNA sequence alone.
@@ -56,7 +73,13 @@ The output is forced to satisfy $M_{ij} = M_{ji}$, by averaging the map with its
 - **Orientation matters**: convergent CTCF pairs (motifs pointing toward each other) produce strong boundaries and corner-dot loops, consistent with **loop extrusion**, in which cohesin extrudes a loop until it is stalled by CTCF bound in the correct orientation. Reversing one motif in silico abolishes the predicted loop.
 - Effects of **structural variants** (deletions, inversions) on folding can be predicted, which made Akita a standard tool for asking what a patient's structural variant does to the local architecture.
 
+🧮 **Why the CTCF result counts as evidence rather than as a sanity check.** The model received one-hot DNA and contact maps, and nothing else — no motif database, no annotation of CTCF sites, no knowledge that cohesin exists. A rule that emerges from in silico mutagenesis under those conditions was *learned from the relationship between sequence and folding*, so recovering orientation dependence is an independent confirmation that the rule is genuinely encoded in that relationship. The standing caveat is that this is evidence about what the **model** learned, which bears on the biology only to the extent the model is right; a motif the model ignores may still matter, and the mutagenesis cannot discover anything the training data could not teach.
+
+**Cross-species prediction** tests whether the learned grammar is general or human-specific. A model that transfers has learned motif-level rules; one that does not has partly memorised the human genome's particular arrangement of them — so this result bears directly on the leakage question raised by paralogues and repeats recurring across chromosomes.
+
 **Evaluation**: correlation with held-out measured maps, reported **distance-stratified** (because a whole-matrix correlation is dominated by the near-diagonal), insulation-score agreement at boundaries, and cross-cell-type and cross-species tests.
+
+🧮 **Why distance stratification is not optional here.** The near-diagonal entries of a contact map are both the largest and the most numerous, and their magnitude follows from chain connectivity alone — any self-avoiding chain places consecutive bins adjacent. A whole-matrix correlation is therefore dominated by agreement on something the model cannot avoid getting right, and can be high while the domains and loops at larger separations are predicted badly. This is the same structural problem as scoring within-peak shape separately in accessibility models: an aggregate metric dominated by an easy sub-problem conceals failure on the hard one. The complementary measures — insulation-score agreement at boundaries and recovery of called loops — target the specific features a user reads off the map, rather than averaging over all pairs.
 
 ## 5. Limitations
 

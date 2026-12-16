@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
 
-**61 paper pages · 552 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**64 paper pages · 579 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -32,7 +32,7 @@
 | L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 9 | MSA, multiple sequence alignment, Evoformer, pair representation, triangle attention, triangle multiplicative update |
 | L5 Folding | [Chiron3D: The DNA Code of CTCF-Mediated Chromatin Looping](papers/chiron3d.md) | 9 | chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model |
 | L5 Folding | [CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures](papers/chromatix.md) | 9 | polymer model, self-avoiding chain, fractal Monte Carlo, null model, specific contacts, Bayesian inference |
-| L5 Folding | [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) | 9 | Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, transformer |
+| L5 Folding | [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) | 9 | Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, modality encoders |
 | L5 Folding | [DeepC: Predicting 3D Genome Folding with Megabase-Scale Transfer Learning](papers/deepc.md) | 9 | transfer learning, megabase-scale, Hi-C, 5 kb bins, skewed vector encoding, dilated convolutional module |
 | L5 Folding | [Orca: Multiscale Sequence-to-Structure Prediction of the 3D Genome](papers/orca.md) | 9 | Hi-C, Micro-C, multiscale prediction, cascading decoder, hierarchical zoom, 1 Mb to 256 Mb |
 | L5 Folding | [Sequence Models Capture Promoters but Mostly Ignore Distal Enhancers](papers/karollus-enhancers.md) | 9 | Enformer, Basenji1, Basenji2, ExPecto, Xpresso, receptive field |
@@ -44,6 +44,9 @@
 | L6 Deconv | [CIBERSORTx: Cell Fractions and Cell-Type-Specific Expression from Bulk](papers/cibersortx.md) | 9 | digital cytometry, signature matrix from scRNA-seq, nu-SVR, cross-platform batch correction, B-mode, S-mode |
 | L6/L11 | [DOT: Multi-Objective Optimal Transport Between Single-Cell and Spatial Omics](papers/dot.md) | 9 | optimal transport, spatial deconvolution, label transfer, gene imputation, Visium, MERFISH |
 | L6 Deconv | [OmicsTweezer: Distribution-Independent Deconvolution with Optimal Transport](papers/omicstweezer.md) | 9 | deep learning deconvolution, optimal transport, entropic Wasserstein, unsupervised domain adaptation, source and target domain, pseudo-bulk training |
+| L6/L11 Deconvolution + spatial | [SpaRank: Transferable Spatial-Omics Deconvolution](papers/sparank.md) | 9 | spatial deconvolution, transferable, pretrained model, rank-based encoding, token sequence, transformer encoder |
+| L6 Deconvolution | [Statescope: Integrative Deconvolution for Discovering Cell States in Tumours](papers/statescope.md) | 9 | deconvolution, cell states, BLADE, Bayesian, log-normal model, Dirichlet prior |
+| L7–L8 Gene representations | [Gene Embedding Hub: A Standardised Resource for Human Gene Representations](papers/gene-embedding-hub.md) | 9 | gene embeddings, gene representations, standardisation, Ensembl identifiers, master gene table, 67 embeddings |
 | L7 SC I | [MAGIC: Recovering Gene Interactions by Data Diffusion](papers/magic.md) | 9 | imputation, dropout, technical zeros, biological zeros, data diffusion, Markov transition matrix |
 | L7 SC I | [scFoundation: Large-Scale Foundation Model on Single-Cell Transcriptomics](papers/scfoundation.md) | 9 | foundation model, xTrimoGene, asymmetric encoder–decoder, read-depth-aware pretraining, RDA, masked regression |
 | L7 SC I | [scVI: Deep Generative Modelling for Single-Cell Transcriptomics](papers/scvi.md) | 9 | variational autoencoder, VAE, conditional VAE, zero-inflated negative binomial, ZINB, library size |
@@ -444,6 +447,18 @@
 8. How would you demonstrate the adaptive-compute claim rather than assert it?
 9. What would a looped model offer in genomics, and what would make it a poor fit?
 
+### [Gene Embedding Hub: A Standardised Resource for Human Gene Representations](papers/gene-embedding-hub.md) · 9 questions
+
+1. What is a gene embedding, and where are they used in the models on this course?
+2. Why is inconsistent gene identifier use a scientific problem rather than an administrative one?
+3. Describe the four validation analyses and what each establishes.
+4. Why is cross-embedding predictability the most practically useful analysis?
+5. Why is consensus not correctness?
+6. How does this resource bear on the perturbation-baselines critique?
+7. What biases does standardisation fail to remove?
+8. What are the trade-offs in gating community contributions?
+9. Design the extrinsic benchmark this resource makes possible.
+
 ### [Geneformer: Transfer Learning from a Human Single-Cell Corpus](papers/geneformer.md) · 9 questions
 
 1. Describe Geneformer's rank value encoding.
@@ -698,6 +713,18 @@
 8. How would you extend WNN to three modalities, and what breaks?
 9. Design a validation showing that WNN's multimodal clusters are real and not an artefact of the weighting.
 
+### [SpaRank: Transferable Spatial-Omics Deconvolution](papers/sparank.md) · 9 questions
+
+1. What two problems with existing spatial deconvolution methods does SpaRank target, and what is its answer to each?
+2. Explain precisely why a rank encoding transfers across platforms, and what it fails to protect against.
+3. What does the rank encoding discard, and who is harmed by it?
+4. Name SpaRank's three training losses and say what each contributes.
+5. What is the context embedding for, and what is its structural limitation?
+6. Compare gated fusion with WNN's modality weights and GLUE's adversary.
+7. Tangram beat SpaRank on unperturbed simulated data. How should that be read?
+8. Should SpaRank add a spatial smoothness prior? Argue both sides.
+9. Design the evaluation that would establish SpaRank really transfers.
+
 ### [Sparse Autoencoders Reveal Interpretable Features in Single-Cell Foundation Models](papers/sae-scfms.md) · 9 questions
 
 1. What problem do sparse autoencoders solve when interpreting foundation models, and how is sparsity enforced in this paper?
@@ -745,6 +772,18 @@
 7. SpliceAI has no tissue specificity. Explain the consequence for interpreting a predicted cryptic splice variant, and how a coverage model such as Borzoi changes the picture.
 8. A clinical variant has a high donor-loss score. Set out a complete reasoning chain from prediction to clinical interpretation, including what could invalidate it.
 9. AlphaGenome reports a splice-site classification auPRC of 0.79, about 1% better than DeltaSplice, while being a generalist model. Discuss what this comparison does and does not establish.
+
+### [Statescope: Integrative Deconvolution for Discovering Cell States in Tumours](papers/statescope.md) · 9 questions
+
+1. Why does a reference-based prior that improves fraction estimation block cell-state discovery?
+2. How does DNA-derived purity enter the model, and why the sum rather than individual states?
+3. Why a log-normal rather than a multinomial model?
+4. Explain the refinement stage and why it must come after deconvolution.
+5. Why convex NMF, and why weight genes by inter-sample variability?
+6. Compare Statescope and CDState.
+7. What goes wrong if ACE assigns the wrong ploidy?
+8. 33 of 53 states had consistent hazard direction across three cohorts. How do you interpret that?
+9. Design the experiment that would establish Statescope's states are real.
 
 ### [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) · 10 questions
 

@@ -8,6 +8,26 @@
 
 > **🧭 EXAM USE.** UniversalEPI is the **uncertainty** paper of the 3D block. Be able to define aleatoric versus epistemic uncertainty, say how each is estimated (β-NLL predicted variance; 10-member deep ensemble), and explain why uncertainty is what makes *differential* interaction calling possible at all.
 
+---
+
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | Hi-C exists for few cell types; sequence-only models cannot represent a cell type and track-heavy models need CTCF ChIP-seq, which most samples lack; and no existing predictor supports *statistical* comparison between conditions, because none reports uncertainty | §1, §2 |
+| **Results 1 — the two-stage model** | Stage 1 predicts TF binding (CTCF in both orientations, SP1, YY1) from 1 kb windows of DNA + ATAC; frozen features feed Stage 2, a ~2.5 M-parameter transformer predicting pairwise interactions among accessible regions | §1, §1a |
+| **Results 2 — accuracy in unseen cell types** | Trained on two cell lines and tested on two others with held-out chromosomes, both directions; Spearman > 0.9, the only method reaching it | §3 |
+| **Results 3 — comparison with baselines** | C.Origami (original *and* retrained without CTCF ChIP-seq for fairness), Akita, EPCOT, ChromaFold, plus trivial Distance/Median/Swap baselines | §3 |
+| **Results 4 — uncertainty quantification** | β-NLL predicted variance for aleatoric, a 10-member deep ensemble for epistemic | §2 |
+| **Results 5 — differential interactions** | Confidence-aware fold change; zero-shot macrophage activation time course (THP-1, LPS + IFN-γ) with gained/lost loops recovered at ≥4× random TPR | §2, §3 |
+| **Results 6 — application** | Oesophageal adenocarcinoma pseudobulk scATAC | §3 |
+| **Discussion** | Predicted contacts are not necessarily functional; three TFs only; C.Origami remains better on its own training cell lines | §4 |
+| **Methods** | Stage architectures, stochastic gating, ICE normalisation and log target, splits, ensemble and loss details | §1–§3 |
+
+**How the Results work as an argument.** (1) Accuracy in genuinely unseen cell types is the entry requirement, and the design of that test — swapping which cell lines train and which test, *and* holding out chromosomes inside the test cell lines — is what makes it credible; (2) the baseline set is the part to notice, because retraining C.Origami **without** CTCF ChIP-seq removes its input advantage, and the trivial Distance/Median/Swap baselines establish the floor that contact prediction must clear given that separation dominates contact frequency; (3) uncertainty is the actual contribution, since it is what (4) differential calling requires; and (5) the macrophage time course is the demonstration that the differential machinery works zero-shot on a real biological transition. An exam answer should identify **uncertainty → differential analysis** as the contribution and accuracy as the licence for it.
+
+---
+
 ## 1. Inputs → outputs
 
 | Stage | Input | Output |
@@ -15,7 +35,17 @@
 | Stage 1 (5-layer 1D CNN) | 1 kb one-hot DNA + ATAC p-value signal per accessible region | Binding of CTCF (forward/reverse), SP1, YY1; frozen conv features passed on |
 | Stage 2 (transformer + stochastic gating feature selection) | 401 consecutive accessible regions (~4 Mb), with inaccessible stretches represented only by the **distances** between peaks | Log, ICE-normalised Hi-C for pairs among the central 200 regions, up to 2 Mb apart, plus a predicted **variance** |
 
-⚖️ **Design choice: accessible regions only.** Reconstructing full Hi-C maps (as C.Origami and Akita do) spends capacity on inaccessible regions that rarely host regulatory contacts. Restricting to accessible anchors makes the model small and fast and targets enhancer–promoter questions directly. The cost: no full contact map and no TAD structure in inaccessible regions.
+⚖️ **Design choice: accessible regions only.** Reconstructing full Hi-C maps (as C.Origami and Akita do) spends capacity on inaccessible regions that rarely host regulatory contacts. Restricting to accessible anchors makes the model small and fast and targets enhancer–promoter questions directly. The cost: no full contact map and no TAD structure in inaccessible regions, and nothing can be said about any region that peak calling failed to identify — so the method inherits the sensitivity of the ATAC peak caller as a hard boundary on its output space.
+
+🧮 **Why the inaccessible stretches are represented by distance alone.** Stage 2 sees 401 consecutive accessible regions spanning roughly 4 Mb, with the intervening inaccessible sequence collapsed to the **distances between peaks**. This is a strong compression, and it is defensible because contact frequency between two loci depends overwhelmingly on their separation plus whatever bound anchors lie between them — and the anchors that matter are, by hypothesis, accessible and therefore included as regions. What it discards is any contribution from inaccessible sequence, which is also the reason the model cannot represent compartment-scale organisation, since compartments are a property of large stretches of chromatin rather than of peak-to-peak relationships.
+
+## 1a. Why Stage 1 predicts TF binding rather than going straight to contacts
+
+🧮 **The argument.** Stage 1 is a supervised intermediate: from 1 kb of DNA plus ATAC signal it predicts the binding of CTCF in **both orientations separately**, SP1 and YY1. Three things follow. First, this is the quantity that mechanistically determines looping — under loop extrusion, cohesin is stalled by CTCF bound in the correct orientation, so orientation must be represented separately or the central rule cannot be expressed. Second, it is a well-posed problem with abundant labels (ChIP-seq exists for these factors in many cell types), whereas learning the same mapping implicitly as a by-product of predicting pairwise contacts would force the much sparser contact data to supply it. Third, freezing the resulting convolutional features means Stage 2 only has to learn the relationship between occupancy patterns and interaction strength, which is why it can be as small as ~2.5 M parameters and train in about half a day on a fraction of an A100.
+
+⚖️ **What the staging buys beyond efficiency.** It replaces C.Origami's *measured* CTCF ChIP-seq with a *predicted* one, so only ATAC is needed per cell type — one assay instead of two — and it simultaneously removes C.Origami's circularity concern, since CTCF occupancy is now inferred from sequence and accessibility rather than handed to the model alongside a target in which CTCF-anchored loops dominate. It also makes the model partly inspectable: the intermediate predictions can be checked against measured binding, which is a diagnostic no end-to-end model offers.
+
+⚖️ **What it costs.** Stage 2 can only use the factors Stage 1 represents, so an interaction mediated by a factor outside {CTCF, SP1, YY1} is invisible by construction — and since the model is evaluated on CTCF-dominated Hi-C, that limitation would not necessarily show up in the benchmarks. Errors in Stage 1 also propagate without being corrected, because the features are frozen.
 
 ## 2. Uncertainty (key exam topic)
 

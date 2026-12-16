@@ -11,6 +11,22 @@
 
 ---
 
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | CTCF-mediated looping is known to depend on sequence, but existing predictive models either cannot represent a cell type (DNA-only) or cannot be edited consistently (those taking measured tracks); the paper proposes a DNA-only, per-cell-type model whose purpose is to *read out the rules* rather than to maximise accuracy | §1 |
+| **Results 1 — the model** | DNA-only prediction of CTCF HiChIP contact maps, built on pretrained DNA foundation-model embeddings, trained separately per cell type | §2–§3 |
+| **Results 2 — accuracy against track-using baselines** | Reported competitive with models that additionally receive CTCF ChIP-seq, which is the result that licenses using it for interpretation at all | §5 |
+| **Results 3 — nucleotide-level attribution** | Attribution of predictions back to individual bases, identifying which sequence features the model relies on | §4 |
+| **Results 4 — two separable rules** | Attribution plus designed edits separate **anchor strength** (number and affinity of boundary CTCF sites) from **domain stability** (number of *internal* CTCF sites, fewer being more stable) | §4 |
+| **Results 5 — in silico single-nucleotide editing** | Targeted single-base changes in CTCF motifs predictably strengthen, weaken or destabilise loops | §4 |
+| **Discussion** | DNA-only input as the price paid for clean interpretability; per-cell-type training as the cost | §1, §6 |
+
+**How the Results work as an argument.** The chain is unusual and worth stating because it is the opposite of most model papers: accuracy here is a *licence* rather than the claim. (1) The model must be good enough to be worth interrogating, which Results 2 establishes by matching models that receive CTCF ChIP-seq — a DNA-only model matching a track-using one is evidence that the sequence genuinely carries the information. (2) Given that licence, attribution and editing are the actual contribution, and (3) the payoff is a pair of *separable* rules rather than a single "CTCF matters" statement. The weak link is that (2) and (3) are statements about the model, so the paper's own proposal — single-nucleotide edits whose predicted effects are specific and directional — is what makes them experimentally falsifiable.
+
+---
+
 ## 1. Problem and context
 
 **The biology.** In the loop-extrusion model, the cohesin complex extrudes a loop of chromatin until it is blocked by CTCF bound in a **convergent orientation**. CTCF sites therefore define loop anchors, TAD boundaries and, indirectly, which enhancers can reach which promoters. **HiChIP** (and ChIA-PET) enrich for contacts anchored at a protein of interest, so **CTCF HiChIP** measures precisely the loop class whose sequence rules this paper wants to learn.
@@ -39,7 +55,19 @@
 
 ## 3. Why pretrained DNA embeddings help
 
-A DNA foundation model has been trained on large amounts of sequence, so its embeddings already encode motif-like and compositional features. Starting from them means the contact-map model does not have to rediscover what a CTCF motif looks like from a comparatively small HiChIP dataset, which matters because contact maps provide far fewer effective training examples than genome-wide coverage tracks do. The cost is an extra dependency and the risk that the embedding discards fine detail the task needs.
+A DNA foundation model has been trained on large amounts of sequence, so its embeddings already encode motif-like and compositional features. Starting from them means the contact-map model does not have to rediscover what a CTCF motif looks like from a comparatively small HiChIP dataset.
+
+🧮 **Why the data constraint is acute here specifically.** Two things compound. A contact map provides far fewer effective training examples than a coverage track does: a coverage track supplies a value at every position, whereas a contact map's informative content is concentrated in the relatively few bin pairs that depart from the distance-decay expectation, and those pairs are not independent of one another. On top of that, **a separate model is trained per cell type**, so each model sees only one cell type's HiChIP rather than pooling across them as a multi-task model would. Together these mean the model must learn a motif detector from an unusually small effective sample — exactly the situation in which a pretrained representation is worth most.
+
+⚖️ **The risks, and the controls that would settle them.**
+
+| Risk | Why it matters here | Control |
+|---|---|---|
+| The embedding may not encode what the task needs | CTCF site *affinity* and motif *orientation* are the two quantities the paper's rules depend on; a representation that encodes motif presence but not orientation would impose a ceiling that is hard to diagnose | Ablate against the same architecture trained from raw one-hot sequence |
+| Pretraining-corpus overlap with evaluation regions | Apparent generalisation to held-out chromosomes may be weaker than it appears | Document the corpus and check overlap |
+| Attribution passes *through* the embedding | Nucleotide-level interpretability requires the embedding to be faithful at base resolution, which is not guaranteed by its pretraining objective | Compare frozen against fine-tuned embeddings; confirm attributions by explicit in silico mutagenesis |
+
+The last of these matters most for this paper, because interpretation is the product rather than a by-product.
 
 ## 4. What the model learned: two separable rules
 
@@ -48,7 +76,13 @@ A DNA foundation model has been trained on large amounts of sequence, so its emb
 | **Anchor / loop strength** | The **number of CTCF sites at the loop boundary** and their **binding affinity** | More and stronger CTCF sites make a better block to extruding cohesin, so more contacts accumulate at that anchor |
 | **Loop stability** (how cleanly the domain is defined) | The **number of CTCF sites inside the loop**: **fewer internal sites give a more stable domain** | Internal sites act as competing roadblocks that capture cohesin early and create alternative, shorter loops, which blurs the intended domain |
 
+🧮 **Why separating the two rules is the real contribution.** "CTCF determines loops" is already known from Akita's mutagenesis and from the extrusion literature. What Chiron3D adds is that the sequence controls **two distinct properties through two distinct features**: how much contact accumulates *at an anchor*, which depends on the boundary sites, and how cleanly the *domain* is defined, which depends on the sites *inside* it. The second has a direct mechanistic reading and a non-obvious sign: more internal CTCF sites make a domain **less** stable, because each internal site is a competing roadblock that can capture an extruding cohesin complex early and nucleate a shorter alternative loop, diluting the intended one. That is a prediction about the *distribution* of loops, not merely their strength, and it is the kind of statement a model with a track input could not make cleanly, since internal CTCF occupancy would be supplied rather than inferred.
+
+⚖️ **Why these rules are only separable in a DNA-only model.** In a model receiving CTCF ChIP-seq, boundary and internal sites both arrive as measured peaks, so an attribution that implicates "internal CTCF" is partly attributing to the input track rather than to the sequence, and an edit that removes an internal motif leaves the track unchanged — the model would be told the site is still occupied. A DNA-only model has no such inconsistency: removing the motif removes everything the model knows about that site.
+
 **In silico editing.** Simulating targeted **single-nucleotide** changes in CTCF motifs predictably strengthens, weakens or destabilises loops, which is the paper's demonstration that the learned rules are mechanistic rather than correlative within the model's own world.
+
+🧮 **Why single-nucleotide rather than deletion.** A deletion shortens the sequence, shifting everything downstream and changing every genomic distance across it, so the perturbed input differs from the reference in more ways than the absence of the element; a substitution changes one base and leaves all spacing intact, so the predicted change is attributable to the motif alone. It is also the edit a base editor can actually make, which is what makes the prediction experimentally testable rather than merely illustrative — and single bases within a CTCF motif are known to modulate affinity gradually, so a graded series of predicted effects can be compared with a graded series of measured ones.
 
 ## 5. Evaluation
 

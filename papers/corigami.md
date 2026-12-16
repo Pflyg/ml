@@ -1,74 +1,148 @@
 # C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation
 
-**Paper:** Tan, J., Shenker-Tauris, N., Rodriguez-Hernaez, J., Wang, E., Sakellaropoulos, T., Boccalatte, F., Thandapani, P., Skok, J., Aifantis, I., Fenyö, D., Xia, B. & Tsirigos, A. "Cell-type-specific prediction of 3D chromatin organization enables high-throughput in silico genetic screening." *Nature Biotechnology* 41, 1140–1150 (2023). [doi:10.1038/s41587-022-01612-8](https://doi.org/10.1038/s41587-022-01612-8)
+**Paper:** Tan, J., Shenker-Tauris, N., Rodriguez-Hernaez, J., Wang, E., Sakellaropoulos, T., Boccalatte, F., Thandapani, P., Skok, J., Aifantis, I., Fenyö, D., Xia, B. & Tsirigos, A. "Cell-type-specific prediction of 3D chromatin organization enables high-throughput in silico genetic screening." *Nature Biotechnology* 41, 1140–1150 (2023). [doi:10.1038/s41587-022-01612-8](https://doi.org/10.1038/s41587-022-01612-8) — check the Methods before quoting exact layer counts, training cell lines or screen hits.
 **Lecture link:** L5 (folding). The lecture flags it as **"can be an exam paper"**. Compare [Akita](papers/akita.md) (sequence only), [Orca](papers/orca.md) (multiscale), [Chiron3D](papers/chiron3d.md) (DNA only, per cell type), [UniversalEPI](papers/universalepi.md) (DNA + ATAC).
-**Keywords:** Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, transformer, 2 Mb window, 8,192 bp bins, 256 by 256 contact map, insulation score, observed over expected, in silico genetic screening, ISGS, impact score, unseen cell types, T-ALL, CHD4, leakage concern
+**Keywords:** Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, modality encoders, transformer, 2 Mb window, 8,192 bp bins, 256 by 256 contact map, insulation score, observed over expected, de novo prediction, unseen cell types, in silico genetic screening, ISGS, impact score, structural variants, T-ALL, leakage concern, circularity
+
+> **TL;DR.** Folding is cell-type-specific but DNA is not, so a sequence-only model cannot predict a cell type it never trained on. C.Origami adds **two measured cell-type tracks — CTCF ChIP-seq and ATAC-seq — alongside the sequence**, fuses them through modality-specific encoders and a transformer, and decodes a **256 × 256 contact map at 8,192 bp over a 2 Mb window**. Because the cell type now enters through the *input* rather than through an output head, the model makes **de novo predictions in unseen cell types**. And because prediction is cheap, the genome can be screened exhaustively: **in silico genetic screening** deletes each ~1 kb element in turn and ranks it by its **impact score** on the predicted map.
 
 > **🧭 EXAM USE.** The point of C.Origami is **cell-type generalisation through cell-type-specific inputs**. Be ready to (i) explain why sequence alone cannot do it, (ii) describe the two extra input tracks and what each contributes, (iii) describe in silico genetic screening and the impact score, and (iv) raise the CTCF-input-versus-Hi-C-target circularity.
 
 ---
 
-## 1. The problem
+## 0. The paper section by section
 
-Sequence-only 3D models (Akita, DeepC, Orca) cannot predict folding in a cell type they were not trained on, because **the sequence is identical in every cell type** — nothing in the input says which cell is meant. Yet folding *is* cell-type-specific: the same locus forms different domains in different cells, because CTCF occupancy and chromatin accessibility differ.
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | Hi-C is expensive and has been performed in few cell types; sequence-only predictors cannot generalise across cell types; the paper proposes multimodal inputs to achieve *de novo* cell-type-specific prediction and, from that, high-throughput in silico screening | §1 |
+| **Results 1 — the model** | Multimodal architecture (sequence encoder + two genomic-feature encoders + transformer + 2D decoder); training on one cell line with held-out chromosomes; accuracy against measured Hi-C | §2–§3 |
+| **Results 2 — de novo prediction in unseen cell types** | Train on one cell type, predict another whose CTCF and ATAC tracks are supplied; this is the claim that separates it from Akita and Orca | §4 |
+| **Results 3 — ablation of the input modalities** | Removing CTCF or ATAC degrades prediction, establishing that both contribute and quantifying how much | §5 |
+| **Results 4 — structural variants** | Predicting the architectural consequences of deletions, inversions and translocations, compared with measured maps in rearranged genomes | §6 |
+| **Results 5 — in silico genetic screening** | Exhaustive ~1 kb deletion of the genome with an impact score, producing a ranked map of elements that matter for folding; applied to leukaemia | §7 |
+| **Discussion** | Positions the method as replacing a Hi-C requirement with two cheaper assays, and screening as a hypothesis generator | §8 |
+| **Methods** | Architecture, normalisation of inputs and target, training schedule, chromosome and cell-type splits, impact-score definition | §2–§4, §7 |
 
-**C.Origami's answer:** give the model the cell-type information explicitly, as measured tracks.
+**How the Results work as an argument.** The chain is: (1) the model is accurate on held-out chromosomes within a cell type — necessary but not the point, since Akita already achieves this; (2) it is accurate in *unseen cell types* given their CTCF and ATAC tracks — this is the contribution; (3) the ablations show both tracks are used, so the generalisation is not an artefact of one of them; (4) structural-variant predictions show the model has learned something about sequence rather than only reading the input tracks, because a rearranged sequence with unchanged tracks still changes the prediction; and (5) screening is the payoff that cell-type-specific, cheap prediction makes possible. Step (4) is the one that bears on the circularity concern in §9, and the one worth examining most closely.
 
-## 2. Inputs → outputs
+---
+
+## 1. The problem (Introduction)
+
+Sequence-only 3D models — Akita, DeepC, Orca — cannot predict folding in a cell type they were not trained on, because **the DNA sequence is identical in every cell of the organism**: nothing in the input says which cell is meant. A function of sequence alone can only produce one output per locus, so if folding differs between cell types that single output must be a compromise. Multi-task models such as Akita evade this partly by having one output head per cell type, but that works only for cell types present at training time, since nothing in the input selects a head for a new one.
+
+Yet folding genuinely **is** cell-type-specific: the same locus forms different domains in different cells, because which CTCF sites are occupied and which regions are open both vary while the sequence does not. The information required for cell-type specificity is therefore simply **absent from a sequence-only input**, and no amount of model capacity recovers it.
+
+**C.Origami's answer:** supply the missing information as measured tracks, so that changing the cell type changes the input.
+
+---
+
+## 2. Inputs → outputs (Methods)
 
 | | Content | Contribution |
 |---|---|---|
-| **Input 1** | One-hot **DNA sequence** | The static grammar: where the CTCF motifs are, and in what orientation |
-| **Input 2** | **CTCF ChIP-seq** | Which of those motifs are *actually bound* in this cell type — the loop-extrusion anchors |
-| **Input 3** | **ATAC-seq** | Which regions are open in this cell type — regulatory activity and general chromatin state |
-| **Window** | **2 Mb** | |
-| **Output** | **256 × 256** contact map at **8,192 bp** bins, as log(observed/expected) | |
-| **Architecture** | Convolutional encoders per input modality, fused, then a **transformer** for long-range dependencies, then a 2D decoder to the contact map | |
+| **Input 1** | One-hot **DNA sequence**, 2 Mb × 4 | The static grammar: where the CTCF motifs are, and in what orientation |
+| **Input 2** | **CTCF ChIP-seq** signal over the same window | Which of those motifs are *actually bound* in this cell type — the loop-extrusion anchors |
+| **Input 3** | **ATAC-seq** signal over the same window | Which regions are open in this cell type — regulatory activity and general chromatin state |
+| **Window** | **2,097,152 bp** (2 Mb) | |
+| **Output** | **256 × 256** contact map at **8,192 bp** bins (2,097,152 / 8,192 = 256), as log(observed/expected) | |
+| **Splits** | Held-out chromosomes, and held-out cell types | |
 
-🧮 **Why these two tracks and not others.** Loop extrusion says domains are set by cohesin stalling at bound CTCF in convergent orientation. The sequence tells the model where motifs *could* be bound; CTCF ChIP-seq tells it which are bound *here*. That pair is almost exactly the mechanistic input the extrusion model requires. ATAC-seq supplies the rest of the cell-type chromatin context — active promoters and enhancers — which sequence cannot indicate. With these, prediction in an **unseen cell type** becomes possible, because changing cell type changes the input rather than requiring a new output head.
+🧮 **Why these two tracks and not others.** Loop extrusion says domains are set by cohesin being stalled at CTCF bound in convergent orientation. The sequence tells the model where motifs *could* be bound; CTCF ChIP-seq tells it which are bound *here*. That pair is almost exactly the mechanistic input the extrusion model requires. ATAC-seq supplies the rest of the cell-type chromatin context — active promoters and enhancers, and the general openness that correlates with compartment membership — which sequence cannot indicate. With these, prediction in an **unseen cell type** becomes possible, because changing cell type changes the input rather than requiring a new output head.
 
-⚖️ **The cost:** two additional experiments are needed for every cell type you want a prediction in, so the method is not usable for a cell type with no data at all — it converts "needs Hi-C" into "needs CTCF ChIP-seq and ATAC-seq", which is cheaper but not free.
+🧮 **Why log(observed/expected) as the target.** Raw contact frequency is dominated by genomic separation, falling over orders of magnitude, so a model trained on it would spend most of its capacity reproducing generic polymer behaviour. Dividing by the expected frequency at each separation leaves the deviation — domains, boundaries, loops — and the logarithm compresses the remaining range so the loss is not dominated by a few very strong loops and makes enrichment and depletion symmetric about zero. The cost is that absolute contact frequency is no longer predicted.
 
-## 3. In silico genetic screening (ISGS)
+⚖️ **The cost of the input requirement.** Two additional experiments are needed for every cell type in which a prediction is wanted, so a cell type with no data at all remains inaccessible — which includes many rare, primary and patient-derived populations that are exactly the ones of interest. The method converts "needs Hi-C" into "needs CTCF ChIP-seq and ATAC-seq": much cheaper, far less material, but not free. It also propagates input quality, since a shallow or poorly performing ChIP misleads the model in a way hard to distinguish from biology, and introduces a cross-laboratory comparability problem, because tracks generated with different protocols and depths are not on the same scale.
+
+---
+
+## 3. Results 1 — the architecture
+
+Three stages, each with a reason:
+
+**(a) Modality-specific encoders.** A 1D convolutional encoder for the sequence, and separate encoders for the two genomic-feature tracks. Separate encoders are used because the modalities are on incomparable scales and have different statistics — one-hot sequence is binary and dense, a ChIP track is a continuous, spiky coverage signal — so a shared first layer would have to serve both badly. The encoders progressively downsample until all three reach the same 8,192 bp bin resolution, at which point they can be **fused** into a single per-bin representation.
+
+**(b) A transformer over the bins.** Attention over the 256 bins lets the representation of any bin depend on any other, with weights computed from the content rather than fixed by the architecture. This matters because the object being predicted is pairwise: whether two bins contact each other depends on what lies between them, in particular on whether there is an intervening bound CTCF site that would stop extrusion. A stack of convolutions mixes neighbours in the same way regardless of content; attention can learn "look for the nearest bound anchor in this direction", which is precisely the extrusion rule.
+
+**(c) A 2D decoder.** The per-bin representations are combined into pairwise features — one feature vector per pair of bins — and 2D convolutions refine them into the contact map, because domains and loops are extended objects in the map rather than independent pixels.
+
+⚖️ **Why not predict the map directly from the fused 1D representation?** Because the output is two-dimensional and the input is one-dimensional, the model needs an explicit step that forms pair features; this is the same 1D→2D transformation problem Akita solves, and the same reason a distance representation is typically supplied alongside the pair features.
+
+---
+
+## 4. Results 2 — de novo prediction in unseen cell types
+
+This is the paper's central claim, and the evaluation design matters as much as the result.
+
+The model is trained on one cell type and evaluated on a different one, with that cell type's CTCF and ATAC tracks supplied as input and its measured Hi-C used **only for scoring**; chromosomes are additionally held out so that neither the sequence nor the cell type was seen. Comparison is against Akita, DeepC and Orca, with agreement measured by distance-stratified correlation and by insulation-score agreement at boundaries.
+
+⚖️ **The comparison that matters, and that is easy to omit.** Cell types share most of their architecture, since domains and compartments are substantially conserved, so a model that simply reproduced a generic average map would already correlate well with any cell type's measured map. The informative question is therefore not the absolute correlation in an unseen cell type but whether the model captures the **differences** between cell types — which is tested by evaluating specifically on the regions where the held-out cell type's map departs most from the training cell type's, and by comparing against the baseline of predicting the held-out map with the *training* cell type's measured map.
+
+---
+
+## 5. Results 3 — input ablations
+
+Removing CTCF or ATAC from the input degrades prediction, which establishes that both contribute. This is the appropriate internal control, and it is also the first half of the answer to the circularity concern: if removing CTCF destroyed all performance, the model would be a CTCF-peak reader; if removing it changed nothing, the input would be redundant. The published ablations should be read for *how much* each removal costs and on which features, not merely that it costs something.
+
+---
+
+## 6. Results 4 — structural variants
+
+Supplying a rearranged sequence — a deletion, inversion or translocation — while holding the measured tracks fixed, and comparing the predicted map with the unperturbed prediction, yields predicted consequences: boundaries lost or created at breakpoints, loops abolished where an inversion reverses a CTCF motif's orientation, and neo-domains spanning a translocation junction within which enhancers from one partner can reach promoters from the other.
+
+🧮 **Why this result bears on circularity.** In a structural-variant prediction the cell-type tracks are unchanged and only the sequence differs, so any change in the output must come from the sequence pathway. A model that merely read CTCF peaks would predict nothing here. The force of the argument is limited by the fact that the tracks are then *inconsistent* with the altered sequence — a real rearrangement would change CTCF occupancy and accessibility too — so the prediction models only the sequence consequence, with the input tracks frozen in a state that no longer corresponds to the genome being predicted.
+
+---
+
+## 7. Results 5 — in silico genetic screening (ISGS)
 
 Because prediction is fast, the model can be queried exhaustively:
 
-1. Choose a locus and a cell type (with its measured CTCF and ATAC tracks).
+1. Choose a locus and a cell type, with its measured CTCF and ATAC tracks.
 2. **Delete each ~1 kb element in turn** (in silico) and re-predict the map.
-3. Score the change — the **impact score** — as the magnitude of the difference between the perturbed and unperturbed prediction, for example the change in insulation or the summed difference across the map.
+3. Score the change — the **impact score** — as the magnitude of the difference between the perturbed and the unperturbed prediction, for example the change in the insulation profile or the summed difference across the map.
 4. Rank elements by impact.
 
-This produces a genome-scale map of which elements matter for folding, without performing a single experiment. Applied to **T-cell acute lymphoblastic leukaemia (T-ALL)**, the screen nominated regulators including **CHD4**.
+This produces a genome-scale map of which elements the model considers important for three-dimensional organisation, with no experiment performed, and the paper applies it to **T-cell acute lymphoblastic leukaemia** to nominate candidate regulators (check the paper for the specific hits before quoting them).
 
-⚖️ **What ISGS is and is not.** It is a screen of the **model's** sensitivity. It is a hypothesis generator whose value depends entirely on the model being right about the elements it ranks highly, and it systematically cannot discover anything that depends on information the model does not receive — a factor whose binding is not reflected in CTCF ChIP-seq or ATAC-seq is invisible to it.
+⚖️ **What ISGS is and is not.** It screens the **model's sensitivity**, not the genome. Its value depends entirely on the model being right about the elements it ranks highly, and it systematically cannot discover anything that depends on information the model never receives — a factor whose action is not reflected in CTCF occupancy or accessibility is invisible to it by construction. The screen will therefore tend to rediscover CTCF-centred architecture, which is a reason to check explicitly whether deletions of elements *without* CTCF peaks produce any predicted effect at all.
 
-## 4. Evaluation
+⚖️ **Why in silico deletion is not a model of a real deletion.** Removing a kilobase shortens the sequence and shifts everything downstream, bringing new sequence into the window and changing every genomic distance across the deletion; replacing it with neutral filler avoids the shift but inserts a sequence unlike anything in training. The cell-type tracks are held fixed although a real deletion would alter them nearby. And the perturbed input is out of distribution, so the network's response carries no guarantee of meaning. High-ranking elements are ranked hypotheses requiring experimental deletion with a measured contact assay and an expression read-out.
 
-- Prediction in **held-out chromosomes** and, critically, in **held-out cell types** — the latter being the claim that distinguishes it from Akita.
-- Comparison with **Akita**, **DeepC** and **Orca**.
-- Agreement measured by distance-stratified correlation with measured Hi-C and by insulation-score agreement at boundaries.
-- Validation of ISGS hits against perturbation data where available.
+---
 
-## 5. The circularity concern
+## 8. Discussion — where this sits
 
-CTCF ChIP-seq is an **input**, and CTCF-anchored loops are a dominant feature of the Hi-C **target**. So part of the model's accuracy may come from the input already containing the answer: a strong CTCF peak at a boundary tells the model where the boundary is almost directly, without any sequence understanding.
+The contribution is practical as much as conceptual: it does not remove the need for experiments but moves the requirement from an expensive assay to two cheap ones, and in doing so makes exhaustive computational screening possible for the first time in this domain. Chiron3D takes a different position on the same trade-off, training per cell type from DNA alone so that the input stays purely genomic and nucleotide-level interpretation remains meaningful; UniversalEPI takes a third, using accessibility only and restricting predictions to pairs of accessible regions. The three form a trade-off triangle between the amount of cell-type data required, the breadth of what can be predicted, and how interpretable the result is as a statement about DNA.
+
+---
+
+## 9. The circularity concern
+
+CTCF ChIP-seq is an **input**, and CTCF-anchored loops and boundaries are a dominant feature of the Hi-C **target**. So part of the model's accuracy may come from the input already containing much of the answer: a strong CTCF peak at a boundary indicates where that boundary is almost directly, with no sequence understanding required.
 
 **How to address it:**
-- Ablate: train and evaluate with sequence only, with sequence + ATAC, with sequence + CTCF, and with all three — the increment attributable to each input becomes visible.
-- Compare against a **trivial CTCF baseline** that predicts boundaries at CTCF peaks with no learning at all.
-- Evaluate specifically on features *not* explained by CTCF peaks, such as domains without a clear anchor.
-- Check whether in silico deletions of elements *without* CTCF peaks have any predicted effect, since if not, the model is a CTCF-peak reader.
+- **Ablate the inputs**: train and evaluate with sequence only, sequence + ATAC, sequence + CTCF, and all three, making the increment attributable to each explicit (the paper does some of this — §5).
+- Compare against a **trivial CTCF baseline** that places boundaries at CTCF peaks with no learning at all. Any model must beat that to be doing something.
+- Evaluate specifically on features **not explained by CTCF peaks**, such as domains without a clear anchor, where the sequence and accessibility contributions can be isolated.
+- Check whether in silico deletions of elements **without** CTCF peaks have any predicted effect — if not, the model is a peak reader and the screen will only rediscover CTCF sites.
+- Note that the **structural-variant results** are partial evidence against pure peak-reading (§6), since there the tracks are fixed and only the sequence changes.
 
-## 6. Limitations
+---
 
-- Needs CTCF ChIP-seq and ATAC-seq per cell type (above).
-- Circularity concern (above).
-- 8,192 bp bins: fine loops and small domains are below resolution.
-- Trained on population Hi-C, so no single-cell or many-body statements.
-- ISGS screens the model, not the genome.
-- Deletions in silico are idealised: a real deletion changes spacing and can bring new sequence into range, and the model's response to an out-of-distribution input is not guaranteed to be meaningful.
+## 10a. Limitations
 
-## 7. Exam-style questions
+- Needs CTCF ChIP-seq and ATAC-seq per cell type, so data-free cell types are inaccessible; input quality and cross-laboratory comparability propagate into predictions.
+- The circularity concern above.
+- **8,192 bp bins**: fine loops and small domains are below resolution, so an "interaction" is between bins rather than between identified elements.
+- Trained on **population** Hi-C, so no single-cell or many-body statements (see [CHROMATIX](papers/chromatix.md)).
+- **ISGS screens the model, not the genome**, and in silico deletion is idealised (§7).
+- Predictions are of **architecture**, not of expression or phenotype: a predicted neo-domain makes contact possible, not obligatory.
+- Part of the answer is supplied by measurement rather than inferred from sequence, so its predictions should not be described as showing what the DNA encodes.
+
+---
+
+## 10. Exam-style questions
 
 **Q1.** Why can't sequence-only models predict folding in a new cell type?
 

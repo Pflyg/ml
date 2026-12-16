@@ -13,6 +13,26 @@
 
 ---
 
+## Part 0: The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | 98% of variation is non-coding; existing seq2func models force a choice between long context and base resolution; AlphaGenome unifies them and covers 11 modalities in one model | §1 |
+| **Results 1 — a unified model** | The architecture: U-Net with a transformer at the coarse level, per-modality heads, one trunk for human and mouse; what it takes in and emits | §2–§3 |
+| **Results 2 — genome-track benchmarks** | Per-modality accuracy against the strongest specialist for each: RNA-seq, CAGE, PRO-cap, DNase/ATAC at 1 bp, ChIP at 128 bp, splicing, contact maps — 22 of 24 matched or beaten | §7, §8.1 |
+| **Results 3 — variant-effect benchmarks** | eQTL, sQTL, paQTL, caQTL and bQTL prediction; reporter assays (CAGI5 MPRA, MFASS); ClinVar splicing — 25 of 26 matched or beaten | §5, §7, §8.2 |
+| **Results 4 — splicing in depth** | Splice sites, splice-site usage and junctions as three coupled outputs, which is what lets the model say *which* junction changes rather than only that splicing changes | §2, §8.3 |
+| **Results 5 — 3D contacts** | Contact maps at 2,048 bp from the pairwise branch, evaluated against Orca | §3.2, §8.4 |
+| **Results 6 — GWAS interpretation** | Credible-set coverage: how often the model nominates a confident variant, gene and direction for a trait-associated locus | §7, §8.5 |
+| **Results 7 — mechanistic case study** | Non-coding mutations near **TAL1** in T-ALL, where the model recapitulates a known mechanism: a created MYB site forming a de novo enhancer | §6, §8.6 |
+| **Results 8 — ablations** | Sequence length, output resolution and distillation ablated, which is what distinguishes "the architecture works" from "the data are good" | §8.7 |
+| **Discussion** | A generalist that is not best at every niche; correlation not causation; cell-type coverage and personal genomes as the open problems | §8, §9 |
+| **Methods** | Folds and held-out intervals, losses per modality, sequence parallelism, distillation on augmented and mutated sequences, scorer definitions | §3–§5 |
+
+**How the Results work as an argument.** The chain is: (1) one model matches or beats the specialist in nearly every modality, so unification costs little — this is the claim that a generalist need not be a compromise; (2) it also wins on variant effects, which is the task the model exists for and which track accuracy does not guarantee, since a model can predict tracks well and respond wrongly to a single-base change; (3) the ablations attribute the gains to the architecture rather than to the data, which is the step that distinguishes a genuine advance from a bigger training set; and (4) the TAL1 case study shows the output is mechanistically readable, not merely a score. The weakest link is (2) → (3): the baselines differ in training data and folds, which is why the benchmark-fairness row in §8 matters.
+
+---
+
 ## Part 1: The Guide
 
 ### 1. The problem: 98% of the genome and a context-vs-resolution dilemma
@@ -227,7 +247,33 @@ The same "%" means very different things depending on the metric's floor and cei
 
 ---
 
-### 8. Limitations, and how to fix them
+### 8. Results, section by section
+
+**8.1 Genome-track prediction.** Each modality is benchmarked against the strongest specialist model for that modality rather than against one global competitor — Borzoi for RNA-seq coverage, Enformer for CAGE, ChromBPNet for base-resolution accessibility profiles, DeltaSplice/Pangolin for splicing, Orca for contacts. AlphaGenome matched or beat the best external model in **22 of 24** track evaluations.
+
+⚖️ **How to read "best external model per task".** Each bar has a *different* baseline, so the comparison is "is the generalist as good as the best specialist, task by task" — which is the right question for a unified model, but it means the percentages are not on a common scale and cannot be averaged. A few rows are slightly negative, notably CAGE at 128 bp against Enformer and MFASS against Pangolin, which is the honest signature of a generalist: parity almost everywhere, occasional small losses in a niche where a specialist is tuned.
+
+**8.2 Variant-effect prediction.** This is the task the model exists for, and it is **not** implied by track accuracy: a model can reproduce a coverage track well while responding incorrectly to a single-base substitution, because the track is dominated by features the variant does not touch. The evaluation therefore spans QTL classes (eQTL, sQTL, paQTL, caQTL, bQTL), reporter assays with ground-truth effect sizes (CAGI5 saturation mutagenesis, MFASS for splicing) and clinical splicing variants from ClinVar, scored for *causality* (unsigned, AUROC/AUPRC) and for *direction* (signed, Spearman and sign accuracy). **25 of 26** evaluations matched or beat the best external model; eQTL direction reached Spearman 0.49, about +25.5% over Borzoi.
+
+🧮 **Why direction is the harder half.** Classifying a variant as functional only requires that the model notice something changed, which a large $|\Delta|$ supplies. Getting the sign right requires the model to have learned the *polarity* of the element — that disrupting this motif lowers rather than raises activity — which is a much stronger claim about mechanism. That is why sign accuracy and "recall at sign accuracy" are reported separately, and why they are the numbers to quote when asked whether the model understands regulation rather than merely detects disruption.
+
+**8.3 Splicing.** Three coupled outputs — splice-site probabilities, splice-site usage fractions, and junction counts — rather than one. The reason matters: a site-level score says a site was created or destroyed, a usage score says by how much it is used, and a junction score says *which* exon-exon connection changes. Only the third distinguishes exon skipping from intron retention from an alternative donor, which is what a clinician or a geneticist actually needs from a predicted splicing variant.
+
+**8.4 Contact maps.** Read from the transformer's pairwise branch at 2,048 bp (a 512 × 512 matrix over the 1 Mb window), evaluated against Orca at 4 kb with Pearson r = 0.79, about +6.3%. Note that this places the contact head at the *coarse* end of the model's resolution range: contacts are the one modality where the data themselves do not support finer prediction, so the 2,048 bp choice is a property of Hi-C rather than a limitation of the architecture.
+
+**8.5 GWAS credible sets.** The downstream test: for a trait-associated locus, does the model nominate a confident variant, a target gene and a direction? Coverage measures how often it does. ⚖️ The caveat, which belongs in any answer, is that there is **no ground truth for most credible sets**, so coverage measures the model's willingness and confidence, not its correctness; and linkage disequilibrium means the nominated variant may merely be in LD with the causal one. Coverage should be read alongside colocalisation evidence, not instead of it.
+
+**8.6 The TAL1 case study.** In T-cell acute lymphoblastic leukaemia, somatic non-coding mutations upstream of the **TAL1** oncogene create a binding site for MYB, which nucleates a de novo enhancer and drives TAL1 expression. AlphaGenome's predictions recapitulate this: the mutated sequence is predicted to gain accessibility and enhancer-like marks at the mutated site, and to increase TAL1 expression. This matters because it is a case where the mechanism is *independently known*, so the model's output can be checked not just for a score but for the right story — gain of a site, local chromatin change, and a specific gene affected.
+
+⚖️ A known case study is a demonstration, not a validation: it was selected because the answer is known, so it shows the model *can* produce the right mechanism in at least one instance, not how often it does. The systematic claim rests on the benchmarks in §8.1–8.3.
+
+**8.7 Ablations — the part that carries the architectural claim.** The paper ablates **sequence length**, **output resolution** and **distillation**. These matter more than the headline bars, because they are what separate "this architecture works" from "this model had more data". Shortening the input tests whether the 1 Mb context is used; coarsening the output tests whether base resolution contributes beyond the binned prediction; removing distillation tests whether the student's robustness on variant scoring comes from the ensemble rather than from scale.
+
+⚖️ **What to ask of the length ablation specifically.** Karollus and colleagues showed for Enformer that a model's *nominal* receptive field is not the context it actually uses — most of its explained variance came from the promoter-proximal region, with no systematic distance decay for distal eQTLs. Any claim that 1 Mb of context is being exploited therefore needs a distance-resolved ablation (replace sequence at increasing distances with dinucleotide-preserving shuffles and measure the response profile), not merely a comparison of two window sizes. This is the single most useful critical question to put to AlphaGenome in an exam.
+
+---
+
+### 9. Limitations, and how to fix them
 
 | Limitation | Why it matters | Concrete improvement |
 |---|---|---|

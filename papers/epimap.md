@@ -8,6 +8,23 @@
 
 ---
 
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | Most GWAS variants are non-coding and uninterpretable from annotation alone; interpreting them needs chromatin annotation across *many* biosamples, but the biosample × mark matrix is mostly empty, so comparative analysis is blocked before it starts | §1 |
+| **Results 1 — uniform processing and imputation** | Reprocess all observed histone ChIP and DNase data through one pipeline, then impute every missing mark–biosample track, yielding a complete matrix of ~8,000 tracks over ~800 biosamples | §2, steps 1–2 |
+| **Results 2 — chromatin states** | Run an HMM (ChromHMM) over the now-complete marks to label the genome in each biosample: active promoter, strong and weak enhancer, transcribed, Polycomb-repressed, heterochromatin, quiescent | §2, step 3 |
+| **Results 3 — enhancer modules** | Cluster enhancers by their activity pattern **across biosamples**, giving tissue- and programme-level units rather than isolated elements | §2, step 4 |
+| **Results 4 — enhancer–gene links** | Correlate enhancer activity with gene expression across biosamples, combined with genomic distance, to nominate candidate target genes | §2, step 5 |
+| **Results 5 — GWAS interpretation** | Test trait-associated variants for enrichment in each tissue's and module's enhancers, producing the **tissue of action → upstream regulator → target gene** chain for a locus | §2, step 6 |
+| **Discussion** | A comprehensive resource for mechanistic interpretation of disease loci, with imputation as the enabling compromise | §3 |
+| **Methods** | ChromImpute-style regression ensembles, state model parameters, module clustering, link scoring, enrichment testing | §2 |
+
+**How the Results work as an argument.** Each stage is a *prerequisite* for the next rather than an independent finding, which is unusual and worth saying: imputation exists only to make states comparable across biosamples; comparable states exist only to make modules definable; modules exist to give enrichment testing enough power and an interpretable unit; and the whole stack exists to produce the three-part mechanistic hypothesis in Results 5. The consequence is that **the imputation's weaknesses propagate all the way to the GWAS conclusions**, so the honest critique of this paper attacks step 2 rather than step 6 — which is why §3's first limitation is the one to lead with.
+
+---
+
 ## 1. The problem: a sparse matrix of experiments
 
 ENCODE and Roadmap together measured many histone marks across many biosamples, but **not every mark in every biosample**. The matrix of biosamples × marks is mostly empty: a typical sample has a handful of marks, often only H3K4me3 and H3K27ac, while comprehensive characterisation needs a dozen.
@@ -34,11 +51,17 @@ Regression ensembles combine the two. The result is a complete matrix of ~8,000 
 ### Step 3 — chromatin states
 Run an HMM (ChromHMM) over the (now complete) marks to label the genome in each biosample with states: active promoter, strong enhancer, weak/poised enhancer, transcribed, Polycomb-repressed, heterochromatin, quiescent.
 
+🧮 **Why an HMM and not independent per-position labelling.** Chromatin state is spatially correlated — an enhancer is a contiguous stretch of several hundred base pairs, not an isolated position — so a model with a transition structure, in which the state at one bin depends on the state at the previous one, produces coherent segments rather than a speckled annotation, and borrows statistical strength along the genome. The emission model is multivariate over the marks, which is exactly why the complete matrix is required: the state is defined by the *combination* of marks present, so a biosample missing one mark has a different emission space and its states are not the same objects as another biosample's.
+
+⚖️ **What the state layer buys and costs.** It compresses ten continuous tracks into one categorical label per position per biosample, which makes cross-biosample comparison tractable and interpretable. The cost is that the number of states and their interpretation are modelling choices, and that a categorical label discards the quantitative signal — a weak and a strong enhancer may share a state, or be split by a threshold that has no biological referent.
+
 ### Step 4 — enhancer modules
 Cluster enhancers by their **activity pattern across biosamples**. A module is a set of enhancers that are active in the same tissues, which makes it a tissue- or programme-level unit rather than a single element.
 
 ### Step 5 — enhancer–gene links
 Correlate enhancer activity with gene expression **across biosamples**, combined with genomic distance. If an enhancer is active in precisely the biosamples where a gene is expressed, it is a candidate regulator of that gene.
+
+🧮 **Why correlation across biosamples rather than within one.** Within a single biosample there is nothing to correlate: the enhancer is either active or not and the gene is either expressed or not, giving one observation. The hundreds of biosamples supply the variation that makes a correlation computable at all, and this is simultaneously the method's power and its sharpest limitation — an enhancer active in *every* biosample has no variance, so it cannot be linked to any gene, and the absence of a link is therefore uninformative rather than evidence against regulation. Constitutively active enhancers, which include many housekeeping promoters' partners, are systematically invisible to this approach.
 
 ### Step 6 — GWAS interpretation
 Test trait-associated variants for enrichment in the enhancers of each tissue and module. This yields three things for a locus:
