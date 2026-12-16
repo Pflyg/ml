@@ -4,6 +4,9 @@
 **Lecture link:** L4–L5. **This was the 2022 exam paper.** Background for Borzoi, AlphaGenome and the Karollus benchmark.
 **Keywords:** transformer, self-attention, relative positional encoding, 196 kb, 128 bp, CAGE, receptive field 100 kb, Basenji2, enhancer–promoter, CRISPRi, ABC model, eQTL, attention weights, contribution scores
 
+**See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md) · [DNA language models](papers/dna-language-models.md) — the self-supervised alternative branch.
+
+
 > **TL;DR.** Enformer replaces Basenji2's dilated convolutions with **transformer layers**, so every 128 bp bin can attend to any other bin in a ~200 kb window. The effective receptive field reaches about 100 kb. It predicts 5,313 human and 1,643 mouse tracks, improves CAGE/expression correlation over Basenji2, and prioritises CRISPRi-validated enhancers competitively with the ABC model, using only sequence.
 
 > **🧭 EXAM USE.** Enformer's improvement over Basenji is **one change**: the upper dilated convolutional layers are replaced by **transformer blocks with relative positional encodings**. Be able to say why that matters — dilation mixes neighbours in a *fixed* pattern regardless of what the sequence contains, whereas attention computes the interaction weights *from the content*, which is what "this enhancer talks to that promoter" requires.

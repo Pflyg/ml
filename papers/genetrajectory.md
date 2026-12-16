@@ -4,6 +4,9 @@
 **Lecture link:** L9/L10 (trajectories). The complement to cell-based pseudotime; see the [trajectory benchmark](papers/trajectory-benchmark.md) and [Waddington-OT](papers/waddington-ot.md) for optimal transport over *cells*.
 **Keywords:** gene trajectory, optimal transport, Wasserstein distance, earth mover's distance, cell kNN graph, gene as distribution over cells, graph shortest path, diffusion map, gene programmes, pseudotemporal order, concurrent processes, myeloid maturation, hair follicle dermal condensate, sparse genes
 
+**See also:** [RNA velocity](papers/rna-velocity.md).
+
+
 > **🧭 EXAM USE.** The one-line idea: **transpose the problem** — order genes, not cells. The examinable mechanics are (i) a gene as a probability distribution over cells, (ii) Wasserstein distance with cost = shortest path **on the cell graph**, (iii) why this separates concurrent processes that a single pseudotime axis cannot.
 
 ---

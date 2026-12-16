@@ -4,6 +4,9 @@
 **Lecture link:** L10 (trajectories / pseudotime). Companion to the [deconvolution benchmark](papers/deconvolution-benchmark.md) and the [perturbation baselines](papers/perturbation-baselines.md) — all three are "the field overclaims" papers. See also [Waddington-OT](papers/waddington-ot.md) and [GeneTrajectory](papers/genetrajectory.md).
 **Keywords:** trajectory inference, pseudotime, topology, linear, bifurcating, multifurcating, cyclic, tree, graph, disconnected, 45 methods, 110 real datasets, 229 synthetic datasets, HIM score, F1 branches, cordist, wcor, dynverse, Slingshot, PAGA, Monocle, prior information, free topology, fixed topology, method guidelines
 
+**See also:** [RNA velocity](papers/rna-velocity.md) — the attempt to recover direction, which pseudotime cannot.
+
+
 > **🧭 EXAM USE.** This is the benchmark that reframed trajectory inference: **topology is the hard part, not pseudotime**. Know the four metric families, the headline result that no method wins everywhere, and the decision rule "if you know the topology, fix it".
 
 ---

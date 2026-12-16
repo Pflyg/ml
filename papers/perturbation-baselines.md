@@ -4,6 +4,9 @@
 **Lecture link:** L8 (foundation models — the critique). Pairs with the [zero-shot evaluation](papers/scfm-zeroshot.md); evaluates [scGPT](papers/scgpt.md), GEARS and related models.
 **Keywords:** perturbation prediction, Perturb-seq, CRISPRi, CRISPRa, combinatorial perturbation, unseen perturbation, GEARS, scGPT, scFoundation, additive baseline, mean baseline, linear model with gene embeddings, Pearson delta, mean squared error on top DEGs, metric choice, baseline strength, Norman, Adamson, Replogle, evaluation design
 
+**See also:** [GEARS](papers/gears.md) — the method this critique is principally aimed at.
+
+
 > **🧭 EXAM USE.** The cleanest "check your baseline" paper in the course. Know the **three baselines**, the **metric critique** (why plain Pearson on expression is nearly meaningless), and the **linear-probe finding**.
 
 ---

@@ -4,6 +4,9 @@
 **Lecture link:** L11 (single-cell and spatial integration). **This was the 2024 exam paper** (see [Exam Playbook](exam-playbook.md)).
 **Keywords:** spatial multi-omics, GCN, graph neural network, within-modality attention, cross-modality attention, Moran's I, Jaccard, spatial ATAC-RNA-seq, CITE-seq, SPOTS, Stereo-CITE-seq, reconstruction loss, correspondence loss
 
+**See also:** [MrVI](papers/mrvi.md).
+
+
 > **TL;DR.** Each spot is measured in two modalities (RNA plus protein, ATAC or a histone mark). SpatialGlue builds a **spatial kNN graph** and a **feature kNN graph** per modality and encodes each with a GCN. A **within-modality attention** layer weighs the spatial vs feature view. A **cross-modality attention** layer weighs the modalities per spot. The result is a joint embedding that is clustered into spatial domains. It is trained unsupervised on each dataset with **reconstruction + correspondence** losses.
 
 ## 1. Technology and biology

@@ -4,6 +4,9 @@
 **Lecture link:** L5 (3D genome); compare [C.Origami](papers/corigami.md), [Akita](papers/akita.md), [EPCOT](papers/epcot.md).
 **Keywords:** enhancer–promoter interaction, EPI, Hi-C, ATAC-seq, accessible regions only, two-stage model, TF binding CTCF SP1 YY1, transformer, stochastic gates, deep ensemble, aleatoric uncertainty, epistemic uncertainty, β-NLL, differential interactions, macrophage activation, esophageal adenocarcinoma, unseen cell types
 
+**See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md).
+
+
 > **TL;DR.** UniversalEPI predicts Hi-C interaction strength **only between accessible (ATAC) regions** up to 2 Mb apart, using DNA sequence and ATAC signal. **Stage 1** learns TF binding (CTCF in both orientations, SP1, YY1) from 1 kb windows. **Stage 2**, a lightweight transformer (~2.5M parameters), predicts pairwise interactions among accessible regions. A **deep ensemble with a β-NLL loss** provides aleatoric and epistemic uncertainty, which enables **statistical differential analysis** between conditions. It generalises to unseen cell types (Spearman > 0.9) and is much cheaper than C.Origami.
 
 > **🧭 EXAM USE.** UniversalEPI is the **uncertainty** paper of the 3D block. Be able to define aleatoric versus epistemic uncertainty, say how each is estimated (β-NLL predicted variance; 10-member deep ensemble), and explain why uncertainty is what makes *differential* interaction calling possible at all.

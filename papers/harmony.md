@@ -4,6 +4,9 @@
 **Lecture link:** L8 (batch effects). Baseline in the [zero-shot scFM evaluation](papers/scfm-zeroshot.md) and in the scIB benchmarks. Introduced **LISI**, the metric you will be asked to define.
 **Keywords:** batch correction, data integration, PCA, soft k-means, diversity penalty, theta, entropy regularisation, observed over expected, mixture of experts, linear correction, iterative, LISI, iLISI, cLISI, inverse Simpson index, perplexity, over-correction, scalability, embedding versus counts
 
+**See also:** [MrVI](papers/mrvi.md) — sample-level comparison at single-cell resolution, not just integration.
+
+
 > **🧭 EXAM USE.** Harmony is the answer to "name a fast batch-correction method and explain how it avoids over-correcting". Know the two alternating steps, the three terms of the clustering objective, and the definition of LISI including why iLISI alone is not enough.
 
 ---

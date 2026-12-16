@@ -4,6 +4,9 @@
 **Lecture link:** L7–L8, paper presentation 6. Baseline in nearly every later paper (scGPT, zero-shot scFM evaluation, SpatialGlue's totalVI/MultiVI cousins).
 **Keywords:** variational autoencoder, VAE, conditional VAE, zero-inflated negative binomial, ZINB, library size, batch correction, ELBO, KL divergence, latent space, imputation, differential expression, Bayes factor, scalability
 
+**See also:** [MrVI](papers/mrvi.md) — the cohort-level extension: two latent spaces, so the sample becomes a variable of interest rather than a nuisance to remove.
+
+
 > **TL;DR.** scVI is a **conditional VAE** with a **ZINB likelihood**. Each cell has a latent state $z$ (≈10-d) and a latent library size $\ell$, conditioned on its batch $s$. The decoder outputs gene-wise ZINB parameters. One model handles normalisation, **batch correction**, visualisation, clustering, imputation and **differential expression** (Bayes factors), and scales to >1M cells via minibatch stochastic variational inference.
 
 ## 1. Generative model

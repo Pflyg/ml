@@ -5,6 +5,9 @@
 **Lecture link:** L5 (3D genome). Read next to [Akita](papers/akita.md) (DNA-only, Hi-C), [C.Origami](papers/corigami.md) (DNA + CTCF + ATAC) and [UniversalEPI](papers/universalepi.md) (DNA + ATAC, accessible pairs).
 **Keywords:** chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model, cell-type-specific training, DNA foundation model embeddings, nucleotide-level attribution, loop strength, anchor strength, loop stability, in silico editing, single-nucleotide edits, motif affinity, Ewing sarcoma
 
+**See also:** [DNA language models](papers/dna-language-models.md) — where Chiron3D's foundation-model embeddings come from.
+
+
 > **TL;DR.** Chiron3D predicts **CTCF HiChIP contact maps from DNA sequence alone**, trained separately for each cell type, on top of **pretrained embeddings from a DNA foundation model**. Despite receiving no CTCF ChIP-seq or accessibility input, it is reported as competitive with baselines that do. Its purpose is **interpretation**: nucleotide-level attributions and **single-nucleotide edit simulations** expose two distinct sequence rules, one controlling how strong a loop anchor is and one controlling how stable the resulting domain is.
 
 > **🧭 EXAM USE.** Chiron3D is the **interpretability-first** 3D model. The two rules it separates — *anchor strength* (number and affinity of boundary CTCF sites) and *domain stability* (number of **internal** CTCF sites, fewer is more stable) — are its examinable content, together with the argument that a DNA-only input makes in silico editing self-consistent.

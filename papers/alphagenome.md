@@ -1,6 +1,9 @@
 # AlphaGenome: One Megabase In, Base-Pair Biology Out
 
 **Paper:** Avsec, Ž., Latysheva, N., Cheng, J. *et al.* "Advancing regulatory variant effect prediction with AlphaGenome." *Nature* 649, 1206–1218 (2026). [doi:10.1038/s41586-025-10014-0](https://doi.org/10.1038/s41586-025-10014-0)
+
+**See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md) — the interventional benchmark · [DNA language models](papers/dna-language-models.md) — the self-supervised branch.
+
 **Model and code:** [AlphaGenome on Hugging Face](https://huggingface.co/google/alphagenome-all-folds) · [DeepMind blog](https://deepmind.google/blog/alphagenome-ai-for-better-understanding-the-genome/)
 
 > **TL;DR.** AlphaGenome reads about 1 Mb of DNA plus an organism label (human or mouse). It predicts thousands of functional-genomics tracks across 11 modalities (RNA-seq, CAGE, PRO-cap, DNase, ATAC, histone and TF ChIP-seq, splicing, 3D contacts), at resolutions down to **1 bp**. It scores a variant by predicting the reference and alternate sequences and comparing the outputs. A U-Net (convolutions plus a Transformer at the coarse level) gives it Enformer-scale context *and* SpliceAI/ChromBPNet-scale resolution. Distilling several models into one makes it fast and robust. It matched or beat the strongest external model in **22/24 track** and **25/26 variant-effect** evaluations.

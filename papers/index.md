@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
 
-**71 paper pages · 642 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**77 paper pages · 696 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -22,6 +22,7 @@
 | L4 Sequence-to-function | [Cerberus: Bidirectional State-Space Blocks for Regulatory Sequence Models](papers/cerberus.md) | 9 | state space model, SSM, Mamba-2, Hydra, bidirectional, attention replacement |
 | L4 Chromatin | [ChromHMM: Chromatin-State Discovery with Hidden Markov Models](papers/chromhmm.md) | 9 | hidden Markov model, HMM, emission probabilities, transition probabilities, Baum-Welch, expectation maximisation |
 | L4 Chromatin | [DeepSEA: Predicting Effects of Non-coding Variants from Sequence](papers/deepsea.md) | 9 | multi-task CNN, 1, 000 bp input, 919 chromatin features, TF ChIP-seq, DNase hypersensitivity |
+| L4/L7–L8 Sequence models (self-supervised) | [DNA Language Models: HyenaDNA, Nucleotide Transformer, Caduceus, Evo 2](papers/dna-language-models.md) | 9 | genomic language model, self-supervised, masked language modelling, next-token prediction, likelihood, zero-shot variant effect |
 | L4 Chromatin | [ENCODE Phase III and the Registry of Candidate cis-Regulatory Elements (cCREs)](papers/encode-ccres.md) | 9 | ENCODE, cCRE, registry, rDHS, representative DHS, DNase-seq |
 | L4 Chromatin | [Enformer: Long-Range Interactions for Gene Expression Prediction](papers/enformer.md) | 9 | transformer, self-attention, relative positional encoding, 196 kb, 128 bp, CAGE |
 | L4–L5 | [EPCOT: Pretrain on the Epigenome, Fine-Tune for Everything Else](papers/epcot.md) | 9 | pretraining, transfer learning, DNA sequence plus chromatin accessibility, DNase-seq, ATAC-seq, epigenomic features |
@@ -31,6 +32,7 @@
 | L4/L7 | [scooby: Multimodal Genomic Profiles from DNA Sequence at Single-Cell Resolution](papers/scooby.md) | 9 | single-cell resolution, scRNA-seq coverage, scATAC-seq insertions, Borzoi foundation model, LoRA, parameter-efficient fine-tuning |
 | L4 Sequence-to-function | [Scooby-2: Fine-Tuning AlphaGenome for Single-Cell Track Prediction](papers/scooby2.md) | 9 | single-cell resolution, cell-specific decoder, fine-tuning, frozen backbone, AlphaGenome backbone, distilled model |
 | L4 Chromatin | [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) | 9 | DeepSEA, multi-task CNN, 21, 907 chromatin profiles, 4 kb input, sequence classes |
+| L4/L5 Enhancer–gene ground truth | [The ABC Model and the CRISPRi Enhancer Screens (Fulco, Gasperini)](papers/abc-crispri.md) | 9 | CRISPRi, dCas9-KRAB, FlowFISH, enhancer–promoter link, ABC score, activity |
 | L4 Overview / genealogy | [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) | 9 | DeepBind, DeepSEA, Basset, Basenji, Basenji2, Enformer |
 | L5 Folding | [Akita: Predicting 3D Genome Folding from DNA Sequence](papers/akita.md) | 9 | Hi-C, Micro-C, contact map, 1 Mb input, 2, 048 bp bins |
 | L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 9 | MSA, multiple sequence alignment, Evoformer, pair representation, triangle attention, triangle multiplicative update |
@@ -47,12 +49,14 @@
 | L6 Deconv | [BayesPrism: Bayesian Deconvolution with a Single-Cell Reference](papers/bayesprism.md) | 9 | Bayesian deconvolution, scRNA-seq reference, Dirichlet prior, multinomial likelihood, Gibbs sampling, posterior |
 | L6 Deconv | [Benchmarking Bulk Deconvolution Methods](papers/deconvolution-benchmark.md) | 9 | deconvolution, reference signature, pseudobulk, spike-in, ground truth, RNA fraction versus cell fraction |
 | L6 Deconv | [CDState: Malignant Cell States from Bulk Tumour RNA-seq Without References](papers/cdstate.md) | 9 | unsupervised deconvolution, NMF, constrained NMF, sum-to-one, cosine similarity regularisation, simulated annealing |
+| L6/L11 Deconvolution + spatial | [cell2location: Bayesian Spatial Deconvolution with Explicit Nuisance Modelling](papers/cell2location.md) | 9 | spatial transcriptomics, deconvolution, Visium, negative binomial, hierarchical Bayesian model, variational inference |
 | L6 Deconv | [CIBERSORT: Robust Enumeration of Cell Subsets from Bulk Expression](papers/cibersort.md) | 9 | deconvolution, bulk RNA-seq, microarray, signature matrix, LM22, 547 genes |
 | L6 Deconv | [CIBERSORTx: Cell Fractions and Cell-Type-Specific Expression from Bulk](papers/cibersortx.md) | 9 | digital cytometry, signature matrix from scRNA-seq, nu-SVR, cross-platform batch correction, B-mode, S-mode |
 | L6/L11 | [DOT: Multi-Objective Optimal Transport Between Single-Cell and Spatial Omics](papers/dot.md) | 9 | optimal transport, spatial deconvolution, label transfer, gene imputation, Visium, MERFISH |
 | L6 Deconv | [OmicsTweezer: Distribution-Independent Deconvolution with Optimal Transport](papers/omicstweezer.md) | 9 | deep learning deconvolution, optimal transport, entropic Wasserstein, unsupervised domain adaptation, source and target domain, pseudo-bulk training |
 | L6/L11 Deconvolution + spatial | [SpaRank: Transferable Spatial-Omics Deconvolution](papers/sparank.md) | 9 | spatial deconvolution, transferable, pretrained model, rank-based encoding, token sequence, transformer encoder |
 | L6 Deconvolution | [Statescope: Integrative Deconvolution for Discovering Cell States in Tumours](papers/statescope.md) | 9 | deconvolution, cell states, BLADE, Bayesian, log-normal model, Dirichlet prior |
+| L7–L8/L12 Perturbation prediction | [GEARS: Predicting Transcriptional Outcomes of Novel Multigene Perturbations](papers/gears.md) | 9 | Perturb-seq, CRISPR screen, combinatorial perturbation, gene–gene knowledge graph, Gene Ontology, graph neural network |
 | L7–L8 Gene representations | [Gene Embedding Hub: A Standardised Resource for Human Gene Representations](papers/gene-embedding-hub.md) | 9 | gene embeddings, gene representations, standardisation, Ensembl identifiers, master gene table, 67 embeddings |
 | L7 SC I | [MAGIC: Recovering Gene Interactions by Data Diffusion](papers/magic.md) | 9 | imputation, dropout, technical zeros, biological zeros, data diffusion, Markov transition matrix |
 | L7 SC I | [scFoundation: Large-Scale Foundation Model on Single-Cell Transcriptomics](papers/scfoundation.md) | 9 | foundation model, xTrimoGene, asymmetric encoder–decoder, read-depth-aware pretraining, RDA, masked regression |
@@ -66,10 +70,12 @@
 | L9 Traj | [Benchmarking Trajectory Inference Methods](papers/trajectory-benchmark.md) | 9 | trajectory inference, pseudotime, topology, linear, bifurcating, multifurcating |
 | L9 Perturb | [Deep Learning Does Not Outperform Simple Baselines for Perturbation Prediction](papers/perturbation-baselines.md) | 9 | perturbation prediction, Perturb-seq, CRISPRi, CRISPRa, combinatorial perturbation, unseen perturbation |
 | L9 Traj | [GeneTrajectory: Gene Trajectories by Optimal Transport over the Cell Graph](papers/genetrajectory.md) | 9 | gene trajectory, optimal transport, Wasserstein distance, earth mover's distance, cell kNN graph, gene as distribution over cells |
+| L9/L10 Trajectories | [RNA Velocity: velocyto, scVelo, and the Case Against Them](papers/rna-velocity.md) | 9 | unspliced, spliced, intronic reads, splicing kinetics, steady-state model, dynamical model |
 | L9 Traj | [Waddington-OT and moscot: Optimal Transport for Developmental Trajectories](papers/waddington-ot.md) | 9 | optimal transport, Waddington landscape, time-course scRNA-seq, couplings, transport map, growth rates |
 | L11 Integr | [GLUE: Graph-Linked Unified Embedding for Multi-omics Integration](papers/glue.md) | 9 | unpaired integration, diagonal integration, guidance graph, prior knowledge, variational autoencoder, modality-specific encoder |
 | L11 Spatial | [GRASS-MIL: Phenotype-Associated Spatial Structures with Graph Multiple-Instance Learning](papers/grass-mil.md) | 11 | multiple instance learning, MIL, attention, graph neural network, cellular neighbourhoods, niches |
 | L11 Spatial | [H&Enium: An Aligned Latent Space for Pathology and Spatial Transcriptomics](papers/henium.md) | 9 | contrastive learning, CLIP, BLEEP, soft alignment target, projection heads, frozen foundation models |
+| L11/L12 Cohort-level single-cell | [MrVI: Sample-Level Heterogeneity at Single-Cell Resolution](papers/mrvi.md) | 9 | MrVI, multi-resolution variational inference, sample-level heterogeneity, cohort study, two latent spaces, sample-unaware |
 | L11 Integr | [Seurat v4 / WNN: Weighted Nearest Neighbour Multimodal Analysis](papers/seurat-wnn.md) | 9 | CITE-seq, paired multimodal, vertical integration, weighted nearest neighbour, WNN, modality weights |
 | L11 Spatial | [SpatialGlue: Spatial Multi-omics Integration with Dual Attention](papers/spatialglue.md) | 9 | spatial multi-omics, GCN, graph neural network, within-modality attention, cross-modality attention, Moran's I |
 | Extra | [DriverOmicsNet: Graph Convolutional Multi-omics Exploration of Cancer Driver Genes](papers/driveromicsnet.md) | 9 | graph convolutional network, GCN, multi-omics, STRING PPI, WGCNA, co-expression |
@@ -238,6 +244,18 @@
 8. What are the limits of pseudo-bulk validation for this method?
 9. How would you validate a CDState malignant state and its clinical association?
 
+### [cell2location: Bayesian Spatial Deconvolution with Explicit Nuisance Modelling](papers/cell2location.md) · 9 questions
+
+1. State the deconvolution problem and explain why closely related cell types are the hard case.
+2. List the five components of the spatial model and say why each is needed.
+3. Why must the background be additive while the other technical terms are multiplicative?
+4. Explain the expected-cells-per-location prior and why it is the ideal use of a prior.
+5. Why does absolute abundance rather than proportion matter?
+6. Why is the 5% posterior quantile recommended over the posterior mean?
+7. Assess the validation, and say what would strengthen it.
+8. What does the co-location NMF step add, and what is its hazard?
+9. When would you choose cell2location over a simpler regression method, and when not?
+
 ### [Cerberus: Bidirectional State-Space Blocks for Regulatory Sequence Models](papers/cerberus.md) · 9 questions
 
 1. Why are long-range blocks the bottleneck in sequence-to-function models, and how does a state-space model address it?
@@ -394,6 +412,18 @@
 8. Compare DeepSEA's output representation with Sei's sequence classes and with Borzoi's coverage tracks, and say what each buys.
 9. Design an evaluation that would test whether DeepSEA's predicted chromatin effects are causal rather than correlational, and state what result would falsify the causal claim.
 
+### [DNA Language Models: HyenaDNA, Nucleotide Transformer, Caduceus, Evo 2](papers/dna-language-models.md) · 9 questions
+
+1. What do DNA language models learn from, and how is a variant scored zero-shot?
+2. Name the three architectural answers to attention's quadratic cost in this branch.
+3. Explain Caduceus's two principled design choices and why the parameter comparison matters.
+4. Why do multi-species, masked-objective models outperform human-only, next-token models on variant effects?
+5. Why can a DNA language model never be cell-type-specific?
+6. What is the parallel with the single-cell foundation-model critique?
+7. Why are these models hard to compare, and what would a fair benchmark fix?
+8. When would you use a DNA language model rather than AlphaGenome?
+9. Design the benchmark that would settle whether self-supervised pretraining on DNA is worth it.
+
 ### [DOT: Multi-Objective Optimal Transport Between Single-Cell and Spatial Omics](papers/dot.md) · 9 questions
 
 1. What problem does DOT solve, and how do the two resolution regimes differ?
@@ -501,6 +531,18 @@
 7. What is the appeal and the cost of decoupling depth from parameter count?
 8. How would you demonstrate the adaptive-compute claim rather than assert it?
 9. What would a looped model offer in genomics, and what would make it a poor fit?
+
+### [GEARS: Predicting Transcriptional Outcomes of Novel Multigene Perturbations](papers/gears.md) · 9 questions
+
+1. Why is perturbation prediction necessary rather than merely convenient?
+2. Describe the two graphs and the role of each.
+3. Why is the GO graph the load-bearing component, and what inductive bias does it impose?
+4. Why is the top-20 differentially expressed restriction both necessary and dangerous?
+5. Explain the GI and magnitude scores and why predicting interaction is harder than predicting profiles.
+6. State the baseline critique and how it should be interpreted.
+7. Why is GEARS's prospective experimental validation the most valuable part of the paper?
+8. How would you evaluate whether GEARS has learned anything beyond Gene Ontology?
+9. Design the benchmark that would settle whether perturbation prediction works.
 
 ### [Gene Embedding Hub: A Standardised Resource for Human Gene Representations](papers/gene-embedding-hub.md) · 9 questions
 
@@ -636,6 +678,18 @@
 8. How do batch effects interact with MAGIC, and what should be done about it?
 9. Design an evaluation that would establish whether MAGIC recovers real gene–gene relationships rather than creating them.
 
+### [MrVI: Sample-Level Heterogeneity at Single-Cell Resolution](papers/mrvi.md) · 9 questions
+
+1. (a) What does a sci-Plex experiment measure, and how are many drug and dose conditions profiled in a single experiment? (1 pt) (b) When MrVI is applied to sci-Plex, what counts as a "sample"? How is this different from a patient cohort, and what can the authors check here that a patient cohort wouldn't let them check? (2 pts)
+2. (a) Which metrics do the authors use to evaluate the sample–sample distances on sci-Plex? Name them and explain how each is calculated and what it aims to evaluate. (1.5 pts) (b) Do the absolute values of these metrics carry a specific interpretation? (1 pt) (c) Are these metrics equally appropriate for every drug, for example a drug that has no effect on a given cell line? (1 pt)
+3. (a) What do u and z represent? (1 pt) (b) Why would a single latent space, as in scVI, not be enough for comparing samples? (1 pt) (c) Which latent space is used for differential abundance, and which for sample distances and differential expression? Explain why. (1 pt)
+4. (a) Which methods was MrVI compared against? List all of them, sort them into two main groups, and explain how their parameters were chosen. (2 pts) (b) Give one reason the comparison is fair and one reason it isn't. (1 pt) (c) Propose an experiment that would make the comparison fairer, and say which shortcoming it addresses. (1.5 pts)
+5. (a) How does the sample enter the model? Explain it intuitively first. Then write the mathematical form of the two mappings that bring in the target covariate *s* and the nuisance covariate *b*: where each one sits in the model and what it takes as input. (1.5 pts) (b) In the COVID-19 analysis, how strongly do the different cell types stratify the patients, and what does the stratification correspond to clinically? (1.5 pts) (c) Name a possible confounder of this stratification, and discuss whether and how the authors address it. (1 pt)
+6. (a) What data is the model trained on, and what loss does it optimise? Describe the components first mathematically, then intuitively. (2 pts) (b) Did the authors test how much the design choices (the mixture-of-Gaussians prior, the attention-based mappings) contribute to performance? If yes, describe how. If not, propose a test. (1.5 pts)
+7. Why does the counterfactual construction require two latent spaces, and what would go wrong with one?
+8. Explain the Monte Carlo z-scoring of distances and the admissibility filter, and why each is needed.
+9. How does MrVI differ from scVI, and why can a single latent space not serve both purposes?
+
 ### [Navigating the Pitfalls of Applying Machine Learning in Genomics](papers/ml-pitfalls.md) · 9 questions
 
 1. Name the five pitfalls and give one genomic instance of each.
@@ -683,6 +737,18 @@
 7. Compare Orca and Akita directly.
 8. A rearrangement is predicted to create a neo-TAD. What follows and what does not?
 9. Design an evaluation that tests multiscale consistency rather than per-scale accuracy.
+
+### [RNA Velocity: velocyto, scVelo, and the Case Against Them](papers/rna-velocity.md) · 9 questions
+
+1. How does RNA velocity recover direction from a single snapshot, and why can pseudotime not?
+2. Write the kinetic model and explain what the steady-state and dynamical estimators do.
+3. Name the four assumption failures and their consequences.
+4. Why is a reversed arrow worse than no arrow?
+5. Why is the 2D projection problematic?
+6. What does CellRank add, and how does it relate to UniversalEPI and scVI?
+7. A collaborator applies velocity to PBMCs. What do you say?
+8. Gorin et al. show velocyto and scVelo emerge as approximations. Why does that framing matter?
+9. Design a study that would validate a velocity-derived claim.
 
 ### [scFoundation: Large-Scale Foundation Model on Single-Cell Transcriptomics](papers/scfoundation.md) · 9 questions
 
@@ -888,6 +954,18 @@
 7. Reading the results table (3 points)
 8. The rejection problem (3 points)
 9. Circular ground truth (3 points)
+
+### [The ABC Model and the CRISPRi Enhancer Screens (Fulco, Gasperini)](papers/abc-crispri.md) · 9 questions
+
+1. What does a CRISPRi enhancer screen measure, and why is it different in kind from a correlation?
+2. Write the ABC score and define every term.
+3. Justify each of the three design choices in ABC.
+4. Why does ABC still work when Hi-C is replaced by a distance power law, and why is that uncomfortable?
+5. A deep model improves on eQTL benchmarks but not on distal CRISPRi. Give three readings.
+6. Explain the false-negative problem and its consequence for metric choice.
+7. What can ABC not do, and what follows about its role?
+8. Why does the nearest-gene heuristic fail, and what did the screens show?
+9. Design the benchmark that would fairly compare ABC with a sequence model.
 
 ### [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) · 9 questions
 

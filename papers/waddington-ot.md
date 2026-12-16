@@ -4,6 +4,9 @@
 **Lecture link:** L9 (trajectories), as the time-series alternative to pseudotime. Compare [trajectory benchmark](papers/trajectory-benchmark.md), [GeneTrajectory](papers/genetrajectory.md).
 **Keywords:** optimal transport, Waddington landscape, time-course scRNA-seq, couplings, transport map, growth rates, unbalanced OT, entropic regularisation, Sinkhorn, ancestors, descendants, fate probabilities, moscot, Gromov-Wasserstein, spatial mapping, lineage tracing
 
+**See also:** [RNA velocity](papers/rna-velocity.md) — direction from splicing kinetics rather than from measured time.
+
+
 > **TL;DR.** Cells are destroyed when measured, so a time course gives **unpaired snapshots**. Waddington-OT couples consecutive time points by solving an **optimal transport** problem: find the cheapest way to move the distribution of cells at time $t$ onto the distribution at $t+1$, where cost is expression distance. The resulting **coupling** gives ancestor and descendant distributions and fate probabilities. **Unbalanced OT** with per-cell **growth rates** accounts for proliferation and death. **moscot** generalises this to large atlases, and to space (Gromov-Wasserstein) and lineage-barcoded data, with GPU-accelerated solvers.
 
 > **🧭 EXAM USE.** The transport-of-cells counterpart to GeneTrajectory's transport-of-genes. Know the coupling and what row- and column-normalising it gives, what entropic regularisation and unbalanced OT each buy, and the central assumption of minimal-cost movement between closely spaced time points.

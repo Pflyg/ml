@@ -4,6 +4,9 @@
 **Lecture link:** L6 (deconvolution; reference-based with scRNA-seq). Compare [CIBERSORT](papers/cibersort.md) (fixed signature, nu-SVR), [CIBERSORTx](papers/cibersortx.md) (purification by regression) and the [deconvolution benchmark](papers/deconvolution-benchmark.md).
 **Keywords:** Bayesian deconvolution, scRNA-seq reference, Dirichlet prior, multinomial likelihood, Gibbs sampling, posterior, cell-type-specific expression, malignant cells, patient-specific tumour profiles, embedding learning, batch effects, reference as prior, TCGA, glioblastoma, head and neck cancer, uncertainty quantification
 
+**See also:** [cell2location](papers/cell2location.md) — the spatial analogue, with the same Bayesian logic plus absolute abundance.
+
+
 > **🧭 EXAM USE.** BayesPrism is the **Bayesian** answer to deconvolution. The exam hook is *why the reference is a prior rather than a fixed matrix* — i.e. that malignant cells are patient-specific, so a fixed signature cannot be right for any patient. Also know that it returns **expression as well as proportions**, with posterior uncertainty.
 
 ---

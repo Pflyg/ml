@@ -4,6 +4,9 @@
 **Lecture link:** L4 (sequence-to-function), L5 (3D genome). Every model here has its own page; this page only connects them.
 **Keywords:** DeepBind, DeepSEA, Basset, Basenji, Basenji2, Enformer, Borzoi, Cerberus, AlphaGenome, AlphaGenome 2, scooby, Scooby-2, Sei, ExPecto, BPNet, ChromBPNet, SpliceAI, context versus resolution, receptive field, dilated convolutions, attention, U-Net, state space models, conditioning, distillation, lineage
 
+**See also:** [DNA language models](papers/dna-language-models.md) — the self-supervised branch running parallel to this genealogy · [the ABC model and CRISPRi screens](papers/abc-crispri.md).
+
+
 > **🧭 EXAM USE.** Memorise the **four axes** along which this field has moved — context, resolution, output modality, and cell-type conditioning — and which paper moved which. Almost every "what is the improvement of X?" question is answered by naming the axis and the constraint that forced the trade.
 
 ---

@@ -4,6 +4,9 @@
 **Lecture link:** L8, paper presentation. Critiqued by the [zero-shot evaluation](papers/scfm-zeroshot.md), by the [perturbation baselines](papers/perturbation-baselines.md), and dissected by [SAEs for scFMs](papers/sae-scfms.md). Compare [Geneformer](papers/geneformer.md) (ranks) and [scFoundation](papers/scfoundation.md) (continuous values).
 **Keywords:** foundation model, transformer, generative pretraining, attention mask, known and unknown genes, gene tokens, value binning, condition tokens, CLS token, CELLxGENE, 33 million cells, GEP, GEPC, ECS, DAR, gradient reversal, DSBN, fine-tuning, cell type annotation, batch integration, multi-omic integration, perturbation prediction, GEARS, gene regulatory network inference, AvgBIO
 
+**See also:** [GEARS](papers/gears.md) — the perturbation-prediction task and its baseline problem.
+
+
 > **🧭 EXAM USE.** The archetypal single-cell foundation model. Know the three-part input embedding, why generative pretraining needs a special attention mask on unordered data, the five fine-tuning objectives by acronym, and the three published critiques.
 
 ---

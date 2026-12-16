@@ -4,6 +4,9 @@
 **Lecture link:** L4, after-lecture paper. Predecessor of AlphaGenome; base model for *scooby*.
 **Keywords:** RNA-seq coverage, 524 kb, 32 bp, U-Net, transformer at 128 bp, squashed scale, Poisson + multinomial loss, splicing, polyadenylation, eQTL, sQTL, paQTL, gradient saliency, in silico mutagenesis, ISM, ensemble
 
+**See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md) — the interventional benchmark Borzoi and its successors are scored against.
+
+
 > **TL;DR.** Borzoi extends Enformer to predict **full RNA-seq coverage** (plus CAGE, DNase, ChIP, ATAC) from **524 kb** of DNA at **32 bp** resolution. Attention runs at 128 bp; **U-Net upsampling** with skip connections reaches 32 bp. Because RNA-seq integrates transcription, splicing, polyadenylation and stability, one model can score variants on all these layers.
 
 > **🧭 EXAM USE.** Borzoi's improvement over Enformer is **four simultaneous changes**: RNA-seq coverage instead of CAGE, 524 kb instead of 196 kb, 32 bp instead of 128 bp, and a **shape + count** loss instead of a single Poisson term. The one to be able to derive is *how* 32 bp was afforded — attention stays at 128 bp and **U-Net upsampling** recovers the resolution, because 16,384 tokens is unaffordable.

@@ -4,6 +4,9 @@
 **Lecture link:** L5, after-lecture paper. **A model answer for "observational vs interventional evaluation" questions.**
 **Keywords:** Enformer, Basenji1, Basenji2, ExPecto, Xpresso, receptive field, observational data, interventional data, CRISPRi, MPRA, TRIP-seq, GTEx, ridge regression, shift averaging, class imbalance, distal enhancers, causality
 
+**See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md).
+
+
 > **TL;DR.** The authors test five sequence-to-expression models on **observational** data (GTEx, developmental time series) and on **five perturbation assays** (promoter MPRAs, promoter × enhancer MPRA, saturation mutagenesis, CRISPRi enhancer screens, TRIP-seq). Enformer captures **causal promoter determinants** well. All models **underestimate distal enhancer effects**, and Enformer draws most of its signal from about a third of its window. The likely cause is class imbalance between the few true distal regulators and the many candidates.
 
 > **🧭 EXAM USE.** This is the course's reference answer for **observational versus interventional evaluation**. Memorise the two numbers: in the Bergman MPRA the promoter explains **54%** and enhancers **36%** of measured variance, yet **90%** of Enformer's prediction variance comes from the promoter; and Enformer draws most of its signal from about **a third** of its window.

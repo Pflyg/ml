@@ -4,6 +4,9 @@
 **Lecture link:** L6/L11 (deconvolution, spatial integration). Compare [OmicsTweezer](papers/omicstweezer.md) (OT for domain adaptation), [SpatialGlue](papers/spatialglue.md), [GLUE](papers/glue.md).
 **Keywords:** optimal transport, spatial deconvolution, label transfer, gene imputation, Visium, MERFISH, osmFISH, Frank-Wolfe, multi-objective optimisation, spatial smoothness, Jensen-Shannon divergence, Brier score, prior abundances, high versus low resolution, Tangram, RCTD, cell2location, TACCO, matched versus unmatched reference
 
+**See also:** [cell2location](papers/cell2location.md) — the reference Bayesian spatial deconvolution method and a baseline here.
+
+
 > **🧭 EXAM USE.** DOT's examinable idea is the **weighted sum of five objectives**: know each term, what it buys, and the spatial-smoothness trade-off (sharp boundaries get blurred). The matched-versus-unmatched-reference numbers are the memorable result.
 
 ---
