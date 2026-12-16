@@ -9,6 +9,32 @@
 
 ---
 
+> **🧭 EXAM USE.** TACTiCS is the **cross-species transfer** paper. Three examinable mechanics: replacing BLAST orthologs with **ProtBERT protein-embedding gene matching**, the **shared-encoder / per-species-head** architecture with its kNN alignment loss, and the **bidirectional confusion-matrix averaging** that produces the match matrix. The headline ablation is that swapping ProtBERT for BLAST drops human–mouse fine ADS from 0.856 to 0.509.
+
+---
+
+## Part 0: The paper section by section
+
+| Paper section | What it does | Where it is covered below |
+|---|---|---|
+| **Abstract** | States the problem (cross-species cell-type matching needs cross-species gene matching), the proposal (protein language-model embeddings instead of one-to-one orthologs), and the result (better matching than Seurat and SAMap on human/mouse/marmoset motor cortex, especially at fine resolution) | §1 |
+| **1 Introduction** | Motivates translation from model organisms to humans; identifies the two obstacles, gene-space mismatch and species effects; reviews the existing options (one-to-one orthologs, many-to-many BLAST graphs) and their costs | §1 |
+| **2.1 Methods — gene matching** | ProtBERT embeddings, mean pooling, cosine distance, the 0.005 threshold, top-5 partners, HVG filter, edge weighting | §3 |
+| **2.2 Methods — shared feature space** | Normalisation, z-scoring, union gene space, weighted imputation of the other species' genes | §4 |
+| **2.3 Methods — model and training** | Shared encoder, per-species softmax heads, weighted cross-entropy with label smoothing, kNN alignment loss, L2, optimiser and schedule | §5 |
+| **2.4 Methods — matching** | Bidirectional transfer, confusion matrices, averaging into the match matrix | §6 |
+| **2.5 Methods — evaluation** | Datasets, label resolutions, ADS and recall definitions, baselines | §7 |
+| **3.1 Results — gene matching quality** | ProtBERT top-1 matches agree with BLAST for ~94% of human genes having a one-to-one ortholog, so the gain comes from the remaining, harder genes | §7, "Key results" |
+| **3.2 Results — subclass matching** | Near-saturation at coarse resolution for all three species pairs (ADS ≈ 0.98–0.99, recall 1.000); coarse labels do not discriminate between methods | §7 |
+| **3.3 Results — cross-species cluster matching** | The fine level is where methods separate: TACTiCS 0.856/0.956 on human–mouse against Seurat's recall of 0.400; mouse–marmoset is hardest, tracking evolutionary distance | §7 |
+| **3.4 Results — comparison with SAMap** | On 50k-cell subsets (SAMap's runtime forces subsetting), TACTiCS wins at fine resolution for all three pairs | §7 |
+| **3.5 Results — gene-matching ablation** | Replacing ProtBERT with BLAST many-to-many collapses human–mouse fine ADS from 0.856 to 0.509, which is the paper's central causal claim about where the benefit comes from | §7 |
+| **4 Discussion** | Positions protein language models as a general route to cross-species feature mapping; acknowledges coding-genes-only coverage, the single tissue, and the absence of a rejection option for species-specific types | §8 |
+
+**How to read the Results as an argument.** The three results sections are not a list of wins but a chain: coarse-resolution matching is saturated, so nothing can be concluded there; the fine resolution is where methods differ, and TACTiCS leads; and the ablation shows that the lead is attributable to the gene-matching step rather than to the classifier, since holding the architecture fixed and substituting BLAST matches destroys most of the advantage. The 94% agreement figure completes the argument by locating *where* the gain lives — not in the easy one-to-one genes, where ProtBERT and BLAST agree, but in the duplicated and diverged families that one-to-one matching discards.
+
+---
+
 ## Part 1: The Guide
 
 ### 1. Why cross-species cell-type matching is hard

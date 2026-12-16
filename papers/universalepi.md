@@ -6,6 +6,8 @@
 
 > **TL;DR.** UniversalEPI predicts Hi-C interaction strength **only between accessible (ATAC) regions** up to 2 Mb apart, using DNA sequence and ATAC signal. **Stage 1** learns TF binding (CTCF in both orientations, SP1, YY1) from 1 kb windows. **Stage 2**, a lightweight transformer (~2.5M parameters), predicts pairwise interactions among accessible regions. A **deep ensemble with a β-NLL loss** provides aleatoric and epistemic uncertainty, which enables **statistical differential analysis** between conditions. It generalises to unseen cell types (Spearman > 0.9) and is much cheaper than C.Origami.
 
+> **🧭 EXAM USE.** UniversalEPI is the **uncertainty** paper of the 3D block. Be able to define aleatoric versus epistemic uncertainty, say how each is estimated (β-NLL predicted variance; 10-member deep ensemble), and explain why uncertainty is what makes *differential* interaction calling possible at all.
+
 ## 1. Inputs → outputs
 
 | Stage | Input | Output |
@@ -53,5 +55,82 @@ Predicted contacts are not necessarily functional (H3K27ac or eRNA data might be
 **Model answer.** It is an advantage because most regulatory contacts such as enhancer–promoter loops involve accessible elements, so the model can be very small, fast and focused on the biologically relevant pairs rather than reconstructing every bin of a Hi-C map. It is a limitation because interactions involving inaccessible regions, as well as large-scale structures such as TADs and compartments, cannot be predicted, and errors in peak calling directly remove candidate anchors.
 
 **Grading keywords:** efficiency / focus on regulatory pairs (0.75); misses inaccessible contacts, TADs and depends on peak calling (0.75).
+
+</details>
+
+**Q3.** Why does differential analysis require uncertainty rather than just two predictions?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Comparing two conditions means asking whether a predicted interaction strength has changed, and a difference between two point predictions is uninterpretable without knowing how large a difference the method could produce by chance. Two sources of variation are in play: the measured Hi-C signal is itself noisy, so even identical biology yields different numbers, and the model is uncertain, particularly in cell types or loci unlike those it was trained on, so its predictions carry error of unknown size. A fold change computed from two point estimates conflates genuine change with both of these, so a list of differential interactions obtained that way has no controlled error rate and will be dominated by the pairs where the model is least reliable, since those have the largest spurious differences. By predicting a variance alongside each interaction and by measuring ensemble disagreement, UniversalEPI can combine the two into an uncertainty for each predicted change and report a confidence-aware fold change, calling a change only when it exceeds what noise and model uncertainty together can explain; the paper reports a maximum-confidence fold change at a ninety per cent one-sided level, corresponding to a z value of about one point two eight. That converts point predictions into statistically interpretable comparisons, which is the prerequisite for using a predictive model to make claims about conditions.
+
+**Grading keywords:** a difference of point estimates is uninterpretable without a scale for chance differences (0.75); two sources, measurement noise and model uncertainty, especially in unseen cell types (0.75); without them the differential list is dominated by the least reliable pairs and has no error control (0.5); combine variances into a confidence-aware fold change at a stated level (0.5).
+
+</details>
+
+**Q4.** What is β-NLL and what problem does the β exponent solve?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** A Gaussian negative log-likelihood in which the model predicts both a mean and a variance lets it express how confident it is, but it has a well-known pathology: the gradient of the loss with respect to the mean is divided by the predicted variance, so the model can reduce its loss on a difficult example simply by declaring a large variance there, after which that example contributes almost nothing to the learning of the mean. The result is that hard examples are effectively ignored and the mean is fitted only where prediction is easy, which is the opposite of what is wanted. The β-weighted variant multiplies each example's loss by the predicted variance raised to the power β, which partially cancels that division and restores the influence of high-variance examples on the mean, with β interpolating between the ordinary Gaussian likelihood and plain mean squared error. In this setting it matters because Hi-C noise varies strongly with genomic distance and coverage, so the model genuinely needs to predict heteroscedastic variance for the downstream differential testing, but it must do so without abandoning the difficult long-range pairs that are of most interest.
+
+**Grading keywords:** Gaussian NLL with predicted variance divides the mean's gradient by that variance (0.75); the model can inflate variance on hard examples and stop learning them (0.75); beta reweighting by variance to the power beta restores their influence, interpolating toward MSE (0.5); needed here because Hi-C noise is heteroscedastic in distance and coverage (0.5).
+
+</details>
+
+**Q5.** Why is a deep ensemble used for epistemic uncertainty, and what does it miss?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Epistemic uncertainty is the model's own lack of knowledge, which cannot be read off a single fitted model because that model will produce a confident number wherever it has learned a pattern, whether or not the pattern is supported. Training several models independently, here ten, from different random initialisations and data orderings yields several functions that fit the training data comparably well but extrapolate differently, so their disagreement at a given input is a usable estimate of how underdetermined the prediction is there; agreement indicates that the data constrain the answer, disagreement that they do not, and the estimate becomes large in exactly the regimes of interest, namely unseen cell types and unusual loci. What it misses is anything shared by every member. All members use the same architecture, the same inputs, the same preprocessing and the same training data, so a systematic error arising from any of those is invisible: if the accessibility peak calling is wrong, if the chosen transcription factors are insufficient, or if the training cell lines are unrepresentative, every member is wrong in the same way and the ensemble is confidently wrong. Ensemble variance is therefore a lower bound on epistemic uncertainty and should not be reported as if it covered model misspecification.
+
+**Grading keywords:** a single model is confident wherever it has fitted a pattern, supported or not (0.5); independent members fit comparably but extrapolate differently, so disagreement estimates underdetermination, growing in unseen regimes (0.75); misses anything common to all members, naming architecture, inputs, preprocessing and training data (0.75); hence a lower bound that excludes misspecification (0.5).
+
+</details>
+
+**Q6.** Why predict transcription-factor binding in stage 1 rather than going straight to interactions?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Stage one gives the model an explicit, supervised intermediate representation of the quantity that mechanistically determines looping, namely which factors occupy each accessible region, with CTCF represented separately in each orientation because orientation is what determines whether an extruding cohesin complex is stalled. Learning that mapping from one-kilobase windows of sequence plus accessibility is a well-posed problem with abundant labels, whereas learning it implicitly as a by-product of predicting pairwise contacts would require the much sparser contact data to supply the same information. Freezing the resulting convolutional features and passing them to stage two therefore reduces what the transformer has to learn to the relationship between occupancy patterns and interaction strength, which is why the second stage can be small, around two and a half million parameters, and trainable in about half a day on a fraction of a GPU. The staging also substitutes a predicted CTCF signal for the measured CTCF ChIP-seq that C.Origami requires, so the method needs only accessibility per cell type, and it makes the model partly interpretable, since the intermediate predictions can be inspected and checked against measured binding. The cost is that stage two can only use the factors stage one represents, so interactions mediated by factors outside that small set, here CTCF, SP1 and YY1, are not accessible to the model.
+
+**Grading keywords:** explicit supervised intermediate of the mechanistically relevant quantity, with CTCF orientation separated for extrusion (0.75); abundant labels make it well posed, unlike learning it implicitly from sparse contacts (0.5); frozen features let stage two be tiny and cheap (0.5); replaces measured CTCF ChIP-seq, leaving only accessibility needed, and is inspectable (0.5); cost, limited to the represented factors (0.25).
+
+</details>
+
+**Q7.** How was cell-type generalisation evaluated, and why is that design strong?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Two models were trained with the cell lines swapped, one on GM12878 and K562 and tested on IMR90 and HepG2 and the other the reverse, and within those unseen test cell lines whole chromosomes were held out, with specified chromosomes used for validation and others for testing. The design is strong for three reasons. First it holds out whole cell types rather than only genomic regions, which is the only way to test the claim that matters, since a model that had seen a cell type could reproduce its map from memory; running it in both directions guards against the result being an accident of which cell types happened to be in training. Second it additionally holds out chromosomes within those cell types, so neither the cell type nor the sequence was seen and the two forms of leakage are excluded together. Third the comparison included baselines of the right kind, namely C.Origami both in its original form and retrained without CTCF ChIP-seq so that the input advantage was removed, and trivial baselines such as distance, median and swap, which establish the floor that any method must clear given that contact frequency is dominated by genomic separation. The reported Spearman correlations above zero point nine on all unseen test cell lines, and the zero-shot macrophage activation time course, are then meaningful because the floor and the leakage have both been controlled.
+
+**Grading keywords:** swapped training and test cell lines, run in both directions (0.75); whole cell types held out, which is the claim at issue, plus held-out chromosomes within them (0.75); baselines retrained without CTCF for input fairness, plus trivial distance and median baselines as the floor (0.75); hence the >0.9 Spearman and zero-shot results are interpretable (0.25).
+
+</details>
+
+**Q8.** What does it mean that predicted contacts are not necessarily functional?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The model predicts interaction strength, meaning how often two accessible regions are in proximity, and proximity is a necessary but not a sufficient condition for one region to regulate the other. A contact between an accessible region and a promoter may exist because both are anchored by CTCF without the first being an enhancer at all; and even a genuine enhancer in contact with a promoter has an effect only if it is active in that cell type and the promoter is responsive to it. Reading a predicted contact as an enhancer-promoter regulatory relationship therefore overstates what has been shown, and the paper notes that establishing function would need additional evidence such as H3K27ac marking active enhancers or enhancer RNA. A further caution is that the differential analysis is differential in contact, so a loop reported as gained upon macrophage activation is a structural change whose regulatory consequence is a separate question, to be addressed by measuring expression of the implicated genes. The appropriate use is therefore to generate a ranked set of candidate regulatory relationships and to confirm the important ones by perturbation, specifically CRISPR interference of the element with an expression read-out.
+
+**Grading keywords:** the model predicts proximity, which is necessary but not sufficient for regulation (0.75); contacts can be CTCF-anchored without an enhancer, and an enhancer acts only if active with a responsive promoter (0.75); differential contact is not differential expression, which must be measured separately (0.5); use as ranked candidates confirmed by CRISPRi with expression read-out (0.25).
+
+</details>
+
+**Q9.** Compare UniversalEPI's design choices with C.Origami's as a set of trade-offs.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** They differ on three axes. On inputs, C.Origami requires DNA together with both CTCF ChIP-seq and ATAC-seq for each cell type, whereas UniversalEPI requires DNA and accessibility only, predicting the factor occupancy itself in its first stage, so it is applicable wherever an ATAC experiment exists and avoids the circularity that comes from supplying CTCF as an input when CTCF-anchored loops dominate the target. On output scope, C.Origami reconstructs a full contact map over a two-megabase window, which includes domain structure and regions of all kinds, whereas UniversalEPI predicts interaction strengths only between accessible regions up to two megabases apart, which concentrates capacity on the pairs that can plausibly be regulatory and makes the model very small and fast, at the cost of providing no full map, no domain or compartment structure, and no statement about any region that peak calling failed to identify. On statistical output, UniversalEPI predicts a variance and uses a ten-member ensemble, which supports confidence-aware differential testing between conditions, something C.Origami's point predictions do not support. The resulting positions are complementary rather than ordered: C.Origami is preferable when the architecture itself is the question or when CTCF data exist and its training cell lines are relevant, on which the paper notes it performs better, while UniversalEPI is preferable for cell types with accessibility data only and for comparisons between conditions where an error-controlled differential call is required.
+
+**Grading keywords:** inputs, CTCF plus ATAC versus accessibility only with predicted occupancy, and the circularity point (0.75); output scope, full map versus accessible pairs, with the efficiency gain and the loss of domains and non-peak regions (0.75); statistical output, predicted variance and ensemble enabling differential calls (0.5); complementary rather than ordered, with when each is preferable (0.5).
 
 </details>

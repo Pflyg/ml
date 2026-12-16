@@ -7,6 +7,8 @@
 
 > **TL;DR.** The authors train **sparse autoencoders (SAEs)** on the internal activations (residual stream) of three single-cell foundation models: **scGPT, scFoundation and Geneformer**. The goal is to decompose dense, entangled hidden vectors into a dictionary of **sparse, human-interpretable features**. Many features correspond to biology (cell types, marker programs, gene families, disease). Many others encode **technical artefacts** (batch, protocol, gene length/GC, expression level, token position). Because the features are causal handles on the model, the authors **steer** it: clamping batch features improves batch integration of fine-tuned scGPT, and activating a **drug-dose feature** pushes control cells towards the drug-perturbed state in a concentration-dependent way.
 
+> **🧭 EXAM USE.** The mechanistic-interpretability entry in the foundation-model block. Know **superposition** as the motivation, **BatchTopK** as the sparsity mechanism, the **Embedding Recovery Score** as the fidelity metric, and the **batch-feature clamping** result, which is the course's one piece of *mechanistic* evidence for why zero-shot integration is poor.
+
 ---
 
 ## 1. Why this paper matters
@@ -146,5 +148,60 @@ In language models, faithfulness is measured as **loss recovered**: how much of 
 **Model answer.** First, interpreting features required substantial manual work, and standard Gene Ontology enrichment failed to explain many features, so the claimed interpretability is partly subjective. Second, the steering results are demonstrated only in embedding space, so it is not shown that a steered cell state corresponds to a real biological state, and steering was not robust for pre-trained models. A stronger test would be to steer control cells with the drug-dose feature and compare the predicted expression changes gene by gene with held-out measured perturbation profiles, using a simple linear or additive baseline as a reference.
 
 **Grading keywords:** two valid limitations (0.5 each); concrete validation experiment with baseline (0.5).
+
+</details>
+
+**Q5.** What is superposition and why does it make hidden units uninterpretable?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Superposition is the situation in which a network represents more distinct features than it has dimensions, by assigning each feature its own direction in activation space and allowing those directions to be non-orthogonal; this is possible without catastrophic interference when the features are sparse, meaning that only a few are active in any given input, so the overlaps rarely matter. The consequence is that an individual hidden unit is a projection onto one coordinate axis, which receives contributions from every feature whose direction has a component along it, so the unit responds to an apparently unrelated collection of inputs, which is polysemanticity; conversely a single feature is spread across many units, so no unit is the feature. Examining individual neurons therefore cannot recover the model's representation, and the appropriate unit of analysis is a direction rather than a coordinate. A sparse autoencoder addresses this by learning an overcomplete dictionary of directions together with a sparse code, so that each input's activation is reconstructed as a sparse combination of dictionary elements; if the dictionary recovers the features the model actually uses, each element is monosemantic even though no neuron was.
+
+**Grading keywords:** more features than dimensions, represented as non-orthogonal directions, tolerable because features are sparse (0.75); hence polysemantic units and features spread across many units, so neurons are the wrong unit of analysis (0.75); the right unit is a direction (0.25); an SAE learns an overcomplete dictionary with a sparse code, recovering monosemantic elements (0.5).
+
+</details>
+
+**Q6.** How is sparsity enforced by BatchTopK, and why not an L1 penalty?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** A TopK autoencoder keeps only the k largest latent activations for each input and zeroes the rest, so sparsity is imposed exactly by construction rather than encouraged by a penalty. BatchTopK relaxes this across the batch, keeping the largest activations over the batch as a whole subject to an average of k per example, which allows the number of active features to vary between inputs, so a simple cell can be reconstructed with few features and a complex one with more, while the average sparsity is still controlled. The reason to prefer this to an L1 penalty is that an L1 term both sparsifies and shrinks: it penalises the magnitude of the activations it retains, so reconstructions are systematically attenuated and the trade-off between sparsity and fidelity is controlled by a coefficient whose relation to the actual number of active features is indirect and must be tuned, with the resulting sparsity varying across the data in an uncontrolled way. Fixing k instead makes sparsity an interpretable, directly set quantity, removes the shrinkage bias, and makes comparisons across models and layers meaningful because the same sparsity level is being enforced in each.
+
+**Grading keywords:** TopK keeps the k largest activations exactly, sparsity by construction (0.5); BatchTopK applies it across the batch with an average of k, so active-feature counts vary per input (0.75); L1 shrinks what it retains, attenuating reconstructions, and its coefficient relates indirectly to the actual sparsity (0.75); fixed k is directly interpretable, bias-free and comparable across models and layers (0.5).
+
+</details>
+
+**Q7.** Why does the paper find technical features, and what does their presence imply?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The models were trained on real data in which batch, protocol, sequencing depth, gene length and GC content all influence the measured values, so representing those factors genuinely reduces the training loss: knowing which protocol produced a cell helps predict the expression level of a gene in that cell. Capacity is therefore allocated to them, and the sparse autoencoder makes this visible by recovering features whose activation aligns with batch labels, with protocol, with expression level and even with token position. Their presence implies, first, that the representation is not purely biological, which explains mechanistically why the frozen embeddings integrate batches poorly in the zero-shot evaluation, since batch information is explicitly present rather than merely residual; second, that interpretation of any feature must be checked against technical covariates before it is called biological, because a feature correlating with a cell type may be correlating with the study that contributed those cells; and third, that the features are usable as handles, since if batch is a direction it can be intervened upon, which is what the clamping experiment does. The number of such features increasing after fine-tuning is the sharpest form of the point, because fine-tuning is performed to improve task performance and nevertheless allocates more capacity to batch.
+
+**Grading keywords:** batch, protocol, depth, gene length and GC genuinely reduce the training loss, so capacity is allocated to them (0.75); the SAE recovers them as features aligned with batch, protocol, expression level and position (0.5); implies the representation is not purely biological, explaining poor zero-shot integration (0.75); implies features must be checked against technical covariates, and that they are intervenable handles (0.5); fine-tuning increasing them is the sharpest form (0.25).
+
+</details>
+
+**Q8.** Explain the drug-dose steering result and what it does and does not show.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Having identified a feature whose activation tracks the dose of a drug perturbation in the Tahoe data, the authors clamp that feature to progressively larger values in control cells and observe that the model's representation of those cells moves toward the drug-perturbed state in a concentration-dependent manner. What this shows is causal with respect to the model: the feature is not merely correlated with dose but is a direction along which the model's internal computation encodes it, so intervening on it changes the model's output in a graded and predictable way, which is considerably stronger evidence of a genuine representational unit than a correlation between activation and label. It also demonstrates that the dictionary has recovered something with internal structure rather than an arbitrary basis, since a randomly chosen direction would not produce a dose-ordered trajectory. What it does not show is anything about cells. The intervention is on the model's activations, not on a biological system, so it establishes how the model represents dose and not how a cell responds to a drug, and the apparent realism of the generated profile is a statement about the model's learned manifold; using it to predict an unmeasured dose would require validating those predictions against measured perturbations, and the perturbation-baseline critique gives direct reason for caution, since models of this family do not beat additive baselines at predicting perturbation effects.
+
+**Grading keywords:** clamping a dose-tracking feature in control cells moves them toward the perturbed state in a concentration-dependent way (0.75); this is causal with respect to the model, stronger than correlation, and shows recovered structure rather than an arbitrary basis (0.75); it says nothing about cells, only about the model's representation of dose (0.75); predicting unmeasured doses needs validation, with the perturbation critique as a reason for caution (0.5).
+
+</details>
+
+**Q9.** Design a study to test whether SAE features generalise across models and datasets.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** There are two distinct generalisation questions and they need separate designs. For generalisation across datasets, I would train a sparse autoencoder on one model's activations over one corpus and then apply it unchanged to activations from the same model on an independent corpus, measuring reconstruction fidelity by the embedding recovery score and asking whether the features retain their identity, that is whether a feature annotated as marking a cell type still activates on that cell type in the new data; features that do not transfer are properties of the corpus rather than of the model. For generalisation across models, I would train separate autoencoders on scGPT, scFoundation and Geneformer and ask whether comparable features are found in each, matching them by the sets of cells or genes on which they activate rather than by their vectors, since the activation spaces are not comparable; a biological feature such as a marker programme should recur in all three, whereas a feature tied to an architectural choice, for instance a token-position or a bin-boundary feature, should appear only where that choice was made, and the pattern of which features recur is itself the informative result. Controls are essential: autoencoders trained on shuffled activations and on a randomly initialised model of the same architecture establish how many apparently interpretable features arise from the method and the data rather than from the trained model, and repeated training with different seeds and dictionary sizes establishes which features are stable rather than artefacts of one fit. Finally I would test the features functionally rather than only descriptively, by checking that clamping a feature identified in one dataset produces the expected effect in another, since a feature that cannot be intervened upon consistently is not a reliable unit of analysis.
+
+**Grading keywords:** apply a trained SAE unchanged to the same model on an independent corpus, scoring fidelity and feature identity retention (0.75); across models, match features by the cells or genes they activate on, since activation spaces differ, expecting biological features to recur and architecture-tied ones not to (0.75); controls, shuffled activations and a randomly initialised model to quantify method-induced features (0.75); seed and dictionary-size stability (0.25); functional test, consistent steering effects across datasets (0.5).
 
 </details>

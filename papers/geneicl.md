@@ -7,6 +7,8 @@
 
 > **TL;DR.** Clinical transcriptomics has **few samples and tens of thousands of correlated genes**, and self-supervised transcriptomic foundation models often fail to beat a tuned elastic net. GeneICL asks whether the missing ingredient is **transcriptomic structure in the pretraining prior** rather than scale. It is a **4.2M-parameter** tabular foundation model that performs **in-context learning**: you hand it a labelled support set and unlabelled query rows, and it predicts in **one forward pass with no gradient updates**. It is pretrained only on **semi-synthetic tasks** generated from a VAE fitted to 547,829 real bulk profiles. Across **52 classification/regression tasks and 28 survival tasks** it achieves the **best overall average rank** among foundation models and tuned baselines, with up to **387× fewer parameters** and predictions in seconds on a laptop CPU.
 
+> **🧭 EXAM USE.** GeneICL's thesis is that what foundation models for bulk transcriptomics were missing is **transcriptomic structure in the pretraining prior**, not scale: 4.2 M parameters, pretrained only on **semi-synthetic tasks from a VAE**, predicting by **in-context learning in one forward pass with no gradient updates**.
+
 ---
 
 ## 1. Problem and context
@@ -129,5 +131,60 @@ Only bulk RNA-seq is tested, not single-cell or other omics layers. Each task is
 **Model answer.** Average ranks are used because the eighty tasks differ in difficulty, class balance and metric scale, so averaging raw metric values would let a handful of easy or near-impossible tasks dominate the comparison, whereas ranks measure how often a method is among the better ones. Given that GeneICL's average rank of 4.98 is only modestly better than the tuned elastic net's 5.41, the honest conclusion is that GeneICL matches rather than clearly surpasses strong conventional baselines in accuracy, and that its real advantage lies elsewhere: it needs no per-task training or hyperparameter search, has roughly three hundred times fewer parameters than the largest tabular foundation model, and produces predictions in seconds on a laptop CPU. A rigorous reading would also ask for confidence intervals on the rank differences and for per-task results, since a small average-rank gap can be driven by a subset of tasks.
 
 **Grading keywords:** ranks are robust to heterogeneous metrics (0.5); parity rather than clear win (0.5); the advantage is cost and no tuning, plus a request for uncertainty (0.5).
+
+</details>
+
+**Q5.** Why is a semi-synthetic prior from a VAE the key design choice?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** A prior-data fitted network is trained not on a dataset but on a distribution of tasks, so what it learns is how to perform inference on tasks drawn from that distribution, and its behaviour on a real task depends on how well that task resembles the prior. A generic tabular foundation model draws its tasks from a generic prior over structured-causal or random functions on arbitrary columns, which does not resemble bulk transcriptomics, where there are tens of thousands of columns with strong, structured correlation arising from co-regulation and pathway membership and only tens or hundreds of rows. Fitting a variational autoencoder to over half a million real bulk profiles and generating the pretraining tasks from it makes the prior carry exactly that structure, so the model learns to do inference on data that look like transcriptomes, which is the paper's claim about what previous models lacked. The design also sidesteps the problem that real labelled clinical tasks are far too few to pretrain on, since an unlimited supply of tasks can be generated with known labels, while the covariate structure remains realistic because it comes from real data through the generative model; the risk is correspondingly that whatever the autoencoder fails to capture, including rare programmes and batch structure, is absent from the prior and therefore from what the model has learned to handle.
+
+**Grading keywords:** a PFN learns inference over a task distribution, so behaviour depends on the prior resembling the real task (0.75); generic tabular priors do not resemble transcriptomics, with its many correlated columns and few rows (0.75); a VAE fitted to 547,829 profiles puts that structure into the prior, which is the paper's thesis (0.5); unlimited labelled tasks with realistic covariates; risk that what the VAE misses is absent from the prior (0.5).
+
+</details>
+
+**Q6.** What does in-context learning buy over fitting a model per task?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** With in-context learning the labelled support set and the unlabelled query rows are both supplied as input and the prediction is produced in a single forward pass with no gradient updates, so there is nothing to fit, nothing to tune and no risk of the hyperparameter search itself overfitting the small dataset, which is a serious concern when a cohort contains a few hundred samples and the selection is made by cross-validation on the same data. It is also fast, with predictions in seconds on a laptop CPU for a four-point-two-million-parameter model, which makes it practical in settings where training a model per cohort is not. Conceptually it shifts where the learning happens: the capacity to perform inference on this kind of task was acquired once during pretraining and is applied rather than re-derived, which is why the quality of the prior matters so much. The limitations follow from the same structure, namely that the support set must fit in context, so very large training sets cannot be exploited, that nothing can be adapted if the task falls outside the prior, and that the model cannot be improved for a specific task by giving it more compute, only more context.
+
+**Grading keywords:** support and query supplied together, one forward pass, no gradients, so no fitting or tuning and no hyperparameter overfitting on small cohorts (0.75); fast, seconds on a laptop CPU at 4.2 M parameters (0.5); learning happens once in pretraining and is applied, so the prior is decisive (0.5); limits, context size bounds the support set, no adaptation outside the prior, no compute-for-accuracy trade (0.75).
+
+</details>
+
+**Q7.** Why do average ranks rather than average metric values, and what does that hide?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Across eighty tasks the metrics are not commensurable, since a concordance index on one survival cohort and an accuracy on another classification task have different scales, different baselines and different achievable ranges, so averaging the raw values would weight tasks arbitrarily and would be dominated by whichever tasks happen to have the widest spread. Converting each task to a rank among the compared methods makes the aggregation well defined and robust to outlying tasks, and it answers the question most readers have, namely which method one should reach for by default. What it hides is effect size: a method that wins by a hundredth of a concordance index on every task attains the best average rank just as a method that wins decisively would, and the paper itself notes that GeneICL's margin over a tuned elastic net is small. It also hides where the differences lie, since an average conceals whether a method wins uniformly or wins on one family of tasks and loses on another, and it is sensitive to which methods are included, because adding a weak competitor changes every rank. The appropriate reading is therefore that GeneICL is a strong default rather than a decisive improvement, and the reporting should be accompanied by per-task metric values, paired differences with confidence intervals, and a statement of how often the difference exceeds the variability across splits and seeds.
+
+**Grading keywords:** metrics across 80 heterogeneous tasks are incommensurable, so averaging values weights tasks arbitrarily (0.75); ranks are well defined, robust, and answer the default-choice question (0.5); they hide effect size, and the margin over elastic net is small (0.75); they hide heterogeneity and depend on which methods are included; report per-task values, paired differences and variability (0.5).
+
+</details>
+
+**Q8.** Why is a tuned elastic net such a demanding baseline for transcriptomics?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The statistical situation in clinical transcriptomics is extreme, with tens of thousands of highly correlated features and often only tens or hundreds of samples, so the problem is severely underdetermined and the decisive property of a method is how strongly it constrains the solution rather than how flexible it is. An elastic net imposes exactly the structure that suits this regime: the L1 component selects a sparse subset while the L2 component keeps correlated predictors together rather than arbitrarily choosing one, and the regularisation path can be tuned to the available signal, so it approaches the best that can be done when the true relationship is approximately linear in a modest number of features, which it frequently is for prognostic signals driven by proliferation or immune infiltration. It is also cheap, so it can be tuned thoroughly, whereas a competitor is often compared at a smaller search budget. The consequence is a recurring finding across this course, that elaborate models frequently fail to beat it, as the zero-shot evaluation found for single-cell models and SurvBoard for multi-omics survival; a method claiming to improve on it must therefore be compared at an equal tuning budget, on fixed splits, with variability reported, and a small average advantage should be described as such rather than as a breakthrough.
+
+**Grading keywords:** many correlated features with few samples makes the problem underdetermined, so constraint beats flexibility (0.75); L1 selects while L2 retains correlated groups, and the path can be tuned to the available signal, near-optimal for approximately linear signals (0.75); cheap, so it can be tuned thoroughly unlike its competitors (0.5); the recurring finding across the course, requiring equal budgets and honest description of small margins (0.5).
+
+</details>
+
+**Q9.** Design the ablation programme that would establish the prior is doing the work.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The claim is that transcriptomic structure in the pretraining prior, rather than architecture or scale, is responsible, so the programme must vary the prior while holding everything else fixed and vice versa. On the prior side I would pretrain the identical architecture on a generic tabular prior of the same task count, on tasks generated from a variational autoencoder fitted to progressively fewer real profiles, giving a data-scale curve for the prior, and on tasks generated from a deliberately destructured version of the same data, for instance with gene labels permuted within profiles so that the marginal distributions are preserved but the correlation structure is destroyed; if the correlation structure is what matters, the permuted arm should lose most of the advantage. On the architecture side I would hold the prior fixed and vary the components the paper introduces, namely the principal-component front end, the alternation of column and row attention, the inducing tokens and the weight-tied looping, removing one at a time at matched parameter count, which separates the contribution of each from that of the prior. I would also compare against the same architecture trained conventionally by gradient descent on each task, to isolate in-context learning from the architecture, and against a generic tabular foundation model given the same support sets, to isolate the prior from the paradigm. All arms would be evaluated on the same eighty tasks with the same splits and several seeds, with per-task metrics and paired differences reported rather than only average ranks, and with the evaluation cohorts verified to be absent from the half-million profiles used to fit the autoencoder, since overlap there would be a leakage route into the prior itself.
+
+**Grading keywords:** generic-prior, prior-size-curve and permuted-structure arms at fixed architecture, with the prediction that permutation removes the advantage (0.75); one-at-a-time architectural ablations at matched parameters with the prior fixed (0.75); comparison against gradient-trained same architecture and against a generic tabular model on the same supports, to separate paradigm from prior (0.5); identical tasks, splits and seeds with per-task paired reporting (0.5); verify evaluation cohorts are absent from the VAE's training profiles (0.25).
 
 </details>
