@@ -6,6 +6,25 @@
 
 > **TL;DR.** Enformer replaces Basenji2's dilated convolutions with **transformer layers**, so every 128 bp bin can attend to any other bin in a ~200 kb window. The effective receptive field reaches about 100 kb. It predicts 5,313 human and 1,643 mouse tracks, improves CAGE/expression correlation over Basenji2, and prioritises CRISPRi-validated enhancers competitively with the ABC model, using only sequence.
 
+> **🧭 EXAM USE.** Enformer's improvement over Basenji is **one change**: the upper dilated convolutional layers are replaced by **transformer blocks with relative positional encodings**. Be able to say why that matters — dilation mixes neighbours in a *fixed* pattern regardless of what the sequence contains, whereas attention computes the interaction weights *from the content*, which is what "this enhancer talks to that promoter" requires.
+
+---
+
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | Dilated convolutions reach a finite receptive field and combine positions in a content-independent way, so distal enhancer–promoter relationships are poorly captured | §1 |
+| **Results 1 — the architecture** | Convolutional stem to 128 bp, then transformer blocks with relative positional encodings over 196,608 bp | §2 |
+| **Results 2 — track prediction** | Improved accuracy over Basenji on CAGE and other assays | §3 |
+| **Results 3 — variant effects and eQTLs** | Better eQTL prediction, and attribution identifying the enhancers responsible | §3–§4 |
+| **Results 4 — interpretation** | Attention maps and attribution used to read out enhancer–promoter relationships | §4 |
+| **Discussion** | Attention as the route to long-range regulatory modelling | §5 |
+
+**How the Results work as an argument.** (1) The architectural change is motivated by a specific deficiency of dilation, not by novelty; (2) the change improves prediction; (3) the improvement is largest on the tasks that depend on distal sequence, which is the claim that the mechanism did what it was introduced to do. The critical literature attacks step (3): [Karollus *et al.*](papers/karollus-enhancers.md) found that Enformer draws most of its signal from about a third of its window and that the promoter accounts for roughly 90% of its prediction variance, against measured promoter and enhancer contributions of 54% and 36% — so the long-range mechanism exists but is under-used, and **nominal receptive field is not context used**.
+
+---
+
 ## 1. Inputs → outputs
 
 | | Content |
@@ -140,3 +159,12 @@ Gradient × input, attention weights, and in silico mutagenesis (ISM) highlight 
 **Grading keywords:** between-gene variance is large and well represented, between-individual variance is small and never trained on (0.75); no example of one locus with two genotypes, so predictions revert to locus average (0.75); use for ranking and hypotheses, not individual prediction, with calibration and allele-specific validation (0.5).
 
 </details>
+
+## What Enformer improved, and what improved on it
+
+**Over [Basenji](papers/basenji.md):** the upper dilated residual layers become **transformer blocks with relative positional encodings**, and the context grows from ~131 kb to **196,608 bp** at the same 128 bp resolution.
+
+🧮 **Why attention rather than more dilation.** A dilated convolution mixes each position with its neighbours according to a pattern fixed by the architecture, identical everywhere in the genome and independent of what the sequence contains. Self-attention instead computes the interaction weights from the content itself, so the model can learn "attend to the nearest strong enhancer in this direction" rather than "attend to positions 8,192 bp away". Since an enhancer acts on a *specific* promoter and not on whatever happens to sit at a fixed offset, a content-dependent interaction is what the biology requires. Relative positional encodings keep the mechanism translation-equivariant, which matters because a regulatory relationship depends on the distance between two elements rather than on their absolute coordinates.
+
+**What improved on Enformer:** [Borzoi](papers/borzoi.md) (RNA-seq target, 524 kb, 32 bp, shape + count loss), then [AlphaGenome](papers/alphagenome.md) (1 Mb, 1 bp, 11 modalities, distillation), [Cerberus](papers/cerberus.md) (state-space blocks replacing attention) and [AlphaGenome 2](papers/alphagenome2.md) (conditioning on cell state). See [the lineage page](papers/seq2func-lineage.md).
+

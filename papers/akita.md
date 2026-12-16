@@ -1,7 +1,7 @@
 # Akita: Predicting 3D Genome Folding from DNA Sequence
 
 **Paper:** Fudenberg, G., Kelley, D. R. & Pollard, K. S. "Predicting 3D genome folding from DNA sequence with Akita." *Nature Methods* 17, 1111–1117 (2020). [doi:10.1038/s41592-020-0958-x](https://doi.org/10.1038/s41592-020-0958-x)
-**Lecture link:** L5 (folding). Baseline in [C.Origami](papers/corigami.md) and [UniversalEPI](papers/universalepi.md); contrast [Orca](papers/orca.md) (multiscale) and [Chiron3D](papers/chiron3d.md) (HiChIP, interpretable). Trunk inherited from [Basenji](papers/basenji.md).
+**Lecture link:** L5 (folding). Baseline in [C.Origami](papers/corigami.md) and [UniversalEPI](papers/universalepi.md); contrast [Orca](papers/orca.md) (multiscale) and [Chiron3D](papers/chiron3d.md) (HiChIP, interpretable). Trunk inherited from [Basenji](papers/basenji.md). See also [HiCDiffusion](papers/hicdiffusion.md) on why all of these produce blurred maps, and [Droplet Hi-C](papers/droplet-hi-c.md) for the measurement side.
 **Keywords:** Hi-C, Micro-C, contact map, 1 Mb input, 2,048 bp bins, 1D-to-2D transformation, dilated residual convolutions, symmetrisation, observed over expected, distance decay, log transform, CTCF orientation, convergent motifs, insulation score, in silico mutagenesis, multi-task across cell types, cross-species, structural variants
 
 > **🧭 EXAM USE.** Akita is the canonical **sequence → contact map** model. The three mechanics you must be able to write down: the **1D→2D transformation**, why the target is **log(observed/expected)**, and why **symmetrisation** is applied. The headline biology is **convergent CTCF orientation**.

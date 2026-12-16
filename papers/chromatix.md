@@ -1,7 +1,7 @@
 # CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures
 
 **Paper:** Perez-Rathke, A., Sun, Q., Wang, B., Boeva, V., Shao, Z. & Liang, J. "CHROMATIX: computing the functional landscape of many-body chromatin interactions in transcriptionally active loci from deconvolved single cells." *Genome Biology* 21, 13 (2020). [doi:10.1186/s13059-019-1904-z](https://doi.org/10.1186/s13059-019-1904-z)
-**Lecture link:** L5 (3D genome). Also used downstream as a Hi-C contact filter. Compare the *predictive* 3D models [Akita](papers/akita.md), [Orca](papers/orca.md), [C.Origami](papers/corigami.md), [Chiron3D](papers/chiron3d.md).
+**Lecture link:** L5 (3D genome). Also used downstream as a Hi-C contact filter. Compare the *predictive* 3D models [Akita](papers/akita.md), [Orca](papers/orca.md), [C.Origami](papers/corigami.md), [Chiron3D](papers/chiron3d.md). [Droplet Hi-C](papers/droplet-hi-c.md) *measures* single cells where CHROMATIX must infer them.
 **Keywords:** polymer model, self-avoiding chain, fractal Monte Carlo, null model, specific contacts, Bayesian inference, sequential Monte Carlo, Gibbs sampling, deconvolution of population Hi-C, single-cell structures, many-body interactions, three-body, super-enhancers, Dip-C, DNase accessibility, POLR2A, H3K27me3, underdetermined inverse problem
 
 > **🧭 EXAM USE.** Two examinable ideas. **(1) Hi-C cannot show many-body contacts** because it is pairwise *and* population-averaged — both halves are needed for full marks. **(2) A polymer null defines "specific"**, so specificity is model-dependent. Also know that the deconvolution is underdetermined.

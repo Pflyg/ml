@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
 
-**64 paper pages · 579 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**71 paper pages · 642 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -14,10 +14,12 @@
 | L2 DNA | [DeepBind: Sequence Specificities of DNA- and RNA-Binding Proteins](papers/deepbind.md) | 9 | convolutional neural network, motif, position weight matrix, PWM, convolution as motif scan, rectification |
 | L2–L3 | [Optimised CNN Architectures for Genomics: Architecture Search and Design Choices](papers/cnn-architecture-optimization.md) | 9 | CNN architecture, kernel width, depth, pooling, motif detection, hyperparameter search |
 | L3 Methods | [Navigating the Pitfalls of Applying Machine Learning in Genomics](papers/ml-pitfalls.md) | 9 | distributional differences, covariate shift, dependent examples, data leakage, confounding, collider |
+| L4 Sequence-to-function | [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) | 9 | conditional model, cell state conditioning, cell type, 1 Mb context, U-Net, convolutional encoder |
 | L4 Chromatin | [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) | 9 |  |
 | L4 Chromatin | [Basenji: Sequential Regulatory Activity Predictions Across Chromosomes](papers/basenji.md) | 9 | dilated convolutions, exponential receptive field, residual blocks, CAGE, DNase, histone ChIP-seq |
 | L4 Chromatin | [Basset: Learning the Regulatory Code of the Accessible Genome](papers/basset.md) | 9 | DNase I hypersensitivity, DHS, chromatin accessibility, 600 bp input, 164 cell types, multi-task CNN |
 | L4 Chromatin | [Borzoi: Predicting RNA-seq Coverage from DNA Sequence](papers/borzoi.md) | 9 | RNA-seq coverage, 524 kb, 32 bp, U-Net, transformer at 128 bp, squashed scale |
+| L4 Sequence-to-function | [Cerberus: Bidirectional State-Space Blocks for Regulatory Sequence Models](papers/cerberus.md) | 9 | state space model, SSM, Mamba-2, Hydra, bidirectional, attention replacement |
 | L4 Chromatin | [ChromHMM: Chromatin-State Discovery with Hidden Markov Models](papers/chromhmm.md) | 9 | hidden Markov model, HMM, emission probabilities, transition probabilities, Baum-Welch, expectation maximisation |
 | L4 Chromatin | [DeepSEA: Predicting Effects of Non-coding Variants from Sequence](papers/deepsea.md) | 9 | multi-task CNN, 1, 000 bp input, 919 chromatin features, TF ChIP-seq, DNase hypersensitivity |
 | L4 Chromatin | [ENCODE Phase III and the Registry of Candidate cis-Regulatory Elements (cCREs)](papers/encode-ccres.md) | 9 | ENCODE, cCRE, registry, rDHS, representative DHS, DNase-seq |
@@ -27,13 +29,18 @@
 | L4 Chromatin | [ExPecto: Ab Initio Prediction of Variant Effects on Expression and Disease Risk](papers/expecto.md) | 9 | two-stage model, DeepSEA features, spatial feature transformation, exponential basis functions, L2-regularised linear model, gradient boosting |
 | L4 Chromatin | [GraphReg: Chromatin-Interaction-Aware Gene Regulation with Graph Attention](papers/graphreg.md) | 9 | graph attention network, GAT, graph neural network, Hi-C, HiChIP, Micro-C |
 | L4/L7 | [scooby: Multimodal Genomic Profiles from DNA Sequence at Single-Cell Resolution](papers/scooby.md) | 9 | single-cell resolution, scRNA-seq coverage, scATAC-seq insertions, Borzoi foundation model, LoRA, parameter-efficient fine-tuning |
+| L4 Sequence-to-function | [Scooby-2: Fine-Tuning AlphaGenome for Single-Cell Track Prediction](papers/scooby2.md) | 9 | single-cell resolution, cell-specific decoder, fine-tuning, frozen backbone, AlphaGenome backbone, distilled model |
 | L4 Chromatin | [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) | 9 | DeepSEA, multi-task CNN, 21, 907 chromatin profiles, 4 kb input, sequence classes |
+| L4 Overview / genealogy | [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) | 9 | DeepBind, DeepSEA, Basset, Basenji, Basenji2, Enformer |
 | L5 Folding | [Akita: Predicting 3D Genome Folding from DNA Sequence](papers/akita.md) | 9 | Hi-C, Micro-C, contact map, 1 Mb input, 2, 048 bp bins |
 | L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 9 | MSA, multiple sequence alignment, Evoformer, pair representation, triangle attention, triangle multiplicative update |
 | L5 Folding | [Chiron3D: The DNA Code of CTCF-Mediated Chromatin Looping](papers/chiron3d.md) | 9 | chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model |
+| L5 3D genome | [ChromaFold: 3D Contact Maps from Single-Cell Chromatin Accessibility Alone](papers/chromafold.md) | 9 | scATAC-seq, pseudobulk accessibility, co-accessibility, CTCF motif track, predicted CTCF, V-stripe |
 | L5 Folding | [CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures](papers/chromatix.md) | 9 | polymer model, self-avoiding chain, fractal Monte Carlo, null model, specific contacts, Bayesian inference |
 | L5 Folding | [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) | 9 | Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, modality encoders |
 | L5 Folding | [DeepC: Predicting 3D Genome Folding with Megabase-Scale Transfer Learning](papers/deepc.md) | 9 | transfer learning, megabase-scale, Hi-C, 5 kb bins, skewed vector encoding, dilated convolutional module |
+| L5 3D genome (assay) | [Droplet Hi-C: Scalable Single-Cell Chromatin Architecture](papers/droplet-hi-c.md) | 9 | single-cell Hi-C, droplet microfluidics, 10x Genomics, in situ 3C, Tn5 transposition, throughput |
+| L5 3D genome | [HiCDiffusion: Diffusion-Enhanced Prediction of Hi-C Maps from Sequence](papers/hicdiffusion.md) | 9 | diffusion model, denoising diffusion, generative model, residual prediction, encoder-decoder, transformer encoder |
 | L5 Folding | [Orca: Multiscale Sequence-to-Structure Prediction of the 3D Genome](papers/orca.md) | 9 | Hi-C, Micro-C, multiscale prediction, cascading decoder, hierarchical zoom, 1 Mb to 256 Mb |
 | L5 Folding | [Sequence Models Capture Promoters but Mostly Ignore Distal Enhancers](papers/karollus-enhancers.md) | 9 | Enformer, Basenji1, Basenji2, ExPecto, Xpresso, receptive field |
 | L5 Folding | [UniversalEPI: Cell-Type-Specific and Differential Chromatin Interactions from Sequence + ATAC](papers/universalepi.md) | 9 | enhancer–promoter interaction, EPI, Hi-C, ATAC-seq, accessible regions only, two-stage model |
@@ -98,6 +105,18 @@
 7. What is self-distillation here and why is it useful?
 8. Why does AlphaFold 2 not predict the effect of point mutations on stability reliably?
 9. How would you assess an AlphaFold prediction before relying on it?
+
+### [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) · 9 questions
+
+1. What is the difference between fixed parallel outputs and conditional outputs, and why does it matter?
+2. Why does bulk averaging dilute a cell-type-specific variant effect? Give numbers.
+3. Define "recall at 90% precision" and say why it is preferable to AUROC here.
+4. Why does conditioning not fix the distal-enhancer problem?
+5. List four problems in this course that were solved by moving information from parameters to inputs.
+6. What does one-condition-per-call cost?
+7. Why is the closed, API-only release a methodological limitation?
+8. AlphaGenome 2 "identifies nearly twice as many variants." What should you check?
+9. Design an evaluation of the claim that it generalises to unseen cell types.
 
 ### [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) · 9 questions
 
@@ -219,6 +238,18 @@
 8. What are the limits of pseudo-bulk validation for this method?
 9. How would you validate a CDState malignant state and its clinical association?
 
+### [Cerberus: Bidirectional State-Space Blocks for Regulatory Sequence Models](papers/cerberus.md) · 9 questions
+
+1. Why are long-range blocks the bottleneck in sequence-to-function models, and how does a state-space model address it?
+2. Why must the state-space block be bidirectional?
+3. Why is the controlled comparison the paper's real contribution?
+4. Why do the GTEx benchmarks use matched negatives?
+5. Interpret "Cerberus ahead 3–100 kb from the TSS; AlphaGenome ahead in coding sequence and within 3 kb."
+6. Why does the exon readout matter?
+7. Reconcile the paper's gains with the CRISPRi benchmark finding no improvement.
+8. What should be made of the in-house comparison and the eight-member ensemble?
+9. Design the evaluation that would establish state-space blocks are better for genomics.
+
 ### [Chiron3D: The DNA Code of CTCF-Mediated Chromatin Looping](papers/chiron3d.md) · 9 questions
 
 1. Why can a DNA-only model be competitive with models that also receive CTCF ChIP-seq, and what does it give up?
@@ -230,6 +261,18 @@
 7. Attribution methods in 3D models are reported to be unstable. What does that mean and how would you check?
 8. Why does training one model per cell type have consequences for how results should be compared?
 9. Design the experiment that would test the internal-CTCF-site rule.
+
+### [ChromaFold: 3D Contact Maps from Single-Cell Chromatin Accessibility Alone](papers/chromafold.md) · 9 questions
+
+1. Why is scATAC-seq the strategically right input for a cell-type-specific 3D model?
+2. What does co-accessibility contribute, and why is it the closest available proxy for a loop?
+3. What cannot co-accessibility see?
+4. Interpret "comparable to C.Origami without CTCF ChIP-seq, superior with it."
+5. Why is a V-stripe formulation used instead of predicting the full matrix?
+6. Explain the bulk-Hi-C deconvolution application and why it is conceptually different.
+7. CTCF is motif-predicted rather than measured. What does that cost?
+8. How does ChromaFold relate to Droplet Hi-C?
+9. Design the evaluation you would require of a scATAC-only contact predictor.
 
 ### [CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures](papers/chromatix.md) · 9 questions
 
@@ -374,6 +417,18 @@
 7. The combined model improved survival accuracy by 15.2%. How much weight should that carry?
 8. Design the baseline comparison this paper is missing.
 9. When is a graph neural network genuinely the right choice for multi-omics?
+
+### [Droplet Hi-C: Scalable Single-Cell Chromatin Architecture](papers/droplet-hi-c.md) · 9 questions
+
+1. Why is throughput rather than per-cell resolution the binding constraint for heterogeneous tissues?
+2. Describe the protocol and explain why performing 3C in bulk is the enabling step.
+3. How can cells be clustered from such sparse contact data?
+4. Why is ecDNA the case where single-cell resolution is necessary rather than merely better?
+5. What does Paired Hi-C add, and what does it cost?
+6. How does Droplet Hi-C change what ChromaFold and similar models are for?
+7. Why does imputation of single-cell Hi-C need care?
+8. Copy number confounds contact frequency in cancer. Why, and what follows?
+9. Design a study combining Droplet Hi-C with a predictive model.
 
 ### [ENCODE Phase III and the Registry of Candidate cis-Regulatory Elements (cCREs)](papers/encode-ccres.md) · 9 questions
 
@@ -557,6 +612,18 @@
 8. How does this relate to GLUE's and OmicsTweezer's alignment problems?
 9. Design the study that would establish this approach is ready for H&E archives.
 
+### [HiCDiffusion: Diffusion-Enhanced Prediction of Hi-C Maps from Sequence](papers/hicdiffusion.md) · 9 questions
+
+1. Why do encoder–decoder Hi-C predictors produce blurred maps?
+2. Why does the diffusion model predict the residual rather than the whole map?
+3. What is FID, why is it the right metric here, and what does it not tell you?
+4. Is a sharper map a better map? Argue both sides.
+5. Why is sequence-only input a deliberate choice here, and what is the counterpoint?
+6. What practical costs does diffusion introduce?
+7. How does the three-way comparison function as an ablation?
+8. Relate the blur problem to MAGIC and to Borzoi's loss.
+9. Design the experiment that would show the generated detail is accurate rather than merely plausible.
+
 ### [MAGIC: Recovering Gene Interactions by Data Diffusion](papers/magic.md) · 9 questions
 
 1. Distinguish technical from biological zeros and say why it matters for imputation.
@@ -652,6 +719,18 @@
 7. AlphaGenome lists the absence of native single-cell conditioning as a limitation and names scooby. Explain what "native" would mean and what scooby's approach gives up by not being native.
 8. You find that scooby predicts a strong effect of a variant in one rare cell population. What checks would you run before believing it?
 9. Compare scooby, Borzoi and AlphaGenome as tools for answering "does this non-coding variant matter, and to which cells?", and say which you would use and why.
+
+### [Scooby-2: Fine-Tuning AlphaGenome for Single-Cell Track Prediction](papers/scooby2.md) · 9 questions
+
+1. What problem do scooby and Scooby-2 solve, and how?
+2. Why fine-tune a frozen backbone rather than train a single-cell model from scratch?
+3. Why does using the distilled AlphaGenome backbone help variant scoring specifically?
+4. Why is OneK1K the appropriate benchmark?
+5. Contrast Scooby-2 with AlphaGenome 2 as solutions to the same problem.
+6. Which would you choose, and why?
+7. Single-cell tracks are sparse. What does that do to training?
+8. What ablations would you want from this paper?
+9. Trace the single-cell conditioning idea through the course.
 
 ### [scTree: Cellular Hierarchies with Batch Correction Built In](papers/sctree.md) · 9 questions
 
@@ -809,6 +888,18 @@
 7. Reading the results table (3 points)
 8. The rejection problem (3 points)
 9. Circular ground truth (3 points)
+
+### [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) · 9 questions
+
+1. Name the four axes of improvement and the constraint behind each.
+2. Why do context and resolution trade against each other, with arithmetic?
+3. What did Borzoi improve over Enformer, and how was it afforded?
+4. Why is Cerberus's experimental design more important than its numbers?
+5. State the head-versus-input principle and give three instances.
+6. Why is distal enhancer prediction still unsolved after five architectural generations?
+7. How does the blurring problem connect the 1D and 3D branches?
+8. A new model claims a longer context. What do you ask?
+9. Write the three-sentence summary of this field you would give in an exam.
 
 ### [UniversalEPI: Cell-Type-Specific and Differential Chromatin Interactions from Sequence + ATAC](papers/universalepi.md) · 9 questions
 

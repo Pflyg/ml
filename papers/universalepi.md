@@ -56,7 +56,7 @@
 ## 3. Training and evaluation
 
 - **Cell lines:** Model 1 trained on GM12878 + K562 and tested on IMR90 + HepG2; Model 2 the reverse. Held-out chromosomes in the unseen cell lines (validation 5, 12, 13, 21; test 2, 6, 19).
-- **Baselines:** C.Origami (original, and retrained without CTCF ChIP-seq for fairness), Akita, EPCOT, ChromaFold (for scATAC), plus simple baselines (Distance, Median, Swap).
+- **Baselines:** C.Origami (original, and retrained without CTCF ChIP-seq for fairness), Akita, EPCOT, [ChromaFold](papers/chromafold.md) (for scATAC), plus simple baselines (Distance, Median, Swap).
 - **Metrics:** Spearman/Pearson correlation, distance-stratified correlation, rank tests.
 - **Results:** Spearman > 0.9 on all unseen test cell lines (the only method reaching this); zero-shot macrophage activation time course (THP-1, LPS + IFN-γ) with Pearson/Spearman > 0.9 and gained/lost loops recovered at ≥4× random TPR; esophageal adenocarcinoma pseudobulk scATAC application. Training takes about half a day on a fraction of an A100.
 

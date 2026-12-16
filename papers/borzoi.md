@@ -6,6 +6,27 @@
 
 > **TL;DR.** Borzoi extends Enformer to predict **full RNA-seq coverage** (plus CAGE, DNase, ChIP, ATAC) from **524 kb** of DNA at **32 bp** resolution. Attention runs at 128 bp; **U-Net upsampling** with skip connections reaches 32 bp. Because RNA-seq integrates transcription, splicing, polyadenylation and stability, one model can score variants on all these layers.
 
+> **🧭 EXAM USE.** Borzoi's improvement over Enformer is **four simultaneous changes**: RNA-seq coverage instead of CAGE, 524 kb instead of 196 kb, 32 bp instead of 128 bp, and a **shape + count** loss instead of a single Poisson term. The one to be able to derive is *how* 32 bp was afforded — attention stays at 128 bp and **U-Net upsampling** recovers the resolution, because 16,384 tokens is unaffordable.
+
+---
+
+## 0. The paper section by section
+
+| Paper section | What it does | Covered in |
+|---|---|---|
+| **Abstract / Introduction** | CAGE reports only transcription start site activity, so a model trained on it cannot speak to splicing, polyadenylation or transcript abundance; RNA-seq coverage integrates all of them, but is harder to predict — it spans whole gene bodies and has enormous dynamic range | §1 |
+| **Results 1 — the model** | Conv tower → transformer at 128 bp → two U-Net upsampling stages to 32 bp, over 524 kb; ~866 human and 279 mouse RNA-seq tracks, 89 GTEx tracks, plus Enformer-style CAGE/DNase/ChIP/ATAC | §2 |
+| **Results 2 — the squashed scale and the loss** | Coverage$^{3/4}$ with an extra square root above 384 to tame the dynamic range; Poisson on summed coverage plus multinomial on shape, shape weighted 5× | §1–§2 |
+| **Results 3 — track prediction** | Accuracy against Enformer on overlapping assays; better on CAGE, worse on average DNase Pearson r | §4 |
+| **Results 4 — variant effects across layers** | eQTL, sQTL and paQTL scored from one model, with modality-specific scorers | §3–§4 |
+| **Results 5 — enhancer–gene linking** | Up to 262 kb, which the longer context is what makes possible | §4 |
+| **Results 6 — attribution** | Gradient × input versus in silico mutagenesis, and why the cheap one is noisier | §5 |
+| **Discussion** | RNA-seq coverage as a *unifying* read-out of gene regulation — the paper's title claim | §1 |
+
+**How the Results work as an argument.** The title says "a unifying model of gene regulation", and the Results are arranged to earn that word: (1) RNA-seq is a harder target than CAGE but it is the one that *contains* several regulatory layers at once; (2) the architecture makes it predictable at a resolution where exon boundaries are visible; (3) therefore one model scores eQTLs, sQTLs and paQTLs — which is the unification, and is the thing Enformer structurally could not do, since CAGE contains no splicing information whatever. The honest counterpoint is that unification was not free: DNase prediction got slightly worse, which is the generalist's usual signature.
+
+---
+
 ## 1. Why RNA-seq is hard, and what it adds
 
 - RNA-seq coverage spans whole genes (introns/exons, 10–100s of kb). It mixes **transcription initiation, splicing, termination/polyA and RNA stability**, and has a huge dynamic range plus 3′/GC biases.
@@ -148,3 +169,26 @@ An ensemble of 4 replicates gave small gains (bin-level r 0.74 → 0.75; gene-le
 **Grading keywords:** 32 bp bins blur a single-nucleotide event (0.75); coverage-dominated loss drives predictions toward the average shape (0.75); trans factor concentrations not determined by sequence, plus read biases (0.5); splicing head on inclusion ratios, cell-state conditioning, differential-exon evaluation (0.5).
 
 </details>
+
+## 6. What Borzoi improved, and what improved on Borzoi
+
+**Over [Enformer](papers/enformer.md):**
+
+| | Enformer (2021) | Borzoi (2024) | Why it mattered |
+|---|---|---|---|
+| Target | CAGE (5′ cap only) | **RNA-seq coverage** | CAGE reports initiation; RNA-seq additionally reports exon usage, splice sites, 3′ ends and abundance, so sQTLs and paQTLs become scorable at all |
+| Context | 196,608 bp | **524,288 bp** | Whole gene bodies fit in the window; enhancer–gene linking out to 262 kb |
+| Resolution | 128 bp | **32 bp** | Exon boundaries become visible, which is what splicing read-outs require |
+| Loss | Poisson | **Poisson (total) + multinomial (shape), shape ×5** | A single term lets a few large peaks dominate; separating shape from total rewards getting the *distribution* of signal right |
+
+**What has since improved on Borzoi:**
+
+| Model | The change |
+|---|---|
+| [**AlphaGenome**](papers/alphagenome.md) (2025) | 1 Mb context, 1 bp resolution, 11 modalities including contact maps and splice junctions, plus distillation of an ensemble into one student trained on mutated sequences |
+| [**Cerberus**](papers/cerberus.md) (2026) | Same lab: replaces Borzoi's transformer with **bidirectional state-space (Hydra/Mamba-2)** blocks, established by a controlled one-component swap; 786 kb, eight-model ensemble; **more accurate and cheaper** (eQTL AUPRC 0.692 vs 0.668; effect-size Spearman 0.379 vs 0.321) — but an independent CRISPRi benchmark finds it does **not** beat Borzoi on distal enhancer effects |
+| [**scooby**](papers/scooby.md) / [**Scooby-2**](papers/scooby2.md) | Attaches a cell-specific decoder for **single-cell** tracks, first to Borzoi, then to AlphaGenome |
+| [**AlphaGenome 2**](papers/alphagenome2.md) (2026) | Makes the model **conditional on cell state**, so it resolves related cell types and generalises to unseen ones |
+
+See [the lineage page](papers/seq2func-lineage.md) for the full genealogy and the four axes along which this field has moved.
+
