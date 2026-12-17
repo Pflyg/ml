@@ -27,6 +27,58 @@
 
 ---
 
+## 0b. In plain terms: what is actually being predicted
+
+🧮 **Start with the measurement, because the output only makes sense once you know what a Hi-C map is.** Hi-C cross-links DNA that is physically close inside the nucleus, cuts, religates and sequences the junctions, so each read pair says "these two genomic positions were near each other in space." Pile up millions of read pairs and you get a **contact matrix**: bin the genome, and entry $(i,j)$ counts how often bin $i$ was found touching bin $j$.
+
+**Two structures dominate such a matrix and are what every model is really predicting.** Along the diagonal sit **TADs** — square blocks of elevated contact, meaning a stretch of DNA that interacts with itself much more than with its neighbours, typically bounded by **CTCF** sites. Off the diagonal sit **loops** — bright dots where two distant positions touch far more than distance alone predicts, usually two CTCF sites in convergent orientation.
+
+🧮 **Why anyone wants to predict it rather than measure it.** Three reasons, all examinable:
+
+| Reason | Detail |
+|---|---|
+| **Cost** | A high-resolution Hi-C map takes billions of reads; it has been produced for only a modest number of cell types, while CTCF ChIP-seq and ATAC-seq are routine |
+| **Counterfactuals** | You cannot measure the Hi-C map of a genome that does not exist. A model can be asked what a **deletion**, inversion or translocation would do — which is the whole basis of §6 and §7 |
+| **Exhaustiveness** | Measuring the effect of every ~1 kb element on folding would mean one Hi-C experiment per element. A model does it in one pass, which is what makes **in silico genetic screening** possible at all |
+
+> **🔑 INPUT → OUTPUT**
+>
+> | | Specification |
+> |---|---|
+> | **Input 1 — sequence** | **2,097,152 bp** ($2^{21}$) of one-hot DNA, i.e. a 2 Mb window |
+> | **Input 2 — CTCF ChIP-seq** | A **cell-type-specific** signal track over the same window: *where the boundary protein is actually bound in this cell* |
+> | **Input 3 — ATAC-seq** | A **cell-type-specific** accessibility track over the same window: *which regions are open in this cell* |
+> | **Architecture** | Modality-specific encoders → fusion → transformer → 2D decoder |
+> | **Output** | A **256 × 256** intra-window contact map |
+> | **Bin size** | **8,192 bp**, and the arithmetic is exact: $2{,}097{,}152 / 8{,}192 = 256$, so each output pixel is one 8,192 bp bin against another, and the window is covered with no remainder |
+> | **Target normalisation** | Observed/expected, so the distance decay is divided out and what is left is the *structure* rather than the trivial fact that nearby bins contact more |
+> | **Training** | One cell line, held-out chromosomes; then **de novo** prediction in unseen cell types by swapping in their CTCF and ATAC tracks |
+
+⚖️ **The one design decision that explains everything else.** The cell type enters through the **input**, not through an output head. A multi-task model with one head per cell type must have seen that cell type at training time, because nothing in the input selects a head for a new one; C.Origami's cell type is three tracks you can measure for any cell, so a new cell type is a **new input vector, not a new parameter**. This is the single most transferable idea on this page: it is the same conditioning-as-input versus indexing-in-output axis that separates [AlphaGenome 2](papers/alphagenome2.md) from [Decima](papers/decima.md), and [ChromFound](papers/scatac-foundation-models.md) from [EpiAgent](papers/scatac-foundation-models.md). **The price is that prediction now requires two wet-lab assays per cell type**, so the method does not remove experiments, it substitutes cheap ones for an expensive one (§9).
+
+## 0c. The lineage: eight ways to predict a contact map
+
+| Model | Input | Output | What it added | What it costs |
+|---|---|---|---|---|
+| **Hi-C itself** | — | Measured map | Ground truth | Billions of reads; no counterfactuals; one cell type per experiment |
+| **[Akita](papers/akita.md)** (2020) | Sequence only, ~1 Mb | Contact map, **one head per cell type** | First to show folding is predictable from sequence at all | Cannot predict an unseen cell type; the heads *index* cell types rather than representing them |
+| **DeepC** | Sequence only | Contact map | Transfer learning from chromatin-mark prediction | Same output-indexing limitation |
+| **[Orca](papers/orca.md)** (2022) | Sequence only, up to ~256 Mb | **Multiscale** maps, 1 kb to 1 Mb | Scale: compartments *and* TADs in one framework, so chromosome-scale rearrangements become predictable | Still sequence-only, so cell-type specificity is limited to the training set |
+| **C.Origami** (2023) | Sequence **+ CTCF ChIP-seq + ATAC-seq**, 2 Mb | 256 × 256 at 8,192 bp | **Cell-type specificity as input**, hence de novo prediction in unseen cell types, hence exhaustive screening | Two assays per cell type; CTCF-in/Hi-C-out circularity (§9) |
+| **[ChromaFold](papers/chromafold.md)** | **scATAC only** (no CTCF ChIP-seq) | Contact map per cell type/cluster | Drops the ChIP-seq requirement, so prediction follows wherever scATAC goes — including cell types too rare for ChIP-seq | Loses the direct read-out of boundary-protein occupancy, so it must infer what C.Origami is told |
+| **[UniversalEPI](papers/universalepi.md)** | Sequence + **ATAC** | Enhancer–promoter **interactions** | Minimal cell-type input: one cheap assay; targets the links that matter for expression rather than the full matrix | A narrower output than a contact map |
+| **[HiCDiffusion](papers/hicdiffusion.md)** | Sequence only | Contact map, via **diffusion** | Attacks the blurriness of regression: a regression model trained with a pixel-wise loss predicts the conditional mean, which looks smooth; a generative model produces **sharp, realistic** maps | Sharpness is not accuracy, and sequence-only cell-type limits remain |
+| **[Chiron3D](papers/chiron3d.md)** | DNA only, per cell type | 3D structure/contacts | A per-cell-type DNA-only route | Inherits the sequence-only identity problem |
+
+🧮 **How to read the table as one argument.** Everything after Akita is a response to one of exactly **two** deficiencies, and saying which is the fastest way to place any new 3D-genome paper:
+
+1. **The cell-type problem** — a sequence-only model cannot distinguish cell types, since DNA is identical in all of them. C.Origami answers it with measured tracks as input; ChromaFold answers it with a *cheaper* measured track; UniversalEPI answers it with the cheapest one and a narrower target. The trend is monotone: **each step asks for less wet-lab input while keeping cell-type specificity**, and C.Origami sits at the expensive end of that trend despite being the paper that opened it.
+2. **The resolution-and-realism problem** — regression under a pixel-wise loss predicts the conditional mean and therefore blurs. Orca answers it with scale, HiCDiffusion with a generative objective.
+
+⚖️ **And the honest comparison to make in an exam.** C.Origami versus ChromaFold is the sharpest pair, because they differ in exactly one decision: whether CTCF occupancy is **given** or **inferred**. C.Origami is given it, so its boundary predictions should be better and its circularity concern is real — CTCF is both the strongest determinant of the target and a direct input. ChromaFold must infer occupancy from accessibility, so it is weaker where that inference fails, but its claims are cleaner and its applicability is wider, since scATAC exists for cell types that will never get a CTCF ChIP-seq. **Neither dominates; which is right depends on whether the cell type of interest can be assayed at all.**
+
+---
+
 ## 1. The problem (Introduction)
 
 Sequence-only 3D models — Akita, DeepC, Orca — cannot predict folding in a cell type they were not trained on, because **the DNA sequence is identical in every cell of the organism**: nothing in the input says which cell is meant. A function of sequence alone can only produce one output per locus, so if folding differs between cell types that single output must be a compromise. Multi-task models such as Akita evade this partly by having one output head per cell type, but that works only for cell types present at training time, since nothing in the input selects a head for a new one.
@@ -240,5 +292,49 @@ CTCF ChIP-seq is an **input**, and CTCF-anchored loops and boundaries are a domi
 **Model answer.** The claim is that deleting a specific element changes three-dimensional organisation in a specific cell type, so the validation must delete it for real and measure organisation. I would use CRISPR with paired guides to remove the element in the relevant cell type, generating clonal or pooled lines, and measure the local contact map by capture Hi-C or region capture Micro-C, which gives the resolution needed at an eight-kilobase-binned prediction's scale, comparing insulation at the predicted boundary and the presence of the predicted loop against unedited controls. Controls are essential: non-targeting guides and deletions of size-matched elements the screen ranked as low impact, which together establish the baseline effect of the editing procedure and test the screen's discrimination rather than merely its positive call; and, where the element contains a CTCF motif, a precise motif inversion as well as a deletion, since the extrusion mechanism predicts that inversion alone should abolish an orientation-dependent loop and that is a sharper test than removal. I would then connect structure to function by measuring expression of the genes in the affected domain, because a structural change without an expression consequence does not support the biological claim, and I would check whether CTCF occupancy and accessibility nearby changed, since the in silico screen held those fixed. Finally I would state the scope: a confirmed result holds for the cell type and clone tested, effect sizes matter as much as significance, and a negative result is informative about the model's ranking rather than about the element's irrelevance in other contexts.
 
 **Grading keywords:** real CRISPR deletion in the relevant cell type with capture Hi-C or Micro-C at adequate resolution, scoring insulation and the loop (0.75); controls, non-targeting guides and size-matched low-impact elements to test discrimination (0.75); CTCF motif inversion as the sharper orientation test (0.5); expression read-out to connect structure and function, plus re-measuring CTCF and ATAC (0.5); scope and effect-size caveats (0.25).
+
+</details>
+
+**Q10.** What is a Hi-C contact map, and why predict one instead of measuring it?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Hi-C cross-links DNA segments that are physically close inside the nucleus, then cuts, religates and sequences the junctions, so each read pair reports that two genomic positions were adjacent in space. Aggregating millions of read pairs and binning the genome gives a contact matrix whose entry at row i and column j counts how often bin i was found in contact with bin j. Two structures dominate such a matrix and are what models are effectively predicting: topologically associating domains, which appear as square blocks of elevated contact along the diagonal where a stretch of DNA interacts with itself far more than with its neighbours and which are typically bounded by CTCF sites, and loops, which appear as bright off-diagonal dots where two distant positions touch much more than their separation alone would predict, usually two CTCF sites in convergent orientation. There are three reasons to predict rather than measure. The first is cost, since a high-resolution map requires billions of reads and has therefore been produced for only a modest number of cell types, whereas CTCF ChIP-seq and ATAC-seq are routine. The second, and the more interesting one, is that a model can answer counterfactual questions that no experiment can, because the Hi-C map of a genome that does not exist cannot be measured, and asking what a deletion, inversion or translocation would do to folding is exactly what the structural-variant and screening results rest on. The third is exhaustiveness, since measuring the contribution of every roughly one-kilobase element would require one Hi-C experiment per element, whereas a model evaluates all of them in a single pass, which is the only reason in silico genetic screening is possible at all. A necessary caveat is that the target is normalised as observed over expected, so what the model predicts is structure with the distance decay divided out, not raw contact frequency.
+
+**Grading keywords:** Hi-C cross-links spatially proximal DNA and sequences junctions, giving a binned contact matrix (0.75); TADs as diagonal blocks bounded by CTCF, loops as off-diagonal dots from convergent CTCF (0.75); cost, with Hi-C scarce and CTCF/ATAC routine (0.5); counterfactuals, which no experiment can provide, underpinning SV prediction and screening (0.75); exhaustiveness, one pass versus one experiment per element (0.5); observed-over-expected normalisation (0.25).
+
+</details>
+
+**Q11.** Why does 2,097,152 divided by 8,192 equal 256, and why does that matter?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The input window is two to the twenty-first base pairs, which is 2,097,152, roughly two megabases, and the output bin size is two to the thirteenth base pairs, which is 8,192; dividing gives two to the eighth, which is 256, so the output is a 256 by 256 matrix. The arithmetic matters for three reasons. First, it shows the window is tiled exactly with no remainder and no padding, so every output pixel corresponds to one 8,192 base-pair bin against another and the map covers the whole input window, which means a predicted contact at pixel position i, j can be translated back to genomic coordinates without ambiguity. Second, it fixes what the model can and cannot see: because contacts are only predicted within a single window, interactions spanning more than about two megabases are outside the model's scope entirely, which is the structural reason C.Origami cannot address compartments or chromosome-scale rearrangements and why Orca, with windows up to roughly 256 megabases, is the model to reach for when the question concerns those scales. Third, it makes explicit the central resolution trade-off, since for a fixed output matrix size the window length and the bin size are inversely coupled: widening the window at a fixed 256 by 256 output coarsens every bin, so longer-range context is bought with the loss of fine structure such as individual loops, while finer bins at a fixed output size shrink the window and discard distal context. The powers of two are not biologically meaningful; they are chosen so that repeated halving in a convolutional encoder and repeated doubling in the decoder divide evenly, which is an implementation convenience rather than a claim about chromatin.
+
+**Grading keywords:** states 2^21 / 2^13 = 2^8 = 256 and identifies the window, bin size and matrix (0.75); exact tiling with no remainder, so pixels map back to coordinates unambiguously (0.5); contacts beyond ~2 Mb are out of scope, hence no compartments, with Orca as the contrast (0.75); the inverse coupling of window and bin size at fixed output size, as a resolution trade-off (0.75); powers of two are an encoder/decoder convenience, not biology (0.25).
+
+</details>
+
+**Q12.** Place C.Origami in the lineage of contact-map predictors and say what each step responded to.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Akita established that folding is predictable from sequence at all, producing a contact map with one output head per cell type; that design indexes cell types rather than representing them, so an unseen cell type has no head and cannot be predicted. Everything afterwards responds to one of exactly two deficiencies. The first is the cell-type problem, namely that DNA is identical in every cell so a sequence-only input cannot say which cell is meant. C.Origami answers it by supplying cell-type identity as measured input, specifically CTCF ChIP-seq and ATAC-seq alongside the sequence, so that a new cell type is a new input vector rather than a new parameter, which is what makes de novo prediction in unseen cell types possible and in turn makes exhaustive screening possible. ChromaFold answers the same problem more cheaply, using single-cell ATAC alone and dropping the ChIP-seq requirement, so prediction follows wherever scATAC goes including cell types too rare for ChIP-seq, at the price of having to infer boundary-protein occupancy instead of being told it. UniversalEPI goes further in the same direction, using sequence plus ATAC and targeting enhancer-promoter interactions rather than the full matrix, trading output breadth for the cheapest possible cell-type input. The trend across these is monotone: each step asks for less wet-lab input while preserving cell-type specificity, which places C.Origami at the expensive end of a trend it itself opened. The second deficiency is resolution and realism, since regression trained with a pixel-wise loss predicts the conditional mean and therefore produces blurred maps; Orca responds with scale, covering one kilobase to one megabase and windows up to roughly 256 megabases so that compartments and chromosome-scale rearrangements come into range, while HiCDiffusion responds with a generative diffusion objective that yields sharp realistic maps, with the caveat that sharpness is not accuracy and a sharp wrong map can be more misleading than a blurred one.
+
+**Grading keywords:** Akita first showed sequence predicts folding, with per-cell-type heads that index rather than represent (0.75); the cell-type problem, answered by C.Origami with tracks as input so a new cell type is a new input vector (0.75); ChromaFold drops ChIP-seq for scATAC, inferring occupancy; UniversalEPI uses ATAC only with a narrower target (0.75); the monotone trend toward less wet-lab input, placing C.Origami at the expensive end (0.5); the resolution/realism axis, with Orca's scale and HiCDiffusion's diffusion, and sharpness not being accuracy (0.5).
+
+</details>
+
+**Q13.** C.Origami or ChromaFold? Argue it properly.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** This is the sharpest pair in the area because the two differ in essentially one decision: whether CTCF occupancy is given to the model or inferred by it. C.Origami receives CTCF ChIP-seq directly as an input track, so it is told where the principal determinant of domain boundaries is actually bound in this cell, and its boundary predictions should therefore be better. The cost is twofold. There is a circularity concern, because CTCF binding is simultaneously the strongest determinant of the Hi-C target and a direct input, so part of the apparent prediction may be a re-description of the input rather than inference from sequence; the result that bears on this is the structural-variant experiment, where a rearranged sequence with unchanged tracks still changes the prediction, which shows the model is not purely reading the tracks. And there is an applicability cost, since a CTCF ChIP-seq requires enough material and a working antibody, which many cell types of interest, particularly rare primary populations, will never have. ChromaFold must infer occupancy from accessibility, so it is weaker precisely where that inference fails, for instance where a site is accessible but unbound or bound without being broadly accessible, but its claims are cleaner because no component of the target is handed to it as input, and its applicability is far wider because single-cell ATAC exists for populations that will never be ChIP-seq'd. Neither dominates. The decision rule is the availability of the assay: if the cell type can be ChIP-seq'd and boundary accuracy is what matters, use C.Origami; if the cell type is rare, or the question is comparative across many populations from a single scATAC experiment, use ChromaFold. A useful check for any claimed advantage is to run both on the same cell types and ask whether the gap is concentrated at CTCF-bound boundaries, since if it is, the gap measures the value of the extra assay rather than a better model.
+
+**Grading keywords:** the pair differs in one decision, CTCF occupancy given versus inferred (0.5); C.Origami's advantage at boundaries, with the circularity concern since CTCF is both determinant and input (0.75); the SV result as the evidence bearing on circularity (0.5); ChromaFold's cleaner claims and wider applicability via scATAC, weak where occupancy inference fails (0.75); neither dominates, with assay availability as the decision rule and the boundary-localised gap as the diagnostic test (0.5).
 
 </details>
