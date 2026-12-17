@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, understanding questions, lectures, topics, after-lecture papers, key papers
 
-**127 paper pages · 1177 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**137 paper pages · 1267 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -128,8 +128,18 @@
 | Extra | [sparsesurv: Sparse Survival Models via Knowledge Distillation](papers/sparsesurv.md) | 9 | survival analysis, right censoring, risk score, sparse models, L1 penalty, elastic net |
 | Extra | [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) | 13 | survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer |
 | Extra | [TACTiCS: Matching Cell Types Across Species with Protein Language Models](papers/tactics.md) | 9 |  |
+| Generative / virtual cohorts | [Virtual Populations for Tumour Microenvironment Modelling](papers/virtual-tme.md) | 9 | virtual population, synthetic cohort, tumour microenvironment, multimodal generation, in silico trial, data augmentation |
 | GRN × sequence-to-function | [DeepSCENIC: Transfer Learning from Sequence-to-Function Models for Causal GRN Inference](papers/deepscenic.md) | 9 | gene regulatory network, sequence-to-function, transfer learning, fine-tuning, TF-region binding potential, enhancer activity |
+| Histology → proteomics | [CellPlex: Benchmarking Single-Cell Spatial Proteomics Prediction from H&E](papers/cellplex.md) | 9 | virtual staining, H&E to protein, single-cell resolution, benchmark, marker-level evaluation, morphology-molecular mapping |
+| Pathology benchmark | [CellPath-Bench: Benchmarking Whole-Slide Cellular Representations](papers/cellpath-bench.md) | 9 | pathology foundation model, whole-slide image, cellular representation, benchmark, multiple instance learning, tile aggregation |
+| Protein design | [Genie 3: Atomistic SE(3)-Equivariant Diffusion for Protein Design](papers/genie3.md) | 9 | protein design, diffusion model, SE(3)-equivariance, branched polymer, Frenet-Serret frames, Invariant Point Attention |
+| Protein design | [PIDiff: Joint Discrete and SE(3) Diffusion for Protein Interface Design](papers/pidiff.md) | 9 | protein-protein complex design, binder co-design, sequence and structure jointly, discrete diffusion, SE(3) diffusion, multimodal diffusion |
+| Protein design | [SeedProteo: All-Atom De Novo Binder Design from a Folding Architecture](papers/seedproteo.md) | 9 | protein binder design, all-atom diffusion, folding architecture repurposing, self-conditioning, unconditional generation, length generalisation |
+| Segmentation (foundational) | [The Challenge of Cell Segmentation in Spatially Resolved Transcriptomics](papers/cell-segmentation.md) | 9 | cell segmentation, imaging-based spatial transcriptomics, transcript assignment, nuclear expansion, segmentation-free, FICTURE |
+| Segmentation | [SPInfer: Fixing the Segmentation Bottleneck in Brain Tissue](papers/spinfer.md) | 9 | cell segmentation, Cellpose-SAM, Segment Anything, foundation model fine-tuning, domain adaptation, human prefrontal cortex |
 | Spatial × histology | [STORM: A Multimodal Foundation Model of Spatial Transcriptomics and Histology](papers/storm.md) | 9 | multimodal foundation model, spatial transcriptomics, H&E histology, spot encoder, spatial encoder, paired modalities |
+| Spatial proteomics benchmark | [spora: A Unified Dataset and Benchmark for Spatial Proteomics](papers/spora.md) | 9 | benchmark, spatial proteomics, IMC, CODEX, Orion, MIBI |
+| Spatial proteomics | [VirTues: A Foundation Model for Spatial Proteomics Across Scales](papers/virtues.md) | 9 | spatial proteomics, multiplexed imaging, IMC, CODEX, MIBI, heterogeneous marker panels |
 | Spatial transcriptomics | [Laminar: Tissue Embedding Fields for Spatial Transcriptomics at Any Scale](papers/laminar.md) | 9 | imaging-based spatial transcriptomics, tissue embedding field, per-transcript embedding, segmentation-free, scale-free querying, quadtree |
 | Spatial transcriptomics | [NexuST: Hierarchical Gene-and-Cell Modelling for Spatial Transcriptomics](papers/nexust.md) | 9 | hierarchical foundation model, gene-level modelling, cell-level modelling, interleaving, end-to-end pretraining, HumanST-46M |
 | Spatial transcriptomics | [spaGFM: A Scalable Graph Foundation Model for Spatial Transcriptomics](papers/spagfm.md) | 9 | graph foundation model, spatial transcriptomics, random walk serialisation, neighbourhood reconstruction, message passing, over-smoothing |
@@ -395,6 +405,30 @@
 7. Assess the validation, and say what would strengthen it.
 8. What does the co-location NMF step add, and what is its hazard?
 9. When would you choose cell2location over a simpler regression method, and when not?
+
+### [CellPath-Bench: Benchmarking Whole-Slide Cellular Representations](papers/cellpath-bench.md) · 9 questions
+
+1. Why does slide-level success not imply cell-level competence?
+2. What does MIL aggregation hide?
+3. What does multidimensional reporting buy?
+4. Why does cell-level evaluation inherit the segmentation problem?
+5. How does site confounding apply to a representation benchmark?
+6. Why does the same critique keep recurring across fields?
+7. What can a representation benchmark not establish?
+8. How would you stop multidimensional results being compressed into one number?
+9. What should a pathology foundation model report about itself?
+
+### [CellPlex: Benchmarking Single-Cell Spatial Proteomics Prediction from H&E](papers/cellplex.md) · 9 questions
+
+1. Why is an average over markers misleading?
+2. Which markers should be predictable from H&E, and why?
+3. How does segmentation contaminate this benchmark?
+4. What is the morphology-blind baseline and why is it the critical control?
+5. What does a ceiling mean here and how would you measure it?
+6. spora found near-zero H&E-to-multiplex correlations. How does CellPlex relate?
+7. Why does single-cell resolution make this harder than spot-level prediction?
+8. What would make virtual staining from H&E clinically usable?
+9. Design the definitive version of this benchmark.
 
 ### [Cerberus: Bidirectional State-Space Blocks for Regulatory Sequence Models](papers/cerberus.md) · 9 questions
 
@@ -854,6 +888,18 @@
 8. A reviewer says the gene trajectories are just co-expression modules. Respond.
 9. Design an analysis combining gene and cell trajectories.
 
+### [Genie 3: Atomistic SE(3)-Equivariant Diffusion for Protein Design](papers/genie3.md) · 9 questions
+
+1. What does SE(3)-equivariance buy, and why is it a data-efficiency argument?
+2. Describe the branched-polymer representation and defend the asymmetric treatment.
+3. Define the generation-hallucination gap and the evaluation problem underneath it.
+4. Why is the length-generalisation result the most interesting?
+5. Read the Nipah result honestly.
+6. Why does the induced-fit limitation matter?
+7. Why does the speed result matter for a fair comparison?
+8. Binding is not function. What follows for how such results should be reported?
+9. Design the evaluation that would settle generative versus hallucination design.
+
 ### [GET: A Foundation Model of Transcription from Chromatin Accessibility](papers/get.md) · 9 questions
 
 1. State GET's input and output exactly, and say what is conspicuously absent from the input.
@@ -1160,6 +1206,18 @@
 8. How do Systema's and BiPert's critiques apply to this model?
 9. Design the evaluation that would establish the heterogeneity claim.
 
+### [PIDiff: Joint Discrete and SE(3) Diffusion for Protein Interface Design](papers/pidiff.md) · 9 questions
+
+1. Write the factorisation and say precisely what two-stage design gives up.
+2. Why do sequence and structure need different diffusion processes?
+3. What would make "physicochemically enhanced" substantial?
+4. Why are antibodies a distinct problem?
+5. Why would schedule alignment matter?
+6. Co-design versus two-stage: how would you decide?
+7. Why does representing residues by features rather than identity help?
+8. No wet-lab validation. How much does that limit the claim?
+9. Design the study that would establish co-design's advantage mechanistically.
+
 ### [Puget: Sequence Plus Measured 3D Contacts for Expression Prediction](papers/puget.md) · 9 questions
 
 1. What must a sequence-only model infer, and why is that under-determined?
@@ -1291,6 +1349,18 @@
 8. Is zero-inflation necessary for UMI data? Discuss.
 9. A collaborator runs MAGIC and then scVI on the same data. What is wrong and what should they do?
 
+### [SeedProteo: All-Atom De Novo Binder Design from a Folding Architecture](papers/seedproteo.md) · 9 questions
+
+1. Why is a folding architecture a plausible generator, and what has to change?
+2. What is self-conditioning and why is it the natural bridge?
+3. Compare these wet-lab results with Genie 3's honestly.
+4. Why does "among open-source methods" matter?
+5. Why does length generalisation matter for a generator specifically?
+6. What do 10/10 expression rates tell you?
+7. Why could self-conditioning hurt diversity, and how would you test it?
+8. What would it take to show a design method works on hard targets?
+9. Prediction architectures becoming generators — what does that suggest about the field?
+
 ### [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) · 13 questions
 
 1. What problem do sequence classes solve, and how is a variant scored with them?
@@ -1411,6 +1481,18 @@
 8. Describe the general trends in the attention weights on the non-simulated datasets and name a confounder, stating whether the authors addressed it.
 9. Did the authors assess the contribution of the loss components, and how would you improve that assessment?
 
+### [SPInfer: Fixing the Segmentation Bottleneck in Brain Tissue](papers/spinfer.md) · 9 questions
+
+1. Why does segmentation error propagate, and what does F1 0.37 mean downstream?
+2. Why is brain the hard case?
+3. Why fine-tune rather than use zero-shot or train from scratch?
+4. Why is agreement with snRNA-seq the right validation?
+5. Why is annotation the ceiling?
+6. How does this relate to segmentation-free approaches?
+7. One tissue, one region. How much does that limit the result?
+8. Why are the two bonus findings evidence that the improvement is real?
+9. Design the study that would make segmentation accuracy a routine reported statistic.
+
 ### [SpliceAI: Predicting Splicing from Primary Sequence with Deep Learning](papers/spliceai.md) · 9 questions
 
 1. State SpliceAI's input, output and resolution.
@@ -1422,6 +1504,18 @@
 7. SpliceAI has no tissue specificity. Explain the consequence for interpreting a predicted cryptic splice variant, and how a coverage model such as Borzoi changes the picture.
 8. A clinical variant has a high donor-loss score. Set out a complete reasoning chain from prediction to clinical interpretation, including what could invalidate it.
 9. AlphaGenome reports a splice-site classification auPRC of 0.79, about 1% better than DeltaSplice, while being a generalist model. Discuss what this comparison does and does not establish.
+
+### [spora: A Unified Dataset and Benchmark for Spatial Proteomics](papers/spora.md) · 9 questions
+
+1. Why does a benchmark need data, io and bench rather than just bench?
+2. Why is resampling everything to 1 µm/px a scientific decision?
+3. Why are linear-probe and cross-cohort phenotyping not redundant?
+4. State the pattern in the results and explain it.
+5. Interpret the near-zero H&E-to-multiplex correlations.
+6. How does spora compare with the other benchmark papers on the site?
+7. Only two spatial-proteomics foundation models were compared. What does that bound?
+8. Cross-cohort tasks confound several kinds of shift. Why does that matter?
+9. What should the field do with this resource?
 
 ### [SQUALL: Histology Aligned to Spatial Molecular Programs](papers/squall.md) · 9 questions
 
@@ -1552,6 +1646,18 @@
 8. Why does the nearest-gene heuristic fail, and what did the screens show?
 9. Design the benchmark that would fairly compare ABC with a sequence model.
 
+### [The Challenge of Cell Segmentation in Spatially Resolved Transcriptomics](papers/cell-segmentation.md) · 9 questions
+
+1. State precisely what is measured and what is inferred.
+2. Why is spillover the worst error mode?
+3. Lay out the three families of solution with their trade-offs.
+4. Why is the circularity risk in probabilistic assignment serious?
+5. Why is ground truth hard in principle, not just absent?
+6. Why does reproducibility fail as a quality check here?
+7. How should this page change how you read a spatial method paper?
+8. What do the 2026 spatial foundation models do about this problem?
+9. What would resolve the problem as a field?
+
 ### [The Low-Rank Decoder Bottleneck: Why Perturbation Models Plateau](papers/low-rank-bottleneck.md) · 9 questions
 
 1. What exactly is the low-rank bottleneck, and what are its two consequences?
@@ -1623,6 +1729,30 @@
 7. How was cell-type generalisation evaluated, and why is that design strong?
 8. What does it mean that predicted contacts are not necessarily functional?
 9. Compare UniversalEPI's design choices with C.Origami's as a set of trade-offs.
+
+### [Virtual Populations for Tumour Microenvironment Modelling](papers/virtual-tme.md) · 9 questions
+
+1. State the no-free-information principle and its consequences.
+2. Why is multimodal coherence harder than generating one modality?
+3. Why do rare subgroups fail, and why does that matter most?
+4. Why can't a virtual population support in silico trials?
+5. Why is the nearest-neighbour check revealing?
+6. When is augmentation with synthetic data legitimate?
+7. What confounding does the virtual population inherit?
+8. How does this relate to other generative models in the course?
+9. Design the validation that would make a virtual population trustworthy.
+
+### [VirTues: A Foundation Model for Spatial Proteomics Across Scales](papers/virtues.md) · 9 questions
+
+1. How is spatial proteomics different evidence from spatial transcriptomics?
+2. Why do heterogeneous panels break a conventional model, and what fixes it?
+3. Why is virtual staining a consequence rather than a feature?
+4. What is the argument for spanning cell, niche and tissue scales in one model?
+5. Name the open-vocabulary pattern and its instances across the site.
+6. How should panel generalisation be evaluated?
+7. What artefacts does antibody-based measurement bring that no model corrects?
+8. Task-specific tools beat it on some tasks. What follows?
+9. Design the study that would establish VirTues as a general spatial-proteomics representation.
 
 ### [Waddington-OT and moscot: Optimal Transport for Developmental Trajectories](papers/waddington-ot.md) · 9 questions
 
