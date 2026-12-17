@@ -4,6 +4,9 @@
 **Lecture link:** Benchmarking and evaluation methodology (pairs with [ML pitfalls](papers/ml-pitfalls.md)). Related: [sparsesurv](papers/sparsesurv.md).
 **Keywords:** survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer, missing modalities, BlockForest, deep learning, concordance index, integrated Brier score, calibration, leaderboard, TCGA, ICGC, TARGET, fixed splits
 
+**2026:** [SQUALL](papers/squall.md) — slide-level prognosis at 898 patients.
+
+
 > **TL;DR.** Multi-omics survival papers use different cancers, splits, modalities and imputation, so results are not comparable. SurvBoard fixes the experimental design: standardised **cohorts (TCGA, ICGC, TARGET)**, **fixed cross-validation splits**, defined **scenarios** (single-cancer vs pan-cancer; complete-modality vs including patients with **missing modalities**), and a public **leaderboard**. Applying it, **statistical models (e.g. Cox with blockwise structure, BlockForest) tend to beat deep learning**, especially on **calibration** metrics; **pan-cancer training helps**; and using patients with missing modalities helps.
 
 > **🧭 EXAM USE.** SurvBoard is the **benchmarking-methodology** paper for survival. Three findings to quote: statistical models (BlockForest, blockwise Cox) tend to beat deep learning, especially on **calibration**; **pan-cancer training helps**; **including patients with missing modalities helps**. And the killer baseline: **clinical variables alone often match multi-omics**.

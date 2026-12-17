@@ -4,6 +4,9 @@
 **Lecture link:** L11 / spatial omics. Compare [SpatialGlue](papers/spatialglue.md), [H&Enium](papers/henium.md).
 **Keywords:** multiple instance learning, MIL, attention, graph neural network, cellular neighbourhoods, niches, spatial proteomics, CosMx, Xenium, MERFISH, cross-platform, additive attribution, signed contributions, logit decomposition, AUROC, NSCLC relapse, HGSOC treatment status, lung adenocarcinoma mortality
 
+**2026:** [PAST](papers/past.md), [SQUALL](papers/squall.md).
+
+
 **Recent (2025–26):** [pathology foundation models](papers/pathology-foundation-models.md) — the feature extractors underneath.
 
 

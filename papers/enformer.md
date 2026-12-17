@@ -4,6 +4,9 @@
 **Lecture link:** L4–L5. **This was the 2022 exam paper.** Background for Borzoi, AlphaGenome and the Karollus benchmark.
 **Keywords:** transformer, self-attention, relative positional encoding, 196 kb, 128 bp, CAGE, receptive field 100 kb, Basenji2, enhancer–promoter, CRISPRi, ABC model, eQTL, attention weights, contribution scores
 
+**2026:** [HERMES](papers/hermes.md) — an Enformer-like backbone distilled into a rulebook.
+
+
 **See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md) · [DNA language models](papers/dna-language-models.md) — the self-supervised alternative branch.
 
 

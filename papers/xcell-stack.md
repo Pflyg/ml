@@ -4,6 +4,9 @@
 **Lecture link:** L12 — the two architectural directions that followed [State](papers/state.md), and the models [Zo-1](papers/zo1.md) and [the Virtual Cell Challenge](papers/virtual-cell-challenge.md) are measured against. See also [GEARS](papers/gears.md), [the Virtual Cell Challenge](papers/virtual-cell-challenge.md).
 **Keywords:** X-Cell, Stack, diffusion language model, discrete diffusion, in-context learning, prompt cells, cell-set foundation model, counterfactual generation, causal perturbation prediction, cellular context, 25.6 million perturbed cells, 16 cellular contexts, weights unreleased, licensing
 
+**2026:** [TxPert](papers/txpert.md), [the low-rank decoder bottleneck](papers/low-rank-bottleneck.md).
+
+
 > **🔑 INPUT → OUTPUT**
 >
 > | | X-Cell | Stack |

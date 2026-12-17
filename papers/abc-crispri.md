@@ -4,6 +4,9 @@
 **Lecture link:** L4/L5 — **the interventional ground truth** that every sequence-to-function and 3D-genome model is now judged against. Referenced on [AlphaGenome](papers/alphagenome.md), [AlphaGenome 2](papers/alphagenome2.md), [Cerberus](papers/cerberus.md), [Borzoi](papers/borzoi.md), [Enformer](papers/enformer.md), [Karollus](papers/karollus-enhancers.md), [UniversalEPI](papers/universalepi.md), [C.Origami](papers/corigami.md), [ChromaFold](papers/chromafold.md).
 **Keywords:** CRISPRi, dCas9-KRAB, FlowFISH, enhancer–promoter link, ABC score, activity, contact, Hi-C, power law, effect size, distal enhancer, false negative, statistical power, interventional benchmark, Gasperini screen, Fulco screen, ENCODE-rE2G, causal versus correlative, shadow enhancer, nearest-gene heuristic, FlowFISH
 
+**2026:** [MPRabc](papers/mprabc.md) — ABC with measured enhancer activity · [HERMES](papers/hermes.md) — a learned rulebook with compatibility.
+
+
 > **TL;DR.** Every model on this site that claims to predict regulation is ultimately scored against **CRISPR interference screens**: silence a candidate element with dCas9–KRAB, measure the change in a gene's expression, and you have a **causal** enhancer–gene link rather than a correlative one. Gasperini *et al.* built the genome-wide framework; Fulco *et al.* used thousands of such perturbations to fit the **ABC model** — a formula so simple it is almost embarrassing:
 > $$\text{ABC score}_{E\to G} = \frac{A_E \times C_{E,G}}{\sum_{e \in \text{neighbourhood}} A_e \times C_{e,G}}$$
 > where **Activity** $A$ is the geometric mean of an accessibility signal (ATAC or DNase) and H3K27ac at the element, and **Contact** $C$ is the Hi-C contact frequency between element and promoter (or a power-law estimate of it). **No machine learning, no training beyond one threshold — and it remains competitive with deep models on distal enhancers.** That is the single most important fact in this part of the course.

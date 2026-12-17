@@ -4,6 +4,9 @@
 **Lecture link:** L12 (perturbation prediction) — the scale answer to [GEARS](papers/gears.md), and the model that claimed to break the [linear-baseline](papers/perturbation-baselines.md) barrier. See also [the Virtual Cell Challenge](papers/virtual-cell-challenge.md) for how the claim has held up.
 **Keywords:** State, virtual cell, perturbation response, State Embedding, State Transition, set-level attention, bidirectional transformer, Tahoe-100M, Replogle, Parse-PBMC, Arc Virtual Cell Atlas, cross-context transfer, zero-shot cell line, Pearson delta, differential expression score, linear baseline, retrieval
 
+**2026:** [the low-rank decoder bottleneck](papers/low-rank-bottleneck.md) — why the ST decoder plateaus.
+
+
 > **🔑 INPUT → OUTPUT**
 >
 > | | Specification |

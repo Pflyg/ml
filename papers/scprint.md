@@ -4,6 +4,9 @@
 **Lecture link:** L7–L8 — **gene regulatory network inference** done by a foundation model instead of by a dedicated algorithm. Compare [scGPT](papers/scgpt.md) and [Geneformer](papers/geneformer.md) (same family, different purpose), [the zero-shot critique](papers/scfm-zeroshot.md), [the gene-embedding hub](papers/gene-embedding-hub.md), [GEARS](papers/gears.md) (uses a *given* network rather than inferring one), [TranscriptFormer](papers/transcriptformer.md).
 **Keywords:** scPRINT, gene regulatory network, GRN inference, attention as network, cellxgene, 50 million cells, denoising, bottleneck reconstruction, cell label classification, zero-shot, batch effect correction, cell-type-specific network, genome-wide, SCENIC, atlas-level benchmark
 
+**2026:** [the scFM GRN benchmark](papers/scfm-grn-benchmark.md) — the benchmark that tests this claim.
+
+
 > **🔑 INPUT → OUTPUT**
 >
 > | | Specification |

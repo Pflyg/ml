@@ -5,6 +5,9 @@
 **Lecture link:** L7–L8 (foundation models), interpretability. It reads naturally alongside the zero-shot scFM evaluation and the perturbation-baseline paper.
 **Keywords:** sparse autoencoder, SAE, BatchTopK, mechanistic interpretability, superposition, polysemanticity, monosemantic features, residual stream, scGPT, scFoundation, Geneformer, Embedding Recovery Score, AMI, F1, GO enrichment, PanglaoDB, batch features, steering, feature clamping, Tahoe-100M, drug perturbation, dose, CELLxGENE Census, Luecken benchmark
 
+**2026:** [representation geometry](papers/representation-geometry.md).
+
+
 **See also:** [Evo 2](papers/evo2.md) — the same sparse-autoencoder method applied to a DNA language model.
 
 

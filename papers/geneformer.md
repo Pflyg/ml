@@ -4,6 +4,9 @@
 **Lecture link:** L8 (foundation models). The model benchmarked in the [zero-shot scFM evaluation](papers/scfm-zeroshot.md), in [perturbation baselines](papers/perturbation-baselines.md) and dissected in [SAEs for scFMs](papers/sae-scfms.md). Compare [scGPT](papers/scgpt.md) (value binning) and [scFoundation](papers/scfoundation.md) (continuous values).
 **Keywords:** rank value encoding, Genecorpus-30M, masked language modelling, BERT, transformer, attention, context-aware embeddings, gene embeddings, cell embeddings, fine-tuning, zero-shot, in silico deletion, in silico perturbation, network biology, dosage-sensitive genes, chromatin dynamics, network hierarchy, cardiomyopathy, limited data settings
 
+**2026:** [representation geometry](papers/representation-geometry.md).
+
+
 **Recent (2025–26):** [TranscriptFormer](papers/transcriptformer.md), [scPRINT](papers/scprint.md), [Nicheformer](papers/nicheformer.md).
 
 

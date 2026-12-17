@@ -4,6 +4,9 @@
 **Lecture link:** L12 — the **current state of the art**, and an argument that the foundation-model programme in perturbation prediction has not paid off. Read with [State](papers/state.md), [GEARS](papers/gears.md), [the Virtual Cell Challenge](papers/virtual-cell-challenge.md), [the linear-baselines paper](papers/perturbation-baselines.md).
 **Keywords:** Zo-1, retrieval, kernel, closed-form operator, rescaling, recentred flow, no pretraining, Pearson delta, perturbation-referenced delta, cross-context transfer, Tahoe-100M, Systema, scPerturBench, paired bootstrap, Holm correction, DE recall, reliability head
 
+**2026:** [the low-rank decoder bottleneck](papers/low-rank-bottleneck.md) — the mechanism behind this result · [TxPert](papers/txpert.md).
+
+
 > **🔑 INPUT → OUTPUT**
 >
 > | | Specification |

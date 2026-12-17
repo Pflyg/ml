@@ -4,6 +4,9 @@
 **Lecture link:** L4 (chromatin states). Built on [ChromHMM](papers/chromhmm.md); the data resource companion to [ENCODE cCREs](papers/encode-ccres.md).
 **Keywords:** epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac, H3K4me1, H3K4me3, H3K27me3, enhancers, enhancer modules, enhancer-gene links, GWAS enrichment, heritability partitioning, ENCODE, Roadmap, 800 biosamples, tissue of action, upstream regulators, target genes
 
+**2026:** [the brain enhancer caQTL cohort](papers/brain-caqtl.md).
+
+
 > **🧭 EXAM USE.** EpiMap is the **imputation-then-annotation** resource. Know (i) why imputation is needed (the biosample × mark matrix is mostly empty), (ii) how imputation works and its central risk, (iii) the chain from enhancer modules to GWAS interpretation — tissue, regulator, target gene.
 
 ---

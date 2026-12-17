@@ -4,6 +4,9 @@
 **Lecture link:** L4 (chromatin). The successor of **DeepSEA** (2015), which the lecture covers as the first CNN for chromatin profiles. Compare [DeepSEA](papers/deepsea.md), [ExPecto](papers/expecto.md) (same lab, two-stage), [Enformer](papers/enformer.md) (long context), [ENCODE cCREs](papers/encode-ccres.md) (the annotation this competes with).
 **Keywords:** DeepSEA, multi-task CNN, 21,907 chromatin profiles, 4 kb input, sequence classes, Louvain clustering, regulatory vocabulary, variant effect, sequence class score, projection, GWAS heritability enrichment, stratified LD score regression, pathogenic variants, ENCODE, Roadmap, Cistrome, promoter, enhancer, CTCF-cohesin, Polycomb, heterochromatin, tissue-specific enhancer classes
 
+**2026:** [HERMES](papers/hermes.md), [MPRabc](papers/mprabc.md) — both build on sequence classes.
+
+
 > **TL;DR.** Sei is a large multi-task CNN that predicts **21,907 chromatin profiles** (TF binding, histone marks and accessibility across many cell types) from **4 kb of DNA**. Twenty-two thousand outputs are impossible to interpret for a single variant, so the authors tile roughly **30 million sequences across the genome**, predict all profiles for each, and **cluster the prediction vectors into 40 "sequence classes"** such as promoter, several enhancer types, CTCF-cohesin, Polycomb and heterochromatin. A variant is then summarised by **how much it shifts the sequence-class scores**, which connects non-coding variants and GWAS heritability to named regulatory programmes.
 
 > **🧭 EXAM USE.** Sei's examinable contribution is the **sequence-class layer**: 21,907 outputs are uninterpretable for a single variant, so predictions over ~30 M tiled sequences are clustered into 40 named programmes and a variant is scored by its **projection onto class directions**. Be ready to argue why projection beats per-track maxima, and why 40 classes are not biological ground truth.

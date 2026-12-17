@@ -4,6 +4,9 @@
 **Lecture link:** Foundation models and gene representations. **Boeva lab**, so a strong exam candidate. Directly relevant to [GeneICL](papers/geneicl.md) (same first-author group), [Geneformer](papers/geneformer.md), [scGPT](papers/scgpt.md), [scFoundation](papers/scfoundation.md), [GLUE](papers/glue.md) (guidance graph), [TACTiCS](papers/tactics.md) (protein embeddings for gene matching), and the [perturbation baselines](papers/perturbation-baselines.md) critique, whose central finding is that *gene embeddings plugged into a linear model match deep models*.
 **Keywords:** gene embeddings, gene representations, standardisation, Ensembl identifiers, master gene table, 67 embeddings, 11 modalities, DNA sequence, protein sequence, expression, literature, knowledge graphs, metadata, global similarity, local similarity, cross-embedding consensus, cross-embedding predictability, community contribution, benchmark resource, FAIR data
 
+**2026:** [DeepSpot-M](papers/deepspot-m.md) — the downstream consumer that makes the catalogue operational.
+
+
 **See also:** [GEARS](papers/gears.md) — a GO-derived gene graph put to work, and the circularity that follows.
 
 

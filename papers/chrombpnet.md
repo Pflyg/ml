@@ -4,6 +4,9 @@
 **Lecture link:** L2 (working with DNA), after-lecture paper.
 **Keywords:** ATAC-seq, DNase-seq, Tn5 bias, DNase bias, BPNet, dilated CNN, profile head, count head, multinomial loss, DeepLIFT, DeepSHAP, TF-MoDISco, motif, footprint, logFC, JSD, AAQ, IES, IPS, caQTL, dsQTL, bQTL
 
+**2026:** [the brain enhancer caQTL cohort](papers/brain-caqtl.md).
+
+
 **Recent (2025–26):** [GET](papers/get.md).
 
 

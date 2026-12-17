@@ -4,6 +4,9 @@
 **Lecture link:** Spatial omics and multimodal integration (L11-adjacent).
 **Keywords:** contrastive learning, CLIP, BLEEP, soft alignment target, projection heads, frozen foundation models, UNI2, CONCH, CellPLM, scGPT, Xenium, single-cell H&E, cell type classification, PanNuke, gene expression prediction, PCC, RVD
 
+**2026:** [PAST](papers/past.md), [DeepSpot-M](papers/deepspot-m.md), [SQUALL](papers/squall.md).
+
+
 **Recent (2025–26):** [pathology foundation models](papers/pathology-foundation-models.md).
 
 

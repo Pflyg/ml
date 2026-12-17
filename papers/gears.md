@@ -4,6 +4,9 @@
 **Lecture link:** L7–L8 (gene representations) / L12 (perturbation modelling) — the method that makes the **combinatorial** perturbation problem tractable, and the target of the "is it better than a mean predictor?" critique. Compare [the perturbation-prediction baselines critique](papers/perturbation-baselines.md), [scGPT](papers/scgpt.md) and [scFoundation](papers/scfoundation.md) (which report perturbation prediction as a downstream task), [the gene-embedding hub](papers/gene-embedding-hub.md) (where GEARS's GO graph sits among 67 alternatives), CPA.
 **Keywords:** Perturb-seq, CRISPR screen, combinatorial perturbation, gene–gene knowledge graph, Gene Ontology, graph neural network, perturbation embedding, unseen perturbation, genetic interaction, synergy, suppression, GI score, magnitude score, top-20 differentially expressed genes, mean-expression baseline
 
+**2026:** [TxPert](papers/txpert.md) — the multi-graph successor.
+
+
 **Recent (2025–26):** [State](papers/state.md) — the scale answer · [the Virtual Cell Challenge](papers/virtual-cell-challenge.md) — how these models are judged.
 
 

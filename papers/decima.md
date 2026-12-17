@@ -4,6 +4,9 @@
 **Lecture link:** L4 — the **single-cell** turn in sequence-to-function. Direct descendant of [Borzoi](papers/borzoi.md) (initialised from it); compare [scooby](papers/scooby.md) and [Scooby-2](papers/scooby2.md) (also single-cell, but coverage-level), [AlphaGenome 2](papers/alphagenome2.md) (conditions on cell state as input), [GET](papers/get.md) (uses accessibility instead of sequence alone), [the lineage page](papers/seq2func-lineage.md).
 **Keywords:** Decima, gReLU, sequence-to-expression, pseudobulk, cell type specific, disease state, Borzoi initialisation, gene mask channel, Poisson loss, multinomial loss, attribution, sc-eQTL, GWAS variant prioritisation, in silico design, cis-regulation, 524288 bp
 
+**2026:** [HERMES](papers/hermes.md) — directly comparable per-gene correlations.
+
+
 > **🔑 INPUT → OUTPUT**
 >
 > | | Specification |

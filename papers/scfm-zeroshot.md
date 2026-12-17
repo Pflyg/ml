@@ -4,6 +4,9 @@
 **Lecture link:** L8 (foundation models — the critique). Evaluates [scGPT](papers/scgpt.md) and [Geneformer](papers/geneformer.md); read alongside [perturbation baselines](papers/perturbation-baselines.md) and [SAEs for scFMs](papers/sae-scfms.md).
 **Keywords:** zero-shot, frozen embeddings, highly variable genes, HVG baseline, scVI, Harmony, AvgBIO, ARI, NMI, ASW, batch ASW, graph connectivity, clustering, batch integration, denoising, pretraining data leakage, Tabula Sapiens, immune atlas, pancreas, PBMC, scGPT-human versus scGPT-blood, scaling, fine-tuning confound
 
+**2026:** [representation geometry](papers/representation-geometry.md) — were we reading the wrong layer? · [the scFM GRN benchmark](papers/scfm-grn-benchmark.md).
+
+
 **Recent (2025–26):** [scPRINT](papers/scprint.md), [TranscriptFormer](papers/transcriptformer.md), [pathology foundation models](papers/pathology-foundation-models.md).
 
 

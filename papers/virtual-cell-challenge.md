@@ -4,6 +4,9 @@
 **Lecture link:** L12 — **how perturbation models are actually judged**, and why nearly every headline in this area has been revised. Read with [State](papers/state.md), [GEARS](papers/gears.md), [the linear-baselines paper](papers/perturbation-baselines.md), [the scFM zero-shot critique](papers/scfm-zeroshot.md).
 **Keywords:** Virtual Cell Challenge, H1 hESC, held-out perturbation, zero-shot cell context, perturbation discrimination score, PDS, differential expression score, DES, mean absolute error, Pearson delta, perturbation-referenced delta, train-mean baseline, predict-the-mean degeneracy, Delta Gap, global correlation, cell-eval, generalist leaderboard, retrieval
 
+**2026:** [TxPert](papers/txpert.md) — split-half reproducibility as the right ceiling · [the low-rank decoder bottleneck](papers/low-rank-bottleneck.md).
+
+
 > **🔑 THE TASK, PRECISELY**
 >
 > | | 2025 | 2026 |

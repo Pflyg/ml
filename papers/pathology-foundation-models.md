@@ -5,6 +5,9 @@
 **Lecture link:** L13 (histopathology / multiple-instance learning) — the **feature extractor** that sits underneath every MIL pipeline. Read directly with [GRASS-MIL](papers/grass-mil.md) and [H&Enium](papers/henium.md), which consume these features. Compare the single-cell foundation models ([scGPT](papers/scgpt.md), [scFM zero-shot critique](papers/scfm-zeroshot.md)) — the same questions recur.
 **Keywords:** computational pathology, whole-slide image, patch encoder, DINOv2, self-supervised, UNI, Virchow2, Prov-GigaPath, CONCH, TITAN, vision-language, multiple instance learning, weakly supervised, AUROC, ensemble, data diversity versus volume, proprietary pretraining data, slide-level model
 
+**2026:** [PAST](papers/past.md), [DeepSpot-M](papers/deepspot-m.md), [SQUALL](papers/squall.md) — the 2026 multimodal turn.
+
+
 > **🔑 INPUT → OUTPUT**
 >
 > | | Specification |
