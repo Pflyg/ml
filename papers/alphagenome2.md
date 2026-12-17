@@ -13,6 +13,43 @@
 
 ---
 
+## 0a. In plain terms: the problem AlphaGenome 2 solves
+
+🧮 **Start with what goes wrong in practice.** You have a non-coding variant from a GWAS — say a risk variant for Parkinson's disease. You want to know what it does. You run [AlphaGenome](papers/alphagenome.md) and it gives you predicted changes in accessibility, expression, splicing and contacts **for the cell types it was trained on**. But the variant probably acts in microglia, or in a dopaminergic neuron subtype, and if that cell type is not among AlphaGenome's output heads, the model has **nothing to say about it** — not an uncertain answer, but no answer at all, because there is no output unit for the prediction to appear in.
+
+**That is the whole problem.** AlphaGenome's outputs are a **fixed list**. The list is long and useful, but it is finite and set at training time, and the cell types in which disease variants actually act are frequently not on it.
+
+🧮 **The fix, stated as simply as possible.** Stop treating the cell type as *which output slot to read* and start treating it as *part of the question you ask*. Instead of one call producing thousands of outputs, you make **one call per condition**, supplying a description of that condition alongside the DNA. The model then answers: "given this sequence and this cellular condition, what happens?"
+
+**Why this changes what is possible.** A new cell type is now a new **input value**, not a new parameter. If you can describe a condition in the same representation the model was trained to accept, you can ask about it — including conditions never seen during training. The output vocabulary is no longer closed.
+
+⚖️ **The cost, in plain terms too.** You now need one forward pass per condition rather than getting all conditions at once, which is slower when you want many. And the model's ability to generalise to an unseen condition depends entirely on whether the **condition representation** places that condition sensibly relative to the ones it learned — if the description of microglia is uninformative, nothing is gained. **The hard part moves from the output layer to the condition encoding**, which is a real transfer of difficulty rather than an elimination of it.
+
+## 0b. The comparison with AlphaGenome 1, and with the line
+
+| | [AlphaGenome](papers/alphagenome.md) (2025) | **AlphaGenome 2** (Nov 2026) |
+|---|---|---|
+| **Cell type / condition** | A **fixed output vocabulary** — one head per trained track | **A joint input at every layer**, one condition per call |
+| **Calls needed for N conditions** | One | **N** |
+| **Unseen condition** | Impossible — no output unit | Possible in principle, if describable |
+| **Window normalisation** | Present | **Dropped** |
+| **Post-training stage** | — | **Added** |
+| **Architecture** | U-Net: convolutional encoder, transformer at 128 bp, convolutional decoder to 1 bp | Same family: convolutional encoder, 11-block transformer, decoder |
+| **MSA-style dependence** | None (sequence model) | None |
+| **What it inherits** | Context–resolution escape, 11 modalities, distillation | All of it |
+
+🧮 **Place it on the one axis that organises this whole course.** Where the varying quantity lives determines what can be generalised to:
+
+| Varying quantity in the **output** | Varying quantity in the **input** |
+|---|---|
+| AlphaGenome: cell types as output heads | **AlphaGenome 2: condition as input** |
+| [Decima](papers/decima.md): ~8,850 pseudobulk contexts indexed in the output layer | [DeepSpot-M](papers/deepspot-m.md): the **gene** supplied as a query embedding |
+| [EpiAgent](papers/scatac-foundation-models.md): a fixed cCRE vocabulary | [ChromFound](papers/scatac-foundation-models.md): genome-aware tokenisation of arbitrary regions |
+| [State](papers/state.md): cellular context in learned parameters | [Stack](papers/xcell-stack.md): context supplied as **prompt cells** at inference |
+| Standard histology→expression: one output per panel gene | [GET](papers/get.md): cell type supplied as **measured accessibility** |
+
+⚖️ **Note that the input-side solutions differ in what they require of you.** AlphaGenome 2 needs a *description* of the condition; GET needs a *measurement* (scATAC in that cell type, which is why GET generalises to any cell type but requires an assay); Stack needs *example cells*; DeepSpot-M needs an *embedding*. **The trade is always between how much you must supply and how far you can generalise** — and GET sits at the far end, generalising to anything at the cost of requiring an experiment each time, while AlphaGenome 2 requires nothing experimental but is bounded by how well its condition space is learned.
+
 ## 0. What changed, section by section
 
 | Aspect | AlphaGenome 1 (2025) | AlphaGenome 2 (Nov 2026) |
@@ -200,5 +237,49 @@ The same CRISPRi benchmark that tested Cerberus found AlphaGenome 2 **leading on
 **Model answer.** The claim is that conditioning lets the model predict in a cell type absent from training, so the evaluation must hold out cell types rather than only sequence, and must establish that the prediction is specific to the held-out cell type rather than a generic average. I would obtain single-cell data for cell types verifiably absent from the training corpus, which requires that corpus to be documented at the level of individual datasets, and evaluate the frozen model conditioned on those states, reporting performance as a function of how dissimilar each held-out state is from the nearest training state so that a degradation curve rather than a single number is the result. The decisive baseline is not another model but a trivial one: predicting the held-out cell type with the predictions for the most similar *training* cell type, since regulatory programmes are substantially shared and that baseline is often strong; the model earns the generalisation claim only by beating it, and specifically by doing better on the positions where the held-out cell type differs most from that neighbour, which is where cell-type specificity actually lives. I would also test the conditioning mechanism directly by permuting or corrupting the supplied cell state and confirming that predictions change appropriately, since a model that ignores its condition input would score well on average while having learned nothing conditional. Evaluation should be stratified by distance to the transcription start site, given that the advantage is known to stop at around one hundred kilobases, and should include both observational single-cell eQTL benchmarks with matched negatives and interventional CRISPRi data, because those have been shown to come apart. Finally, because the model is served by API, I would record the model version with every result and repeat key measurements to check stability over time.
 
 **Grading keywords:** hold out whole cell types verified absent from a documented corpus, with a degradation curve against similarity (0.75); nearest-training-cell-type prediction as the key baseline, judged on the positions where the held-out type differs most (0.75); corrupt or permute the condition input to verify the model uses it (0.75); stratify by TSS distance and test both observational matched-negative and interventional benchmarks (0.5); record API model version and recheck stability (0.25).
+
+</details>
+
+**Q10.** Explain AlphaGenome 2's problem and fix to someone who has not read the paper.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Suppose you have a non-coding variant from a genome-wide association study, say a Parkinson's disease risk variant, and you want to know what it does. AlphaGenome will give you predicted changes in accessibility, expression, splicing and contacts for the cell types it was trained on, but that variant probably acts in microglia or in a dopaminergic neuron subtype, and if that cell type is not among AlphaGenome's output heads then the model has nothing to say about it at all: not an uncertain answer, but no answer, because there is no output unit in which a prediction could appear. That is the entire problem, and stated plainly it is that AlphaGenome's outputs are a fixed list, long and useful but finite and set at training time, while the cell types in which disease variants actually act are frequently not on it. The fix is to stop treating the cell type as which output slot to read and instead treat it as part of the question being asked: rather than one forward pass producing thousands of outputs, one makes a single call per condition, supplying a description of that condition alongside the DNA sequence, and the model answers what happens given this sequence in this cellular condition. What this changes is that a new cell type becomes a new input value rather than a new parameter, so if a condition can be described in the representation the model accepts then it can be queried, including conditions absent from training, and the output vocabulary is no longer closed. The costs are that one now needs a forward pass per condition rather than obtaining all at once, which is slower when many are wanted, and that generalisation to an unseen condition depends entirely on whether the condition representation places it sensibly relative to the learned ones, so the difficulty moves from the output layer to the condition encoding rather than disappearing.
+
+**Grading keywords:** the concrete failure, a variant acting in an untrained cell type yields no answer because there is no output unit (0.75); the problem restated as a fixed, finite, training-time output list (0.5); the fix, condition as part of the question, one call per condition (0.75); a new condition is a new input value, so unseen conditions become possible (0.5); the costs, N forward passes and reliance on the condition representation, so difficulty moves rather than vanishes (0.5).
+
+</details>
+
+**Q11.** Give the AlphaGenome 1 to AlphaGenome 2 comparison.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The decisive difference is where the cell type or condition lives. In AlphaGenome it is a fixed output vocabulary, with one head per trained track, so predicting for N conditions takes a single forward pass but an unseen condition is impossible because it has no output unit. In AlphaGenome 2 the condition is supplied as a joint input at every layer, with one condition per call, so N conditions require N forward passes but an unseen condition is possible in principle provided it can be described in the model's condition representation. Two further changes are reported: window normalisation was dropped, and a post-training stage was added. The architecture remains in the same family, a convolutional encoder feeding a transformer, in AlphaGenome 2 an eleven-block transformer, and then a decoder returning to base resolution, so the fundamental mechanism by which the context-resolution trade-off is escaped is inherited rather than replaced, as are the eleven modalities and the distillation approach. Neither model uses multiple sequence alignments, since both are sequence-to-function models trained on measured assays rather than on evolutionary likelihood. The honest summary is therefore that AlphaGenome 2 is not a new architecture but a re-siting of the conditioning information, which is a smaller change than the AlphaFold 2 to AlphaFold 3 transition but addresses the limitation that most constrained the predecessor's usefulness, namely that the cell types where disease variants act are often absent from any fixed output vocabulary.
+
+**Grading keywords:** condition as fixed output heads versus joint input at every layer, with the one-call versus N-calls consequence (0.75); unseen conditions impossible versus possible if describable (0.5); window normalisation dropped and a post-training stage added (0.5); architecture family inherited, encoder plus 11-block transformer plus decoder, with modalities and distillation (0.5); summarises it as a re-siting of conditioning rather than a new architecture (0.25).
+
+</details>
+
+**Q12.** Place AlphaGenome 2 on the output-index versus input-conditioning axis, with examples.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The axis concerns where the quantity one wants to vary is represented, and it determines what a model can generalise to. On the output-index side, AlphaGenome places cell types as output heads; Decima indexes roughly eight thousand eight hundred and fifty pseudobulk contexts, each a combination of cell type, tissue, disease and study, in its output layer; EpiAgent uses a fixed vocabulary of candidate cis-regulatory elements; State encodes cellular context in learned parameters; and a standard histology-to-expression model has one output unit per gene in its training panel. In each case a value absent from training has nowhere to appear and is therefore unpredictable in principle rather than merely predicted poorly. On the input-conditioning side, AlphaGenome 2 supplies the condition as a joint input at every layer; DeepSpot-M supplies the gene as a query embedding drawn from foundation models spanning DNA, RNA, protein, single-cell and text modalities; ChromFound uses genome-aware tokenisation so that arbitrary regions are representable; Stack supplies cellular context as prompt cells at inference; and GET supplies the cell type as measured chromatin accessibility. An important refinement is that these input-side solutions differ in what they demand of the user: AlphaGenome 2 needs a description of the condition, GET needs an actual assay in that cell type, Stack needs example cells, and DeepSpot-M needs an embedding. The trade is therefore always between how much must be supplied and how far one can generalise, with GET at the far end, able to generalise to any cell type at the cost of requiring an experiment each time, while AlphaGenome 2 requires nothing experimental but is bounded by how well its condition space was learned.
+
+**Grading keywords:** states the axis and that it determines generalisation (0.25); at least four output-index examples with the consequence that absent values are unpredictable in principle (0.75); at least four input-conditioning examples (0.75); the refinement that input-side solutions differ in what they demand, description versus assay versus example cells versus embedding (0.75); the trade between what must be supplied and how far one generalises, with GET and AlphaGenome 2 as the endpoints (0.5).
+
+</details>
+
+**Q13.** Why is the condition representation now the hard part, and how would you test it?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Because moving the conditioning from the output to the input relocates the difficulty rather than removing it. In the output-index design, the limitation is explicit and visible: a cell type either has a head or it does not, and the failure is an obvious absence. In the input design, the model will return a prediction for any condition that can be encoded, so the failure becomes silent: if the representation of a novel condition is uninformative or misplaced relative to the conditions seen in training, the model still produces a confident-looking answer that is simply wrong, with nothing in the output indicating this. Generalisation to an unseen condition therefore depends entirely on whether the condition space is learned well enough that a new condition's representation sits sensibly among the old ones, which is an empirical property that must be demonstrated rather than assumed. The test is a held-out-condition evaluation that mirrors the structure of the claim. I would hold out entire conditions, not random examples within conditions, and report performance as a function of the distance in condition space between each held-out condition and its nearest training condition, since the prediction is that accuracy should degrade with that distance and the decisive stratum is conditions with no close neighbour; this is the same distance-to-training-data analysis that bounds reliability in the low-rank decoder work and explains why retrieval matches pretrained perturbation models. I would additionally verify that the model is genuinely sensitive to its condition input by permuting conditions and confirming that predictions change appropriately, since a model that largely ignores the condition would appear to generalise while in fact predicting a condition-averaged response, and I would compare against the trivial baseline of predicting the nearest training condition's output directly, because if that matches the model then the conditioning mechanism has added nothing.
+
+**Grading keywords:** relocation not removal, with the output design failing visibly and the input design failing silently with a confident wrong answer (0.75); generalisation depends on the learned condition space, an empirical property to demonstrate (0.5); hold out whole conditions and stratify by distance in condition space, with the no-close-neighbour stratum decisive, citing the distance-to-training argument (0.75); permute conditions to test sensitivity, since an ignored condition mimics generalisation (0.5); the nearest-training-condition baseline (0.5).
 
 </details>

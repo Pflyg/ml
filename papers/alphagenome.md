@@ -36,6 +36,32 @@
 
 ---
 
+## Part 0b: The lineage — eleven years in one table
+
+🧮 **AlphaGenome is the ninth model in a direct line, and almost every design choice it makes was forced by a limitation of the one before.** Reading the genealogy is the fastest route to understanding why it looks the way it does.
+
+| Year | Model | Input | Output resolution | What it added | What forced the next step |
+|---|---|---|---|---|---|
+| 2015 | **DeepBind** | ~100 bp | One score per sequence | A CNN learns motifs from data instead of using a PWM library | Only binding, one factor, no genomic context |
+| 2015 | **DeepSEA** | 1 kb | 200 bp bin | Many chromatin features at once from one sequence; variant scoring by reference-vs-alternate | 1 kb cannot see an enhancer |
+| 2016 | **Basset** | 600 bp | One accessibility call | Accessibility specifically, with interpretable filters | Same context limit |
+| 2018 | **Basenji** | 131 kb | 128 bp | **Dilated convolutions** — receptive field grows exponentially with depth, so long context becomes affordable | Dilation reaches far but mixes information diffusely |
+| 2020 | **Basenji2** | 131 kb | 128 bp | More tracks, better training | Context still ~131 kb |
+| 2021 | **Enformer** | 196 kb | 128 bp | **Attention** replaces the deepest dilations, so distant positions are related directly rather than through a chain of convolutions | $O(N^2)$ attention caps context; 128 bp blurs splice sites |
+| 2023 | **Borzoi** | 524 kb | 32 bp | **RNA-seq coverage** as the target, so splicing and polyadenylation become visible; U-Net decoder | Still 32 bp, not 1 bp; still bulk-ish cell types |
+| 2025 | **AlphaGenome** | **1,048,576 bp** | **1 bp** | U-Net decoder with skip connections restores base resolution *while* attention runs at 128 bp — **escaping the trade-off rather than trading within it**; 11 modalities; distillation | Fixed output vocabulary of cell types; no cell-state conditioning |
+| 2026 | **[AlphaGenome 2](papers/alphagenome2.md)** | 1 Mb + a **condition** | 1 bp | Condition supplied as **input** rather than indexed in the output | — |
+
+⚖️ **The three things this table teaches, which matter more than any individual row.**
+
+**(1) Context and resolution were a genuine trade-off, and AlphaGenome's contribution is escaping it rather than winning it.** Every model from Basenji to Borzoi bought context by coarsening output, because attention and memory scale with token count. The U-Net move is clever precisely because it **decouples where attention runs from where predictions are made**: attention operates on 8,192 tokens of 128 bp each, which is affordable, and a convolutional decoder with skip connections then upsamples to 1 bp, reinjecting the encoder's fine-scale features that the coarse pathway discarded. Nothing is traded; the two requirements are met at different places in the network.
+
+**(2) The output modality determines what the model can be asked.** Basenji and Enformer predict coverage-like chromatin tracks and CAGE, so they can be asked about accessibility and transcription initiation. Borzoi predicts RNA-seq coverage, and that single change makes **splicing and polyadenylation** askable, because those are visible as the shape of coverage along a transcript. AlphaGenome adds splice-site classification and contact maps explicitly. **The lesson generalises: what a model can answer is set by what it was trained to emit, not by how large it is.**
+
+**(3) Architectural changes track one constraint each.** Dilated convolutions, attention, U-Net skips and state-space blocks ([Cerberus](papers/cerberus.md)'s Hydra, [Caduceus](papers/dna-language-models.md)'s Mamba) are four answers to the same question — how to relate distant positions affordably — and each was adopted when the previous answer hit its ceiling. **Being able to name the constraint each one solves is worth more in an exam than remembering which year each appeared.**
+
+⚠️ **And the one thing the table does not show: whether the context is used.** Nominal receptive field is a capacity claim. [Karollus and colleagues](papers/karollus-enhancers.md) showed that Enformer's explained variance came largely from promoter-proximal sequence, with no systematic distance decay for distal eQTLs — so a model can have 1 Mb of nominal context and behave like a 10 kb model. **Every row of the "input" column should be read as an upper bound, not a description of behaviour**, and this is the single most useful critical point to make about the whole line.
+
 ## Part 1: The Guide
 
 ### 1. The problem: 98% of the genome and a context-vs-resolution dilemma
@@ -513,6 +539,82 @@ AlphaGenome lists lack of single-cell conditioning and difficulty with effects b
 **Total: 3 + 4 + 4 + 4 + 4 + 3 + 4 + 4 + 4 = 34 points**
 
 ---
+
+### Question 10: The lineage (4 points)
+
+(a) Name the four architectural answers to the "relate distant positions affordably" problem and the model that introduced each. **(1.5 pts)**
+(b) Why is AlphaGenome described as *escaping* the context-resolution trade-off rather than winning it? **(1.5 pts)**
+(c) Borzoi's key change was its output, not its architecture. Explain what that bought. **(1 pt)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** Dilated convolutions, introduced by Basenji in 2018, which make the receptive field grow exponentially with depth so that long context becomes affordable; attention, introduced by Enformer in 2021, which relates distant positions directly rather than through a chain of convolutions; U-Net skip connections, used by Borzoi and made central by AlphaGenome, which carry fine-scale encoder features past the coarse pathway; and state-space or structured-convolution blocks, namely the Hydra blocks of Cerberus and the Mamba layers of Caduceus, which restore linear rather than quadratic scaling in sequence length. Each was adopted when the previous answer reached its ceiling.
+
+**(b)** Because the two requirements are met at different places in the network rather than being balanced against each other. Every model from Basenji to Borzoi bought context by coarsening its output, since attention cost and memory scale with the number of tokens, so longer inputs forced larger bins. AlphaGenome instead runs attention at 128 bp, which is 8,192 tokens over a megabase and therefore affordable, and then uses a convolutional decoder with skip connections to upsample back to 1 bp, reinjecting the high-resolution features that the coarse pathway discarded. Nothing is traded away: attention gets its coarse tokens and the output gets its base resolution, because they happen in different components.
+
+**(c)** Predicting RNA-seq coverage rather than chromatin tracks or CAGE makes splicing and polyadenylation askable, because those processes are visible as the shape of coverage along a transcript — exon-level steps for splicing, three-prime-end position for polyadenylation — whereas an accessibility or initiation track contains no information about them. The general lesson is that what a model can be asked is set by what it was trained to emit rather than by how large it is.
+
+**Grading**
+- (a) 0.375 each for dilated convolutions/Basenji, attention/Enformer, U-Net skips/Borzoi–AlphaGenome, SSM blocks/Cerberus–Caduceus.
+- (b) 0.75: identifies that attention runs coarse and the decoder restores resolution, so the requirements are met in different components. 0.75: explains why earlier models had to trade, namely that cost scales with token count.
+- (c) 0.5: RNA-seq coverage makes splicing and polyadenylation visible as coverage shape. 0.5: states the general lesson about output modality determining answerable questions.
+
+</details>
+
+### Question 11: What the lineage table does not show (3 points)
+
+(a) Why should the "input length" column be read as an upper bound? **(1.5 pts)**
+(b) Design the experiment that would test whether AlphaGenome uses its megabase. **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** Because nominal receptive field is a statement about what the architecture *can* see, not about what the trained model actually uses. Karollus and colleagues demonstrated for Enformer that most of its explained variance came from promoter-proximal sequence and that there was no systematic distance decay for distal expression quantitative trait loci, which is the signature of a model that is not exploiting its long range. A model can therefore possess a megabase of nominal context and behave substantially like a ten-kilobase model, so every entry in the input column is an upper bound on behaviour rather than a description of it.
+
+**(b)** A distance-resolved ablation. Take a set of loci with measured read-outs, and replace the input sequence at increasing distances from the transcription start site with dinucleotide-preserving shuffles, which destroy motif content while leaving base composition and local statistics intact so that the perturbation is not detectable as a composition shift. Measure how much the prediction changes as a function of the distance of the shuffled window, producing a response profile rather than a single number. A model genuinely using distal sequence will show a response that decays gradually over hundreds of kilobases; a model that is not will show a response confined to the first few kilobases regardless of its nominal window. Report the profile for several modalities separately, since splicing predictions should be local while enhancer-driven expression should not, and compare against an interventional anchor such as CRISPR interference effect sizes stratified by distance, since the question is ultimately whether distal regulation is captured.
+
+**Grading**
+- (a) 0.75: distinguishes nominal capacity from used context. 0.75: cites the Karollus finding, promoter-proximal variance and no distance decay for distal eQTLs.
+- (b) 0.5: shuffle sequence at increasing distances, dinucleotide-preserving. 0.5: measure a response profile, not a single comparison, and state the expected contrast. 0.5: stratify by modality and anchor against distance-stratified CRISPRi.
+
+</details>
+
+### Question 12: Generalist versus specialist (3 points)
+
+(a) AlphaGenome is benchmarked against a *different* baseline for each modality. Why is that the right design, and what does it prevent you from doing? **(1.5 pts)**
+(b) A few comparisons are slightly negative. Why is that the expected signature of a generalist rather than a failure? **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** It is right because the question a unified model must answer is whether it matches the best available specialist on each task, not whether it beats some single global competitor, so each modality is compared against the strongest model for that modality: Borzoi for RNA-seq coverage, Enformer for CAGE, ChromBPNet for base-resolution accessibility profiles, DeltaSplice or Pangolin for splicing, and Orca for contacts. What it prevents is aggregation: because every bar has a different baseline, the reported percentages are not on a common scale and cannot be averaged into a single headline figure, and any summary statistic across modalities would be meaningless. The honest presentation is therefore a count, namely that AlphaGenome matched or beat the best external model in twenty-two of twenty-four track evaluations and twenty-five of twenty-six variant-effect evaluations.
+
+**(b)** Because a specialist is tuned for one read-out and can exploit assumptions specific to it, whereas a generalist shares capacity and representations across eleven modalities, so small losses in individual niches are the price of breadth. The reported negatives, CAGE at 128 bp against Enformer and MFASS against Pangolin, are exactly that pattern: parity almost everywhere with occasional small deficits where a dedicated model is optimised. Reporting them is a mark of honesty rather than weakness, and the correct reading is that the generalist's value lies in answering many questions with one model and one set of variant scores, which a collection of specialists cannot do coherently because their scores are not comparable to one another.
+
+**Grading**
+- (a) 0.75: the right question for a unified model is per-task parity with the best specialist, naming at least three baselines. 0.75: percentages are not on a common scale and cannot be averaged, so a count is the honest summary.
+- (b) 0.75: specialists are tuned and can exploit task-specific assumptions while a generalist shares capacity. 0.75: names the specific negatives and reads them as the expected signature, with the coherence argument for a single model.
+
+</details>
+
+### Question 13: Where AlphaGenome sits now (3 points)
+
+(a) What limitation of AlphaGenome does AlphaGenome 2 address, and how? **(1.5 pts)**
+(b) Name two 2026 results that bear on whether this line has solved distal regulation. **(1.5 pts)**
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** **(a)** The fixed output vocabulary. AlphaGenome has a set of output heads corresponding to the cell types and assays present in its training data, so a cell type absent from training has no output unit and cannot be predicted at all, and the resolution of the question that can be asked is bounded by the output index. AlphaGenome 2 addresses this by supplying the condition as a joint input at every layer, with one condition per call, so that a new condition is a new input vector rather than a new parameter and the model can in principle be queried for a context it never saw, provided that context can be described in the same representation. This is the same design principle that separates Decima, which indexes about eight thousand eight hundred and fifty pseudobulk contexts in its output, from DeepSpot-M, which supplies the gene as a query, and from ChromFound's genome-aware tokenisation as against EpiAgent's fixed element vocabulary.
+
+**(b)** First, the CRISPR interference evidence: AlphaGenome 2 leads on the Gasperini screen with a correlation of about zero point five four against zero point four five but is tied with Cerberus and AlphaGenome 1 on the Fulco screen at around zero point seven, and reports no gain beyond roughly one hundred kilobases, while an independent benchmark found Cerberus gave no improvement on distal enhancers despite improving on expression quantitative trait loci. Second, the activity-by-contact model, a formula with no machine learning at all whose activity term is the geometric mean of accessibility and H3K27ac and whose contact term can be a distance power law, remains competitive with these models on distal enhancer–gene assignment. Together these indicate that the line has substantially solved promoter-proximal prediction while distal regulation remains open, and that the consistency of this across attention, state-space and diffusion architectures suggests the limitation is not architectural.
+
+**Grading**
+- (a) 0.75: the fixed output vocabulary, so unseen cell types have no output unit. 0.75: condition-as-input at every layer makes a new condition a new input vector, with at least one parallel such as Decima versus DeepSpot-M.
+- (b) 0.75: the CRISPRi picture with at least two specific figures and the no-gain-beyond-100 kb point. 0.75: ABC's continued competitiveness, and the architecture-independence argument.
+
+</details>
 
 ## Sources
 

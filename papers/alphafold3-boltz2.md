@@ -20,6 +20,38 @@
 
 ---
 
+## 0. The problem, in plain terms
+
+🧮 **AlphaFold 2 solved a problem that was not quite the biological one.** It predicts the structure of **a protein chain, alone**. But almost nothing in a cell is a protein chain alone:
+
+- An enzyme works on a **substrate** — a small molecule sitting in its active site.
+- A transcription factor works by binding **DNA**.
+- A ribosome is protein **and RNA** together.
+- Roughly half of all drugs act on a protein by occupying a pocket, so the object of interest is the **protein–ligand complex**, not the protein.
+- Many proteins require **metal ions** (zinc fingers, haem iron) or carry **modified residues** (phosphorylation, glycosylation) without which the structure is wrong.
+
+So the practical question after 2021 was not "can we fold a protein" but **"can we predict the structure of the actual assembly"** — protein with its partners, whatever they are. That is AlphaFold 3's problem.
+
+🧮 **And a second problem, which is what Boltz-2 addresses.** Even a perfect protein–ligand structure does not tell a drug discoverer what they need. The question in drug discovery is **how tightly** a compound binds — the **affinity** — because that is what determines whether a compound is a lead or a dead end, and it is what medicinal chemists optimise over thousands of analogues. A structure says *where* a molecule sits; affinity says *whether it stays*. Those are different quantities (§3), and predicting the first does not give you the second.
+
+⚖️ **Why these two problems have different characters.** Extending to arbitrary chemistry is an **expressiveness** problem: the old architecture literally had no way to represent a benzene ring, so the fix is architectural (§1). Predicting affinity is an **information** problem: the quantity is a free energy involving ensembles, entropy and the unbound state, none of which a single predicted structure contains, so the fix is a separate prediction head trained on measured affinities. **Recognising which kind of problem you face is a general diagnostic skill** — architectural problems are solved by changing the model, informational ones only by adding data or a new target.
+
+## 0b. AlphaFold 2 → AlphaFold 3: what changed and why
+
+| | AlphaFold 2 (2021) | AlphaFold 3 (2024) | Why |
+|---|---|---|---|
+| **Scope** | Protein chains (multimers later) | Proteins + DNA + RNA + ligands + ions + modified residues | The biological object is an assembly (§0) |
+| **Trunk** | Evoformer: MSA representation + pair representation, with triangle updates | **Pairformer**: reduced MSA processing, pair representation retained | The MSA stack was expensive; most of the geometric reasoning lives in the pair representation |
+| **Decoder** | Structure module: residue frames + invariant point attention + torsions | **Diffusion** over raw atom coordinates | Frames and torsions are protein-specific and cannot represent a ligand (§1) |
+| **Output character** | Essentially deterministic | **Generative** — samples | A diffusion model samples from a distribution rather than emitting a mean |
+| **Chemistry guarantees** | Built in by the parameterisation | **Learned, hence approximate** | The price of the decoder change (§1–2) |
+| **Confidence** | pLDDT, PAE | pLDDT, PAE (plus complex-level measures) | Unchanged in kind |
+| **MSA dependence** | Central | **Still present** | The epistemic foundation did not change |
+
+⚖️ **The single most important row is the decoder**, because every other consequence follows from it: arbitrary chemistry becomes expressible, outputs become generative, and chemical validity stops being guaranteed. **If you remember one thing about AF3, remember that it traded a protein-specific parameterisation that guaranteed valid geometry for a general one that has to learn it.**
+
+🧮 **What did *not* change, and why that bounds everything.** AlphaFold 3 still relies on multiple sequence alignments, so every limitation that followed from that in AlphaFold 2 persists unchanged: shallow-alignment targets, including orphan proteins, fast-evolving viral proteins and *de novo* designs, remain hard. It still outputs **one structure**, not an ensemble, so flexibility, allostery and induced fit remain unrepresented. And it still cannot predict the effect of a point mutation reliably, because a single substitution barely changes the alignment. **Scope expanded; the evidential foundation did not** — which is why the MSA-free direction (ESMFold, RGN2) addresses a deeper limitation than AF3 does, even though AF3 is the more celebrated advance.
+
 ## 1. Why the structure module had to go
 
 AlphaFold 2's structure module is built around protein geometry: residues as frames, backbone torsions, side-chain rotamers, invariant point attention operating on residue frames. **That is a protein-specific parameterisation**, and it simply has no representation for a small molecule, a metal ion, or a modified nucleotide — there are no residue frames for a benzene ring.
@@ -183,5 +215,49 @@ AlphaFold 2's structure module is built around protein geometry: residues as fra
 **Model answer.** No, and the paper does not claim it can. The authors describe a moderate improvement of Boltz-2 over Boltz-1 that narrows the gap between open models and proprietary ones, which is a careful formulation and should not be read as solving affinity prediction; independent evaluations of the reliability of such methods for structure and binding affinity prediction exist precisely because the question is open. There are four substantive reasons for caution. The evaluation is confounded by chemotype bias, since public affinity data cluster around known scaffolds and a model can succeed by recognising a series rather than by understanding binding, so performance on a novel scaffold is not established by aggregate benchmark numbers and must be read stratified by training-set similarity. Affinity is a free-energy difference involving the ensemble, entropy, desolvation and the unbound state, so a model predicting it from structure-derived representations is approximating a thermodynamic quantity from incomplete information rather than computing it. The quantity itself is often not what determines a drug's behaviour, since association and dissociation kinetics, selectivity against related targets, and properties such as solubility and metabolic stability frequently matter more, and none of these is predicted. And assay heterogeneity means the training labels themselves carry systematic error. What it is genuinely good for is prioritisation: ranking a large virtual library so that experimental effort is concentrated on the most promising compounds, where even a moderate correlation delivers substantial value because the alternative is testing at random. I would therefore propose using it to triage, validating a sample of its top predictions and a matched random sample experimentally so that the enrichment is measured on this particular target series rather than assumed from a published benchmark, and reporting that enrichment as the basis for how much to trust subsequent predictions.
 
 **Grading keywords:** no, and quotes the authors' own "moderate improvement" and "narrowing the gap" framing, noting independent reliability evaluations (0.75); chemotype bias means novel-scaffold performance is unestablished and must be stratified by training similarity (0.75); affinity is a thermodynamic quantity requiring ensemble, entropy, desolvation and the unbound state (0.5); kinetics, selectivity and ADME often matter more and are unpredicted; assay heterogeneity corrupts labels (0.5); the right use is triage, with measured enrichment against a matched random sample on this series (0.75).
+
+</details>
+
+**Q10.** What problem does AlphaFold 3 solve that AlphaFold 2 did not, and why did it matter?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** AlphaFold 2 predicts the structure of a protein chain in isolation, but almost nothing in a cell is a protein chain in isolation, so it solved a problem adjacent to the biological one. An enzyme acts on a substrate occupying its active site; a transcription factor functions by binding DNA; a ribosome is protein and RNA together; roughly half of all drugs act by occupying a pocket in a protein, so the object of interest in pharmacology is the protein–ligand complex rather than the protein; and many proteins require metal ions such as the zinc of a zinc finger or the iron of a haem group, or carry modified residues from phosphorylation or glycosylation, without which the predicted structure is simply wrong. The practical question after 2021 was therefore not whether a protein could be folded but whether the structure of the actual assembly could be predicted, with whatever partners it has, and that is what AlphaFold 3 addresses by co-folding proteins together with DNA, RNA, ligands, ions and modified residues in a single model. Why it mattered is that the applications people wanted were all assembly-level: structure-based drug design needs the ligand in the pocket, understanding gene regulation needs the protein on the DNA, and interpreting a disease mutation often needs the cofactor. A tool that predicts the apo protein leaves the biologically decisive part of the picture missing, so the extension was not an incremental convenience but the difference between a scientific curiosity and a usable instrument for the main applications.
+
+**Grading keywords:** AF2 predicts an isolated chain, which is not the biological object (0.5); gives at least four concrete cases, substrate, DNA, RNA, drug pocket, ions or modified residues (0.75); the post-2021 question is the structure of the assembly, which AF3 co-folds (0.5); why it mattered, the wanted applications are all assembly-level, so apo prediction leaves the decisive part missing (0.75).
+
+</details>
+
+**Q11.** Give the AlphaFold 2 to AlphaFold 3 comparison, and say which change drives the rest.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The scope broadened from protein chains, with multimers added later, to proteins together with DNA, RNA, ligands, ions and modified residues. The trunk changed from the Evoformer, which jointly refined a multiple sequence alignment representation and a pair representation using triangle updates, to a Pairformer with reduced alignment processing while retaining the pair representation, on the reasoning that the alignment stack was expensive and most of the geometric reasoning resides in the pair representation. The decoder changed from a structure module built on residue frames, invariant point attention and torsion angles to a diffusion model over raw atom coordinates. The output character changed from essentially deterministic to generative, since a diffusion model samples from a distribution rather than emitting a mean. Chemical validity changed from being guaranteed by the parameterisation to being learned and therefore approximate. Confidence estimation remained unchanged in kind, still pLDDT and predicted aligned error, and dependence on multiple sequence alignments remained central. The decoder change drives everything else, which is the point to state explicitly: the structure module's residue frames, rotamers and torsions are a protein-specific parameterisation with no representation for a benzene ring or a magnesium ion, so arbitrary chemistry required a decoder that generates atom coordinates directly with no assumption about what the atoms belong to; that decoder is generative, hence the change in output character; and because it works on raw coordinates it no longer inherits the geometric guarantees that the idealised parameterisation provided for free, hence the loss of built-in chemical validity and the need for physics-based steering at sampling time.
+
+**Grading keywords:** scope, trunk, decoder, output character, validity, confidence and MSA rows stated correctly with reasons (0.75); identifies the decoder as the driving change (0.5); frames and torsions are protein-specific with no ligand representation, so direct coordinate generation was required (0.75); generative character and loss of geometric guarantees both follow from it (0.75).
+
+</details>
+
+**Q12.** What did *not* change from AlphaFold 2, and why does that bound AlphaFold 3?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The evidential foundation did not change. AlphaFold 3 still relies on multiple sequence alignments to supply co-evolutionary information, so every limitation following from that in AlphaFold 2 persists unchanged: targets with shallow alignments remain hard, including orphan proteins with few detectable homologues, rapidly evolving proteins such as many viral antigens, and de novo designed sequences that have no natural homologues at all. It still outputs a single structure rather than a conformational ensemble, so flexibility, allostery and induced fit are unrepresented, which matters because many proteins of pharmacological interest function precisely through conformational change and because binding is ensemble biology. It still cannot reliably predict the effect of a point mutation, since a single substitution changes the alignment negligibly and so barely moves the prediction, which means that despite its expanded scope it remains unsuitable for variant effect prediction. And its training data remain structural databases, which are biased toward complexes that crystallise or are otherwise tractable, so membrane proteins, intrinsically disordered regions and transient interactions stay under-represented. The way to summarise this is that scope expanded while the foundation did not: AlphaFold 3 can represent far more kinds of molecular object, but it knows about them by the same means and with the same blind spots. That is why the alignment-free direction represented by ESMFold and RGN2, which substitutes a protein language model for the alignment, addresses a deeper limitation than AlphaFold 3 does, even though AlphaFold 3 is the more celebrated advance; most progress since 2021 has been along the scope axis rather than the foundation axis.
+
+**Grading keywords:** MSA dependence persists, so shallow-alignment targets remain hard, naming orphans, viral proteins and designs (0.75); a single structure not an ensemble, so flexibility, allostery and induced fit are unrepresented and binding is ensemble biology (0.75); still not a variant-effect predictor, since a substitution barely changes the alignment (0.5); structural-database bias persists (0.25); scope expanded but the foundation did not, so MSA-free work addresses the deeper limitation (0.5).
+
+</details>
+
+**Q13.** Distinguish an expressiveness problem from an information problem using these two papers.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** An expressiveness problem is one where the needed answer cannot be represented by the model at all, and it is solved by changing the architecture. Extending structure prediction to ligands is of this kind: AlphaFold 2's structure module represents residues as rigid frames with backbone torsions and side-chain rotamers, a parameterisation that simply has no construct corresponding to a benzene ring or a magnesium ion, so no amount of additional data would have enabled it to place a ligand. The fix was accordingly architectural, replacing the structure module with a diffusion decoder that generates atom coordinates directly and makes no assumption about what an atom belongs to, after which arbitrary chemistry becomes representable. An information problem is one where the needed answer is not determined by the available input, and it is solved only by adding data or by predicting a different target. Binding affinity is of this kind: it is a free-energy difference between bound and unbound states, so it depends on the ensemble of conformations rather than a single pose, on entropy including the loss of ligand and side-chain freedom and the ordering of water, on desolvation, and on the unbound state, which structure prediction never models at all. Consequently two ligands can bind in almost identical poses while differing in affinity by orders of magnitude, and no architectural change to a structure predictor can recover affinity from a pose. Boltz-2 accordingly adds an affinity prediction branch trained on measured affinities rather than deriving affinity from its coordinates. Recognising which kind of problem one faces is a transferable diagnostic: architectural problems are solved by changing the model, informational ones only by changing what is measured or predicted.
+
+**Grading keywords:** defines expressiveness as representability, solved architecturally, with the frames-cannot-encode-a-ligand example and the diffusion fix (0.75); defines information as not determined by the input, solved by new data or targets (0.5); affinity is a free energy requiring ensemble, entropy, desolvation and the unbound state, none in a pose (0.75); identical poses can differ in affinity by orders of magnitude, so no architecture recovers it; hence a separate trained branch (0.5); the transferable diagnostic (0.25).
 
 </details>

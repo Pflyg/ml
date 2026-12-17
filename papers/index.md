@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
 
-**100 paper pages · 905 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**100 paper pages · 921 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -14,8 +14,8 @@
 | L2 DNA | [DeepBind: Sequence Specificities of DNA- and RNA-Binding Proteins](papers/deepbind.md) | 9 | convolutional neural network, motif, position weight matrix, PWM, convolution as motif scan, rectification |
 | L2–L3 | [Optimised CNN Architectures for Genomics: Architecture Search and Design Choices](papers/cnn-architecture-optimization.md) | 9 | CNN architecture, kernel width, depth, pooling, motif detection, hyperparameter search |
 | L3 Methods | [Navigating the Pitfalls of Applying Machine Learning in Genomics](papers/ml-pitfalls.md) | 9 | distributional differences, covariate shift, dependent examples, data leakage, confounding, collider |
-| L4 Sequence-to-function | [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) | 9 | conditional model, cell state conditioning, cell type, 1 Mb context, U-Net, convolutional encoder |
-| L4 Chromatin | [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) | 9 |  |
+| L4 Sequence-to-function | [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) | 13 | conditional model, cell state conditioning, cell type, 1 Mb context, U-Net, convolutional encoder |
+| L4 Chromatin | [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) | 13 |  |
 | L4 Chromatin | [Basenji: Sequential Regulatory Activity Predictions Across Chromosomes](papers/basenji.md) | 9 | dilated convolutions, exponential receptive field, residual blocks, CAGE, DNase, histone ChIP-seq |
 | L4 Chromatin | [Basset: Learning the Regulatory Code of the Accessible Genome](papers/basset.md) | 9 | DNase I hypersensitivity, DHS, chromatin accessibility, 600 bp input, 164 cell types, multi-task CNN |
 | L4 Chromatin | [Borzoi: Predicting RNA-seq Coverage from DNA Sequence](papers/borzoi.md) | 9 | RNA-seq coverage, 524 kb, 32 bp, U-Net, transformer at 128 bp, squashed scale |
@@ -41,7 +41,7 @@
 | L4/L5 Enhancer–gene ground truth | [The ABC Model and the CRISPRi Enhancer Screens (Fulco, Gasperini)](papers/abc-crispri.md) | 9 | CRISPRi, dCas9-KRAB, FlowFISH, enhancer–promoter link, ABC score, activity |
 | L4 Overview / genealogy | [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) | 9 | DeepBind, DeepSEA, Basset, Basenji, Basenji2, Enformer |
 | L5 Folding | [Akita: Predicting 3D Genome Folding from DNA Sequence](papers/akita.md) | 9 | Hi-C, Micro-C, contact map, 1 Mb input, 2, 048 bp bins |
-| L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 11 | MSA, multiple sequence alignment, co-evolution, Evoformer, pair representation, triangle attention |
+| L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 15 | MSA, multiple sequence alignment, co-evolution, Evoformer, pair representation, triangle attention |
 | L5 Folding | [Chiron3D: The DNA Code of CTCF-Mediated Chromatin Looping](papers/chiron3d.md) | 9 | chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model |
 | L5 3D genome | [ChromaFold: 3D Contact Maps from Single-Cell Chromatin Accessibility Alone](papers/chromafold.md) | 9 | scATAC-seq, pseudobulk accessibility, co-accessibility, CTCF motif track, predicted CTCF, V-stripe |
 | L5 Folding | [CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures](papers/chromatix.md) | 9 | polymer model, self-avoiding chain, fractal Monte Carlo, null model, specific contacts, Bayesian inference |
@@ -100,7 +100,7 @@
 | L13 Histopathology | [PAST: Single-Cell Morpho-Molecular Foundation Modelling from Histopathology](papers/past.md) | 9 | PAST, morpho-molecular, single-cell, paired cell image–transcriptome, cross-modal representation, virtual immunohistochemistry |
 | L13 Histopathology | [Pathology Foundation Models: UNI, Virchow, Prov-GigaPath, CONCH, TITAN](papers/pathology-foundation-models.md) | 9 | computational pathology, whole-slide image, patch encoder, DINOv2, self-supervised, UNI |
 | L13/L11 Histopathology | [SQUALL: Histology Aligned to Spatial Molecular Programs](papers/squall.md) | 9 | SQUALL, histMol, multimodal foundation model, spatial molecular programs, histology–molecular alignment, latent programs |
-| L14 Structure + affinity | [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) | 9 | AlphaFold 3, Boltz-1, Boltz-2, Chai-1, Protenix, OpenFold3 |
+| L14 Structure + affinity | [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) | 13 | AlphaFold 3, Boltz-1, Boltz-2, Chai-1, Protenix, OpenFold3 |
 | Extra | [DriverOmicsNet: Graph Convolutional Multi-omics Exploration of Cancer Driver Genes](papers/driveromicsnet.md) | 9 | graph convolutional network, GCN, multi-omics, STRING PPI, WGCNA, co-expression |
 | Extra | [Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers](papers/fixed-point-reasoners.md) | 9 | looped transformer, weight sharing, effective depth, latent reasoning, fixed point, convergence |
 | Extra | [GeneICL: A Tabular Foundation Model for Bulk Transcriptomics](papers/geneicl.md) | 9 | tabular foundation model, in-context learning, ICL, prior-data fitted network, TabPFN, TabICL |
@@ -123,7 +123,7 @@
 8. Place Akita, Orca, C.Origami and Chiron3D relative to one another.
 9. A clinician asks you to predict the effect of a patient's 400 kb inversion. How do you proceed and what do you report?
 
-### [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) · 11 questions
+### [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) · 15 questions
 
 1. What do the MSA and pair representations encode, and why are triangle updates needed?
 2. Why is FAPE preferable to plain coordinate RMSD as a loss?
@@ -136,8 +136,12 @@
 9. How would you assess an AlphaFold prediction before relying on it?
 10. Why was protein structure prediction hard for fifty years, and what insight unlocked it?
 11. What do the ablations show, and why is the template result the interesting one?
+12. Trace the four stages of protein structure prediction and say what each added.
+13. AlphaFold 1 already had a deep network, MSAs and distograms. What exactly did AlphaFold 2 add?
+14. Why does RoseTTAFold matter for assessing AlphaFold 2?
+15. Explain SE(3) invariance versus equivariance and why it separates the generations.
 
-### [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) · 9 questions
+### [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) · 13 questions
 
 1. Why did AlphaFold 2's structure module have to be replaced to handle ligands?
 2. Distinguish accuracy metrics from validity checks and say why both are needed.
@@ -148,8 +152,12 @@
 7. What has not changed from AlphaFold 2?
 8. Draw out the parallel with HiCDiffusion.
 9. A chemist asks whether Boltz-2 can replace experimental affinity measurement. Answer.
+10. What problem does AlphaFold 3 solve that AlphaFold 2 did not, and why did it matter?
+11. Give the AlphaFold 2 to AlphaFold 3 comparison, and say which change drives the rest.
+12. What did *not* change from AlphaFold 2, and why does that bound AlphaFold 3?
+13. Distinguish an expressiveness problem from an information problem using these two papers.
 
-### [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) · 9 questions
+### [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) · 13 questions
 
 1. What is the difference between fixed parallel outputs and conditional outputs, and why does it matter?
 2. Why does bulk averaging dilute a cell-type-specific variant effect? Give numbers.
@@ -160,8 +168,12 @@
 7. Why is the closed, API-only release a methodological limitation?
 8. AlphaGenome 2 "identifies nearly twice as many variants." What should you check?
 9. Design an evaluation of the claim that it generalises to unseen cell types.
+10. Explain AlphaGenome 2's problem and fix to someone who has not read the paper.
+11. Give the AlphaGenome 1 to AlphaGenome 2 comparison.
+12. Place AlphaGenome 2 on the output-index versus input-conditioning axis, with examples.
+13. Why is the condition representation now the hard part, and how would you test it?
 
-### [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) · 9 questions
+### [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) · 13 questions
 
 1. Context vs resolution (3 points)
 2. Inputs, shapes and architecture (4 points)
@@ -172,6 +184,10 @@
 7. Knowledge distillation in depth (4 points)
 8. Reading the benchmark table (4 points)
 9. Designing the missing experiment (4 points)
+10. The lineage (4 points)
+11. What the lineage table does not show (3 points)
+12. Generalist versus specialist (3 points)
+13. Where AlphaGenome sits now (3 points)
 
 ### [ASAP: High-Resolution Chromatin Accessibility Prediction with ConvNeXt V2](papers/asap.md) · 9 questions
 
