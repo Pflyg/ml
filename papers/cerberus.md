@@ -4,6 +4,9 @@
 **Lecture link:** L4 (sequence-to-function). **Borzoi's direct successor, from the same lab.** Read after [Borzoi](papers/borzoi.md) and alongside [AlphaGenome](papers/alphagenome.md) / [AlphaGenome 2](papers/alphagenome2.md); the controlled-comparison design is the same principle as [ASAP](papers/asap.md)'s.
 **Keywords:** state space model, SSM, Mamba-2, Hydra, bidirectional, attention replacement, 786 kb context, 32 bp resolution, 8,361 human tracks, ensemble of eight, exon readout, GTEx v11, fine-mapped eQTL sQTL paQTL, matched negatives, AUPRC, efficiency, linear complexity, Borzoi successor
 
+**See also:** [Evo 2](papers/evo2.md) — the same Hyena lineage, self-supervised.
+
+
 **See also:** [the ABC model and CRISPRi screens](papers/abc-crispri.md) — the distal-enhancer benchmark where Cerberus does not improve · [DNA language models](papers/dna-language-models.md) (Caduceus uses the same Mamba family).
 
 

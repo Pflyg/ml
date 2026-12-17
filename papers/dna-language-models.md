@@ -4,6 +4,9 @@
 **Lecture link:** L4 / L7–L8 — the **self-supervised** branch of sequence modelling, the alternative to the supervised line on [the lineage page](papers/seq2func-lineage.md). Compare [AlphaGenome](papers/alphagenome.md) (supervised, multi-modal), [Cerberus](papers/cerberus.md) (also uses Mamba-2, but supervised), [Geneformer](papers/geneformer.md) / [scGPT](papers/scgpt.md) (the single-cell analogue), [scFM zero-shot evaluation](papers/scfm-zeroshot.md) (the same critique, one domain over).
 **Keywords:** genomic language model, self-supervised, masked language modelling, next-token prediction, likelihood, zero-shot variant effect, DNABERT-2, Nucleotide Transformer, NTv3, HyenaDNA, Hyena operator, Caduceus, Mamba, reverse-complement equivariance, Evo 2, StripedHyena, multi-species training, context length, embeddings as features, fine-tuning, benchmark fairness
 
+**Full page:** [Evo 2](papers/evo2.md) — the largest model of this family, covered in detail.
+
+
 **Recent (2025–26):** [Decima](papers/decima.md), [GET](papers/get.md).
 
 

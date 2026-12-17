@@ -24,7 +24,7 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
 
 ## Start here
 
-- **[All papers (searchable overview)](papers/index.md)**: 87 papers with their lecture links, keywords and every exam question, 786 in total.
+- **[All papers (searchable overview)](papers/index.md)**: 90 papers with their lecture links, keywords and every exam question, 815 in total.
 - **[Exam playbook + metrics glossary](exam-playbook.md)**: the six question types from the 2024 SpatialGlue exam, an answer template, an open-internet workflow and a fairness checklist.
 - **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + full practice exam).
 

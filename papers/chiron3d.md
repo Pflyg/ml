@@ -5,6 +5,9 @@
 **Lecture link:** L5 (3D genome). Read next to [Akita](papers/akita.md) (DNA-only, Hi-C), [C.Origami](papers/corigami.md) (DNA + CTCF + ATAC) and [UniversalEPI](papers/universalepi.md) (DNA + ATAC, accessible pairs).
 **Keywords:** chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model, cell-type-specific training, DNA foundation model embeddings, nucleotide-level attribution, loop strength, anchor strength, loop stability, in silico editing, single-nucleotide edits, motif affinity, Ewing sarcoma
 
+**See also:** [Evo 2](papers/evo2.md).
+
+
 **See also:** [DNA language models](papers/dna-language-models.md) — where Chiron3D's foundation-model embeddings come from.
 
 

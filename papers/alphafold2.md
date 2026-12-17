@@ -1,71 +1,164 @@
 # AlphaFold 2: Highly Accurate Protein Structure Prediction
 
-**Paper:** Jumper, J. *et al.* "Highly accurate protein structure prediction with AlphaFold." *Nature* 596, 583–589 (2021). [doi:10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2) · Proteome follow-up: Tunyasuvunakool *et al.*, *Nature* 2021.
-**Lecture link:** L5 (folding), paper presentation 4. Contrast: RGN2 (paper presentation 5) for orphan proteins; RoseTTAFold.
-**Keywords:** MSA, multiple sequence alignment, Evoformer, pair representation, triangle attention, triangle multiplicative update, structure module, invariant point attention, IPA, recycling, FAPE loss, pLDDT, PAE, CASP14, GDT, lDDT, self-distillation, templates
+**Paper:** Jumper, J. *et al.* "Highly accurate protein structure prediction with AlphaFold." *Nature* 596, 583–589 (2021). [doi:10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2) · Proteome follow-up: Tunyasuvunakool, K. *et al.*, "Highly accurate protein structure prediction for the human proteome," *Nature* 596, 590–596 (2021) · Open reproduction: **OpenFold** (Ahdritz *et al.*, *Nature Methods* 2024)
+**Lecture link:** L5 (folding), paper presentation 4. Contrast: RGN2 (paper presentation 5) for orphan proteins; RoseTTAFold; ESMFold.
+**Keywords:** MSA, multiple sequence alignment, co-evolution, Evoformer, pair representation, triangle attention, triangle multiplicative update, structure module, invariant point attention, IPA, recycling, FAPE loss, pLDDT, PAE, CASP14, GDT_TS, lDDT, TM-score, self-distillation, noisy student, templates, ablation
 
 **Recent (2025–26):** [AlphaFold 3 and Boltz-2](papers/alphafold3-boltz2.md) — diffusion, complexes and affinity.
 
+> **TL;DR.** AlphaFold 2 maps an amino-acid sequence plus its **MSA** (and optional templates) to 3D atomic coordinates. The **Evoformer** jointly refines an MSA representation and a **pair representation** using attention with **triangle updates** that enforce geometric consistency. A **structure module** with **invariant point attention** builds backbone frames and side chains. Iterative **recycling** and the **FAPE** loss complete the model. It reached near-experimental accuracy at CASP14.
 
-> **TL;DR.** AlphaFold 2 maps an amino-acid sequence plus its **MSA** (and optional templates) to 3D atomic coordinates. The **Evoformer** jointly refines an MSA representation and a **pair representation** using attention with **triangle updates** that enforce geometric consistency. A **structure module** with **invariant point attention** builds the backbone frames and side chains. Iterative **recycling** and a **FAPE** loss complete the model. It reached near-experimental accuracy at CASP14.
+> **🧭 EXAM USE.** The examinable mechanics are the **two representations** (MSA and pair), the **triangle updates** that enforce geometric consistency, **invariant point attention**, **FAPE** and **recycling** — plus the single biggest limitation, dependence on **deep MSAs**. For a longer answer, know the **ablation ranking** (§6): end-to-end training, IPA and recycling matter most; templates matter least.
 
-> **🧭 EXAM USE.** For AlphaFold 2 the examinable mechanics are the **two representations** (MSA and pair), the **triangle updates** that enforce geometric consistency, **invariant point attention**, **FAPE** and **recycling** — plus the single biggest limitation, dependence on **deep MSAs**.
+---
+
+## 0. The problem, in plain terms
+
+🧮 **What is being solved.** A protein is made as a linear chain of amino acids, specified directly by a gene. It then folds into a specific 3D shape, and **the shape is what does the work** — an enzyme's active site, an antibody's binding pocket, a channel's pore are all geometric arrangements of residues that may be far apart along the chain. So the practical question is: **given the sequence, what is the shape?**
+
+**Why it was hard for fifty years.** Three reasons worth stating.
+
+| Obstacle | Explanation |
+|---|---|
+| **The search space is astronomical** | Each residue has several rotatable backbone and side-chain angles; with a few hundred residues the number of conformations vastly exceeds anything enumerable (this is Levinthal's paradox — a protein cannot be searching randomly, since it folds in milliseconds) |
+| **The energy function is not accurate enough** | Physics-based folding requires summing many small, near-cancelling terms — hydrogen bonds, van der Waals, hydrophobic burial, solvation — and small errors accumulate into the wrong global minimum |
+| **Experimental structures are slow and biased** | X-ray crystallography, NMR and cryo-EM each take months to years per structure, and they work best on soluble, well-behaved, crystallisable proteins, so the Protein Data Bank is both small (~10⁵ structures) relative to known sequences (~10⁸) and systematically unrepresentative |
+
+**The gap that mattered.** Sequences are cheap and structures are expensive, so the vast majority of known proteins had no structure. CASP, a biennial blind competition, measured progress: before 2018 the field was far from experimental accuracy on hard targets.
+
+🧮 **The key insight AlphaFold 2 exploits — co-evolution, which should be stated before any architecture.** If two residues are in physical contact in the folded protein, a mutation at one is often destabilising unless compensated by a mutation at the other. Over evolutionary time, contacting pairs therefore **mutate in a correlated way**. So if you collect many homologous sequences from other organisms and align them (a **multiple sequence alignment**), then columns that covary are candidate contacts. This converts structure prediction into a statistical problem about an alignment — and it explains, in one step, the model's central strength and its central weakness: **everything depends on having enough homologous sequences to see the correlations.**
+
+⚖️ **Why AlphaFold 2 beat earlier co-evolution methods.** Earlier methods extracted contacts from the MSA as a *separate, upstream step* and then fed a contact map to a folding procedure. AlphaFold 2 instead learns the MSA representation and the structure **end-to-end, jointly, with recycling**, so the emerging structure feeds back to reinterpret the alignment. The ablations (§6) show this end-to-end coupling is where most of the performance comes from — not any single clever module.
+
+---
 
 ## 1. Inputs → outputs
 
 | | Content |
 |---|---|
-| Input | Target sequence (length $L$); MSA ($N_{\text{seq}}\times L$) from genetic databases; templates (optional) |
-| Representations | MSA rep $N_{\text{seq}}\times L\times c_m$; pair rep $L\times L\times c_z$ |
-| Output | 3D coordinates for all heavy atoms; **pLDDT** per residue (local confidence, 0–100); **PAE** (predicted aligned error between residue pairs); distogram |
+| **Input** | Target sequence (length $L$); **MSA** ($N_{\text{seq}} \times L$) retrieved by searching genetic databases; **templates** (optional) — known structures of related proteins |
+| **Internal representations** | MSA representation $N_{\text{seq}} \times L \times c_m$; **pair representation** $L \times L \times c_z$ (one vector per residue *pair*) |
+| **Output** | 3D coordinates for all heavy atoms; **pLDDT** per residue (local confidence, 0–100); **PAE** (predicted aligned error for each residue pair); a distogram (distribution over pairwise distances) |
+
+🧮 **Why there are two representations, which is the first thing to understand about the architecture.** The MSA representation is indexed by (sequence, residue) and holds evolutionary information — what appears at each position across homologues. The pair representation is indexed by (residue, residue) and holds **geometric** information — what is known about the relationship between two positions. These are different objects answering different questions, and the Evoformer's job is to pass information between them: evolution constrains geometry (covarying columns imply contact), and geometry constrains the reading of evolution (if $i$ and $j$ are known to be close, that changes what a correlation between them means). **The pair representation is effectively a learned, continuously refined contact map**, which is why the architecture can be read as "do contact prediction and folding simultaneously rather than in sequence".
+
+⚖️ **Why pLDDT and PAE are not decoration.** A prediction without a confidence estimate cannot be used: a biologist needs to know which parts of the model to trust. **pLDDT** is per-residue and answers "is this region's local geometry right?"; **PAE** is per-pair and answers "if I align on domain A, how wrong is domain B's position?" — which is the question that matters for multi-domain proteins, because two domains can each be individually accurate while their relative orientation is unknown. pLDDT alone cannot express that, and reporting only pLDDT for a multi-domain protein is a standard error. A further consequence, discovered after publication: **low pLDDT is itself informative**, correlating with intrinsic disorder, so the model doubles as a disorder predictor.
+
+---
 
 ## 2. Architecture
 
-1. **Evoformer (48 blocks):** row-wise MSA attention **biased by the pair representation**; column-wise attention (across sequences, co-evolution); an outer-product mean sends MSA → pair. The pair is updated with **triangle multiplicative updates** and **triangle self-attention**: edge $(i,j)$ is updated from edges $(i,k)$ and $(k,j)$, which encourages triangle inequality / consistency.
-2. **Structure module:** each residue is a rigid frame (rotation + translation). **Invariant point attention** is attention that is invariant to global rotations/translations. It predicts torsion angles for side chains.
-3. **Recycling:** outputs are fed back as inputs (≈3 iterations).
+**1. Evoformer (48 blocks).** Row-wise MSA attention **biased by the pair representation**; column-wise attention (across sequences — this is where co-evolution is read); an **outer-product mean** sends MSA → pair. The pair is updated with **triangle multiplicative updates** and **triangle self-attention**: edge $(i,j)$ is updated from edges $(i,k)$ and $(k,j)$.
 
-⚖️ Co-evolution in the MSA (correlated mutations) reveals contacts. That is why AlphaFold 2 degrades for proteins with **shallow MSAs** (orphans, de novo designs), the gap RGN2 targets with a protein language model instead of MSAs.
+🧮 **Why the triangle updates, and why this is the most elegant idea in the paper.** Distances must satisfy the **triangle inequality**: if $i$ is close to $k$ and $k$ is close to $j$, then $i$ cannot be far from $j$. An unconstrained $L \times L$ array of pair features has no reason to respect that — it could assert a geometrically impossible set of distances. Updating edge $(i,j)$ from the two edges $(i,k)$ and $(k,j)$ for all $k$ builds the constraint into the computation, so the pair representation is pushed toward **geometric self-consistency** before any coordinates exist. This is the same principle as elsewhere in the course: a known constraint belongs in the architecture rather than being learned approximately — compare [Akita](papers/akita.md)'s output symmetrisation, [Caduceus](papers/dna-language-models.md)'s reverse-complement equivariance, and [Boltz steering](papers/alphafold3-boltz2.md)'s physics at sampling time.
+
+**2. Structure module.** Each residue is a **rigid frame** (a rotation and a translation — the "residue gas"). **Invariant point attention** predicts updates to these frames, then torsion angles place the side chains.
+
+🧮 **Why invariant point attention.** A protein's structure is defined up to global rotation and translation: rotating the whole molecule changes every coordinate but changes nothing physical. A network operating on raw coordinates would have to learn this invariance from data, wasting capacity and never achieving it exactly. IPA is constructed so that its output is **invariant to global rotation and translation by design**, so the model cannot be confused by an arbitrary choice of reference frame. Representing residues as frames rather than points also makes side-chain placement natural, since a side chain's position is best expressed relative to its own backbone.
+
+**3. Recycling (≈3 iterations).** Outputs — the pair representation, MSA first row and predicted coordinates — are fed back as inputs and the whole network runs again.
+
+🧮 **Why recycling works, and why it is cheap.** Folding is a chicken-and-egg problem: a better structure hypothesis would let you read the alignment better, and a better alignment reading would give a better structure. Recycling resolves it by alternating, giving the effect of a much deeper network **without additional parameters**, since the same weights are reused. Gradients are not propagated through all iterations, which keeps memory tractable. The ablations show this is one of the largest contributors (§6).
+
+---
 
 ## 3. Training and losses
 
-- PDB structures (with a date cut-off before CASP14) plus **self-distillation**: high-confidence predictions on unlabelled sequences become extra training data.
-- **FAPE (frame aligned point error):** distances between predicted and true atom positions measured in each residue's local frame, so the loss is invariant to global orientation. It is the main structural loss.
-- Auxiliary losses: distogram, **masked MSA** prediction (BERT-like), pLDDT prediction, violation (clash/bond) losses.
+- **Data:** PDB structures with a date cut-off before CASP14, plus **self-distillation** (the "noisy student" step): the trained model predicts structures for ~350,000 unlabelled sequences from a sequence database, high-confidence predictions are retained, and the model is retrained on PDB plus these predictions.
+- **FAPE (frame aligned point error):** the main structural loss. Predicted and true atom positions are compared **in each residue's local frame**, and errors are averaged over all frames.
+- **Auxiliary losses:** distogram, **masked MSA** prediction (BERT-like), pLDDT prediction, and violation (clash and bond-geometry) losses.
+
+🧮 **Why FAPE rather than RMSD.** RMSD requires a global superposition, and a single global alignment is dominated by the largest domain, so a correct domain in the wrong relative position may score similarly to a globally distorted structure. FAPE instead evaluates the structure from the point of view of **every residue in turn**: for each frame, are all other atoms where they should be relative to *me*? This makes the loss sensitive to local *and* relative-domain errors, is invariant to global orientation by construction, and — a subtle but important property — is **not invariant to reflection**, so it cannot be satisfied by a mirror-image structure, which a distance-based loss could.
+
+🧮 **Why self-distillation helps, which is initially counter-intuitive.** Training on the model's own predictions appears to add no information. It helps for two reasons. First, **coverage**: the PDB is biased toward crystallisable proteins, while the sequence databases span far more of protein space, so distillation exposes the model to regions of sequence space with no experimental structures. Second, **confidence filtering is a real signal**: keeping only high-pLDDT predictions means the added data are enriched for cases the model gets right, so the student learns to be confident in that regime and the procedure amplifies reliable behaviour rather than noise. This is the standard noisy-student argument, and the ablations confirm a substantial contribution (§6).
+
+---
 
 ## 4. Evaluation
 
 | Metric | Meaning |
 |---|---|
-| **GDT_TS** | % of Cα within distance cut-offs after superposition (CASP headline; AF2 median ≈92 at CASP14) |
-| **lDDT** | Superposition-free local distance agreement (basis of pLDDT) |
-| Backbone RMSD | ≈1 Å median Cα RMSD at 95% coverage at CASP14 |
-| TM-score | Fold-level similarity, size-normalised |
+| **GDT_TS** | Percentage of Cα atoms within distance cut-offs (1, 2, 4, 8 Å) after superposition — the CASP headline; AF2 median ≈ **92** at CASP14 |
+| **lDDT** | Superposition-free local distance agreement; the basis of pLDDT |
+| **Backbone RMSD** | ≈ **1 Å** median Cα RMSD at 95% coverage at CASP14 |
+| **TM-score** | Fold-level similarity, normalised for length |
+
+⚖️ **Why two families of metric are needed.** GDT_TS and RMSD are **superposition-based**: they align the whole structure, then measure deviation, so they answer "is the global fold right?" but are dominated by the largest well-predicted part. lDDT is **superposition-free**: it compares the set of interatomic distances within a local neighbourhood, so a correctly folded domain scores well even if its placement relative to another domain is wrong. Reporting both separates "right fold" from "right local geometry", and the fact that pLDDT predicts lDDT rather than GDT is why pLDDT is a *local* confidence and must be paired with PAE for global questions.
+
+⚖️ **Why ≈1 Å matters.** The width of a carbon atom is roughly 1.5 Å and typical coordinate uncertainty in a good crystal structure is a few tenths of an ångström, so a median backbone error around 1 Å is comparable to experimental uncertainty for well-determined regions. **That is what "near-experimental accuracy" means** — and it is a claim about the median, not about every target, which is why the limitations below matter.
+
+---
 
 ## 5. Limitations
 
-- Needs deep MSAs; weak on orphan and designed proteins.
-- Single static structure: no conformational ensembles, dynamics or ligand/environment effects. Multimer support came later (AlphaFold-Multimer, AF3).
-- Doesn't predict the effects of point mutations on stability reliably.
-- Disordered regions get low pLDDT (useful as a disorder predictor, not as a structure).
+- **Needs deep MSAs.** Accuracy degrades as the number of homologous sequences falls, so orphan proteins, rapidly evolving proteins (many viral proteins), and *de novo* designed sequences with no natural homologues are poorly predicted. This is the limitation RGN2 and ESMFold target by replacing the MSA with a protein language model.
+- **A single static structure.** No conformational ensemble, no dynamics, no allostery. Many proteins function by changing shape, and AF2 returns one shape — often the most populated or most crystallised one.
+- **No ligands, cofactors, ions, nucleic acids or modified residues**; multimers came later (AlphaFold-Multimer), and arbitrary chemistry only with [AlphaFold 3](papers/alphafold3-boltz2.md).
+- **Does not reliably predict the effect of point mutations** on stability or function. A single substitution usually changes the MSA negligibly, so the prediction barely moves — which means AF2 is **not** a variant-effect predictor, however tempting that use is.
+- **Disordered regions** receive low pLDDT, which is useful as a disorder signal but is not a structure.
+- **Training-set bias.** The PDB over-represents soluble, crystallisable, globular proteins; membrane proteins, large assemblies and transient states are under-represented.
+- **Prediction is not explanation.** The model does not describe a folding *pathway*, so it says nothing about how folding happens or why a sequence misfolds — Levinthal's paradox is bypassed, not resolved.
 
-## 6. Exam-style questions
+---
 
-**Q1 (2 pts).** What do the MSA and pair representations encode, and why are triangle updates needed?
+## 6. Ablations: what actually mattered
+
+The paper's ablation study (CASP14 domains, reported as GDT drop; **check Fig. 4a for exact values before quoting numbers**) is the most useful part of the paper for an exam, because it separates the genuinely load-bearing components from the decorative ones.
+
+| Component removed | Effect | Interpretation |
+|---|---|---|
+| **End-to-end structure gradients** (structure module not trained jointly) | **Large** | The single most important design decision: coupling structure learning to MSA interpretation, rather than running contact prediction then folding, is where the gain lives |
+| **Invariant point attention** (replaced by a plain MLP) | **Large** | Geometric inductive bias is doing real work, not cosmetic |
+| **Recycling** | **Large** | Iterative refinement is worth more than extra parameters would be |
+| **Self-distillation / noisy student** | **Substantial** | Coverage beyond the PDB matters |
+| **Masked-MSA auxiliary loss** | **Moderate** | Forces genuine use of the alignment rather than of the query row alone |
+| **Auxiliary distogram loss** | **Moderate** | Gives the pair representation a direct geometric target |
+| **Raw MSA** (using only cluster centres) | **Moderate** | Full alignment depth carries information beyond representatives |
+| **Templates** | **Small** | With a deep MSA, templates add little — surprising, and the headline ablation result |
+
+🧮 **Why the templates result is the interesting one.** Templates are *known structures of relatives* — intuitively the most directly useful input imaginable, and the mainstay of classical homology modelling. That removing them costs little means the co-evolutionary signal in a deep MSA already contains what a template would supply, so the model is not performing homology modelling with extra steps. **This is the result that establishes AF2 as a genuinely different kind of method**, and it also explains the failure mode: when the MSA is shallow, templates become important again, which is why template availability matters most for exactly the orphan proteins where AF2 is weakest.
+
+⚖️ **How to use an ablation table in an answer.** Note the pattern: the large effects are all about **how the model is trained and iterated** (end-to-end, recycling, distillation) and about **geometric inductive bias** (IPA), while the small effects are about **extra inputs** (templates). The general lesson, which transfers to every other model on this site, is that architecture and training procedure dominate input enrichment — and that a paper without an ablation table has not shown which of its ideas was responsible for its result. (Compare [Cerberus](papers/cerberus.md), which holds architecture and data fixed and swaps one block, and [Decima](papers/decima.md), which changes four things at once and cannot attribute its gain.)
+
+---
+
+## 7. Improvements proposed since
+
+| Direction | Work | What it addresses |
+|---|---|---|
+| **Remove the MSA dependence** | RGN2, **ESMFold** — use a protein language model instead of an alignment | The central limitation: orphan proteins, designed sequences, speed (no database search) |
+| **Complexes** | AlphaFold-Multimer | Protein–protein interfaces |
+| **Arbitrary chemistry** | **[AlphaFold 3](papers/alphafold3-boltz2.md)** — diffusion decoder replacing the structure module | Ligands, nucleic acids, ions, modified residues |
+| **Affinity, not just structure** | **[Boltz-2](papers/alphafold3-boltz2.md)** | For drug discovery the structure is instrumental; affinity is the endpoint |
+| **Openness and reproduction** | **OpenFold**, and later Boltz/Chai-1/Protenix/OpenFold3 | Independent verification; OpenFold additionally revealed training dynamics and showed accuracy with far less training data than assumed |
+| **Ensembles and dynamics** | MSA subsampling, AlphaFlow and related | The single-structure limitation |
+| **Coverage** | AlphaFold Protein Structure Database | Predicted structures for whole proteomes — the proteome paper's contribution |
+
+⚖️ **Which of these actually addresses the deepest limitation?** The MSA-free direction, because every other improvement extends scope while inheriting the same evidential foundation: AlphaFold 3 and Boltz-2 still use MSAs, so a target with a shallow alignment remains hard no matter how much chemistry the decoder can represent. **Scope and foundation are different axes**, and most of the progress since 2021 has been on scope.
+
+---
+
+## 8. Exam-style questions
+
+**Q1.** What do the MSA and pair representations encode, and why are triangle updates needed?
 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**Model answer.** MSA rep: per-sequence, per-residue features capturing evolutionary variation (co-evolution). Pair rep: relationships between residue pairs (distances, contacts). Triangle updates update pair $(i,j)$ via a third residue $k$, which enforces geometric consistency (if i is near k and k near j, constraints follow), approximating the triangle inequality. **Keywords:** MSA = evolution/co-evolution (0.5), pair = residue–residue geometry (0.5), triangle consistency via third residue (1).
+**Model answer.** The two representations are indexed differently and answer different questions. The MSA representation has dimensions of number of sequences by length by channels, so it is indexed by sequence and residue position, and it holds evolutionary information, namely which amino acids appear at each position across homologous proteins and how those appearances covary. The pair representation has dimensions of length by length by channels, so it is indexed by a pair of residues, and it holds geometric information about the relationship between two positions; it functions in effect as a learned and continuously refined contact map. The Evoformer's purpose is to pass information between them, because evolution constrains geometry, in that covarying columns imply contact, and geometry constrains the reading of evolution, in that knowing two residues are close changes what a correlation between them means. Triangle updates are needed because an unconstrained array of pairwise features has no reason to be geometrically realisable: distances must satisfy the triangle inequality, so if residue i is close to residue k and k is close to j then i cannot be far from j, yet nothing in a general attention mechanism enforces this and the representation could assert an impossible set of distances. Updating edge i-j using the two edges i-k and k-j for every intermediate k builds the constraint into the computation itself, pushing the pair representation toward geometric self-consistency before any coordinates are produced. This instantiates a principle recurring throughout the course, that a known constraint belongs in the architecture rather than being learned approximately, as with Akita's output symmetrisation and Caduceus's reverse-complement equivariance.
+
+**Grading keywords:** MSA representation indexed by sequence and residue, holding co-evolutionary information (0.5); pair representation indexed by residue pairs, holding geometry, effectively a learned contact map (0.5); information passes both ways, evolution constraining geometry and geometry reframing evolution (0.5); the triangle inequality and why an unconstrained pair array can be geometrically impossible (0.75); updating i-j from i-k and k-j enforces consistency before coordinates exist (0.5); the general principle with a named parallel (0.25).
 
 </details>
 
-**Q2 (1.5 pts).** Why is FAPE preferable to plain coordinate RMSD as a loss?
+**Q2.** Why is FAPE preferable to plain coordinate RMSD as a loss?
 
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**Model answer.** Plain coordinate differences depend on global rotation/translation; RMSD needs superposition and is dominated by large domains. FAPE measures errors in local residue frames, so it is invariant to global orientation and sensitive to local geometry, including chirality. **Keywords:** invariance (0.75), local frames / no superposition (0.75).
+**Model answer.** Because a plain coordinate root-mean-square deviation requires a single global superposition of the predicted and true structures, and that superposition is dominated by the largest well-predicted part of the molecule. The consequence is that a protein whose domains are each individually correct but wrongly positioned relative to one another can score similarly to one that is globally distorted, so the loss gives a poor training signal about exactly the errors that matter most. Frame aligned point error instead evaluates the structure from the point of view of every residue in turn: each residue is represented as a rigid frame comprising a rotation and a translation, and for each frame the loss asks whether all other atoms lie where they should relative to that residue, with the errors then averaged over all frames. This makes the loss sensitive simultaneously to local geometry and to the relative placement of distant parts, and it is invariant to global rotation and translation by construction, which is correct because a protein's structure is defined only up to a rigid motion and the model should not be penalised for an arbitrary choice of reference frame. A further and subtler property is that frame aligned point error is not invariant to reflection, so it cannot be satisfied by a mirror-image structure, whereas a loss defined purely on pairwise distances would be, since reflection preserves all distances; given that protein backbones have a definite handedness this matters. The choice therefore reflects the same reasoning as the triangle updates and invariant point attention, namely building the symmetries of the problem into the model while refusing the ones the problem does not have.
+
+**Grading keywords:** RMSD needs one global superposition, dominated by the largest well-predicted part, so correct-but-displaced domains are not penalised properly (0.75); FAPE evaluates from every residue frame in turn and averages, capturing local and relative-placement error together (0.75); invariant to global rotation and translation by construction, which is correct since structure is defined up to a rigid motion (0.5); not invariant to reflection, so a mirror image cannot satisfy it, unlike a pure distance loss, and backbones are handed (0.5); the shared reasoning with triangle updates and IPA (0.25).
 
 </details>
 
@@ -143,5 +236,27 @@
 **Model answer.** I would begin with the model's own confidence outputs, reading pLDDT per residue to identify which regions are reliably placed and treating stretches with low values as probably disordered rather than as structures, and reading the predicted aligned error to judge whether the relative placement of domains is supported, since a protein can consist of two individually confident domains whose relative orientation is essentially unknown. I would then check the input, because accuracy tracks alignment depth: I would examine how many homologues the alignment contains and how diverse they are, and treat predictions for shallow alignments, orphan proteins and designed sequences with corresponding caution. Next I would ask whether the question being asked is one the model can answer at all, since the output is a single static structure and therefore says nothing about conformational ensembles, allosteric states, ligand-bound conformations, effects of the cellular environment, or stability changes from mutations, and multimeric assemblies require the later multimer models rather than this one. I would seek independent corroboration wherever possible, by comparing with any experimental structure of a homologue, by checking consistency with known biochemistry such as the geometry of an active site or the position of residues known to be functionally important, and by comparing predictions from an independent method. Finally, if a decision of consequence rests on the structure, I would treat the prediction as a hypothesis to be tested experimentally, for instance by mutating residues whose predicted contacts the hypothesis depends on.
 
 **Grading keywords:** pLDDT per residue including the disorder reading, and PAE for relative domain placement (0.75); check alignment depth and diversity, caution for orphans and designs (0.75); recognise questions outside the output space, ensembles, ligands, stability, multimers (0.75); independent corroboration from homologue structures, biochemistry and another method (0.5); treat as a hypothesis and test by mutation (0.25).
+
+</details>
+
+**Q10.** Why was protein structure prediction hard for fifty years, and what insight unlocked it?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Three obstacles. The search space is astronomical, since each residue has several rotatable backbone and side-chain angles and a protein of a few hundred residues therefore admits a number of conformations far beyond anything that can be enumerated; this is Levinthal's paradox, the observation that a protein folding in milliseconds cannot be searching randomly. The energy function is not accurate enough, because physics-based folding requires summing many small and largely cancelling contributions from hydrogen bonding, van der Waals interactions, hydrophobic burial and solvation, so small systematic errors accumulate and the predicted global minimum is the wrong one. And experimental structures are slow and biased, since crystallography, nuclear magnetic resonance and cryo-electron microscopy each take months to years per structure and work best on soluble, crystallisable proteins, leaving the Protein Data Bank both small relative to the number of known sequences and systematically unrepresentative. The insight that unlocked the problem is co-evolution. If two residues are in physical contact in the folded protein, a mutation at one is usually destabilising unless compensated by a mutation at the other, so over evolutionary time contacting pairs mutate in a correlated manner; collecting many homologous sequences and aligning them therefore allows candidate contacts to be read off as covarying columns. This converts structure prediction into a statistical problem about an alignment, and it explains in a single step both the method's central strength and its central weakness, namely that everything depends on having enough homologous sequences for the correlations to be visible. What distinguished AlphaFold 2 from earlier co-evolutionary methods is that those extracted contacts as a separate upstream step and then folded them, whereas AlphaFold 2 learns the alignment representation and the structure jointly and end-to-end with recycling, so the emerging structure feeds back to reinterpret the alignment.
+
+**Grading keywords:** astronomical conformational space with Levinthal's paradox (0.5); energy functions summing near-cancelling terms so errors accumulate (0.5); experimental structures slow and biased, leaving the PDB small and unrepresentative (0.5); co-evolution, with the compensatory-mutation mechanism and covarying columns (0.75); the distinction from earlier methods, end-to-end joint learning rather than contacts then folding (0.75).
+
+</details>
+
+**Q11.** What do the ablations show, and why is the template result the interesting one?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The ablations separate the load-bearing components from the decorative ones, and they fall into a clear pattern. The largest losses come from removing end-to-end structure gradients, that is training the structure module jointly rather than separately, from replacing invariant point attention with a plain multilayer perceptron, and from removing recycling; self-distillation contributes substantially; the masked multiple sequence alignment loss, the auxiliary distogram loss and the use of the full alignment rather than cluster representatives contribute moderately; and removing templates costs least. The pattern is that the large effects concern how the model is trained and iterated, together with geometric inductive bias, while the small effect concerns an extra input. The template result is the interesting one because templates are known structures of related proteins, intuitively the most directly useful input imaginable and the entire basis of classical homology modelling; that removing them costs little means the co-evolutionary signal in a deep alignment already contains what a template would supply, so AlphaFold 2 is not performing homology modelling with additional steps but is a genuinely different kind of method. The same result also explains the failure mode, since when the alignment is shallow templates become important again, which is precisely the orphan-protein regime where the model is weakest. The transferable lesson is twofold: architecture and training procedure dominate input enrichment, and a paper without an ablation table has not established which of its ideas produced its result, which is why Cerberus, holding architecture and data fixed while swapping one block, is more informative than a model that changes several things at once.
+
+**Grading keywords:** correctly ranks the large effects, end-to-end gradients, IPA and recycling, with distillation substantial (0.75); the moderate group and templates as smallest (0.5); the pattern, training and inductive bias over input enrichment (0.5); templates are the basis of homology modelling, so their dispensability shows the method is different in kind (0.75); shallow alignments restore template importance, matching the failure mode (0.5); the lesson about ablations, with the Cerberus contrast (0.25).
 
 </details>

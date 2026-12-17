@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
 
-**87 paper pages · 786 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**90 paper pages · 815 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -28,6 +28,7 @@
 | L4 Chromatin | [Enformer: Long-Range Interactions for Gene Expression Prediction](papers/enformer.md) | 9 | transformer, self-attention, relative positional encoding, 196 kb, 128 bp, CAGE |
 | L4–L5 | [EPCOT: Pretrain on the Epigenome, Fine-Tune for Everything Else](papers/epcot.md) | 9 | pretraining, transfer learning, DNA sequence plus chromatin accessibility, DNase-seq, ATAC-seq, epigenomic features |
 | L4 Chromatin | [EpiMap: Regulatory Genomic Circuitry of Human Disease Loci](papers/epimap.md) | 9 | epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac |
+| L4/L7–L8 DNA language model | [Evo 2: Genome Modelling and Design Across All Domains of Life](papers/evo2.md) | 9 | Evo 2, StripedHyena 2, multi-hybrid architecture, input-dependent convolutions, OpenGenome2, 9.3 trillion tokens |
 | L4 Chromatin | [ExPecto: Ab Initio Prediction of Variant Effects on Expression and Disease Risk](papers/expecto.md) | 9 | two-stage model, DeepSEA features, spatial feature transformation, exponential basis functions, L2-regularised linear model, gradient boosting |
 | L4/L5 Accessibility-to-expression | [GET: A Foundation Model of Transcription from Chromatin Accessibility](papers/get.md) | 9 | GET, general expression transformer, chromatin accessibility, scATAC-seq, pseudobulk, motif binding score |
 | L4 Chromatin | [GraphReg: Chromatin-Interaction-Aware Gene Regulation with Graph Attention](papers/graphreg.md) | 9 | graph attention network, GAT, graph neural network, Hi-C, HiChIP, Micro-C |
@@ -37,7 +38,7 @@
 | L4/L5 Enhancer–gene ground truth | [The ABC Model and the CRISPRi Enhancer Screens (Fulco, Gasperini)](papers/abc-crispri.md) | 9 | CRISPRi, dCas9-KRAB, FlowFISH, enhancer–promoter link, ABC score, activity |
 | L4 Overview / genealogy | [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) | 9 | DeepBind, DeepSEA, Basset, Basenji, Basenji2, Enformer |
 | L5 Folding | [Akita: Predicting 3D Genome Folding from DNA Sequence](papers/akita.md) | 9 | Hi-C, Micro-C, contact map, 1 Mb input, 2, 048 bp bins |
-| L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 9 | MSA, multiple sequence alignment, Evoformer, pair representation, triangle attention, triangle multiplicative update |
+| L5 Folding | [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) | 11 | MSA, multiple sequence alignment, co-evolution, Evoformer, pair representation, triangle attention |
 | L5 Folding | [Chiron3D: The DNA Code of CTCF-Mediated Chromatin Looping](papers/chiron3d.md) | 9 | chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model |
 | L5 3D genome | [ChromaFold: 3D Contact Maps from Single-Cell Chromatin Accessibility Alone](papers/chromafold.md) | 9 | scATAC-seq, pseudobulk accessibility, co-accessibility, CTCF motif track, predicted CTCF, V-stripe |
 | L5 Folding | [CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures](papers/chromatix.md) | 9 | polymer model, self-avoiding chain, fractal Monte Carlo, null model, specific contacts, Bayesian inference |
@@ -86,6 +87,8 @@
 | L11 Spatial | [SpatialGlue: Spatial Multi-omics Integration with Dual Attention](papers/spatialglue.md) | 9 | spatial multi-omics, GCN, graph neural network, within-modality attention, cross-modality attention, Moran's I |
 | L12 Perturbation prediction | [State: Arc's Virtual Cell Model for Perturbation Response](papers/state.md) | 9 | State, virtual cell, perturbation response, State Embedding, State Transition, set-level attention |
 | L12 Benchmark / critique | [The Virtual Cell Challenge and the Delta Gap](papers/virtual-cell-challenge.md) | 9 | Virtual Cell Challenge, H1 hESC, held-out perturbation, zero-shot cell context, perturbation discrimination score, PDS |
+| L12 Perturbation prediction | [X-Cell and Stack: The 2026 Generative Turn in Perturbation Modelling](papers/xcell-stack.md) | 9 | X-Cell, Stack, diffusion language model, discrete diffusion, in-context learning, prompt cells |
+| L12 Perturbation prediction | [Zo-1: Retrieval, Not Pretraining](papers/zo1.md) | 9 | Zo-1, retrieval, kernel, closed-form operator, rescaling, recentred flow |
 | L13 Histopathology | [Pathology Foundation Models: UNI, Virchow, Prov-GigaPath, CONCH, TITAN](papers/pathology-foundation-models.md) | 9 | computational pathology, whole-slide image, patch encoder, DINOv2, self-supervised, UNI |
 | L14 Structure + affinity | [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) | 9 | AlphaFold 3, Boltz-1, Boltz-2, Chai-1, Protenix, OpenFold3 |
 | Extra | [DriverOmicsNet: Graph Convolutional Multi-omics Exploration of Cancer Driver Genes](papers/driveromicsnet.md) | 9 | graph convolutional network, GCN, multi-omics, STRING PPI, WGCNA, co-expression |
@@ -110,7 +113,7 @@
 8. Place Akita, Orca, C.Origami and Chiron3D relative to one another.
 9. A clinician asks you to predict the effect of a patient's 400 kb inversion. How do you proceed and what do you report?
 
-### [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) · 9 questions
+### [AlphaFold 2: Highly Accurate Protein Structure Prediction](papers/alphafold2.md) · 11 questions
 
 1. What do the MSA and pair representations encode, and why are triangle updates needed?
 2. Why is FAPE preferable to plain coordinate RMSD as a loss?
@@ -121,6 +124,8 @@
 7. What is self-distillation here and why is it useful?
 8. Why does AlphaFold 2 not predict the effect of point mutations on stability reliably?
 9. How would you assess an AlphaFold prediction before relying on it?
+10. Why was protein structure prediction hard for fifty years, and what insight unlocked it?
+11. What do the ablations show, and why is the template result the interesting one?
 
 ### [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) · 9 questions
 
@@ -541,6 +546,18 @@
 7. Why does biosample coverage bias matter for the conclusions?
 8. How does EpiMap relate to the ENCODE cCRE registry?
 9. Design a validation of an EpiMap enhancer–gene link.
+
+### [Evo 2: Genome Modelling and Design Across All Domains of Life](papers/evo2.md) · 9 questions
+
+1. What problem is Evo 2 built to solve, and why can one model address both halves of it?
+2. Why is byte tokenization essential, and what does it cost?
+3. Explain StripedHyena 2 and why a hybrid.
+4. Name the three uses of the single objective and distinguish the two BRCA1 claims.
+5. Why are sparse autoencoders used, and why is this the most important non-performance result?
+6. What is the central architectural criticism of Evo 2?
+7. Why can Evo 2 not say which cell type a variant acts in?
+8. Evo 2 is fully open. Why does that matter?
+9. Design the evaluation that would establish Evo 2's scale was worth it.
 
 ### [ExPecto: Ab Initio Prediction of Variant Effects on Expression and Disease Risk](papers/expecto.md) · 9 questions
 
@@ -1133,6 +1150,18 @@
 8. How would you validate an inferred coupling?
 9. Design a study using transport to find regulators of a fate decision.
 
+### [X-Cell and Stack: The 2026 Generative Turn in Perturbation Modelling](papers/xcell-stack.md) · 9 questions
+
+1. Why use diffusion for perturbation prediction, and what is the shared argument across the course?
+2. Why is a *discrete* diffusion ("language") model the right fit for expression data?
+3. Explain in-context learning with prompt cells and what it changes.
+4. Give the "where does the context live" taxonomy.
+5. What evaluation hazards are specific to generative perturbation models?
+6. Why are unreleased weights a scientific problem?
+7. Is Stack refuted by Zo-1? Argue both ways.
+8. Why does prompting not escape the data requirement?
+9. Which of the two bets would you back, and what would change your mind?
+
 ### [Zero-Shot Evaluation of Single-Cell Foundation Models](papers/scfm-zeroshot.md) · 9 questions
 
 1. What is the zero-shot setting and why does it isolate the pretraining contribution?
@@ -1144,6 +1173,18 @@
 7. Why must conservation and mixing metrics always be reported together?
 8. Design the definitive experiment to settle whether pretraining helps.
 9. Write the paragraph you would add to a foundation-model paper's limitations section in light of this work.
+
+### [Zo-1: Retrieval, Not Pretraining](papers/zo1.md) · 9 questions
+
+1. Describe Zo-1's three components and what each contributes.
+2. Why is the flow constrained to preserve the mean?
+3. State the headline comparisons and the statistical methodology.
+4. Why does this result reframe the field?
+5. Where must retrieval fail, and what does that imply for benchmarking?
+6. Why does Zo-1 under-call differential expression, and why does it matter?
+7. What is the significance of the operator being fitted in closed form?
+8. How should State's authors respond?
+9. Design the experiment that would settle whether pretraining adds anything here.
 
 ## Cross-paper themes
 

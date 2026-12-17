@@ -5,6 +5,9 @@
 **Lecture link:** L7–L8 (foundation models), interpretability. It reads naturally alongside the zero-shot scFM evaluation and the perturbation-baseline paper.
 **Keywords:** sparse autoencoder, SAE, BatchTopK, mechanistic interpretability, superposition, polysemanticity, monosemantic features, residual stream, scGPT, scFoundation, Geneformer, Embedding Recovery Score, AMI, F1, GO enrichment, PanglaoDB, batch features, steering, feature clamping, Tahoe-100M, drug perturbation, dose, CELLxGENE Census, Luecken benchmark
 
+**See also:** [Evo 2](papers/evo2.md) — the same sparse-autoencoder method applied to a DNA language model.
+
+
 > **TL;DR.** The authors train **sparse autoencoders (SAEs)** on the internal activations (residual stream) of three single-cell foundation models: **scGPT, scFoundation and Geneformer**. The goal is to decompose dense, entangled hidden vectors into a dictionary of **sparse, human-interpretable features**. Many features correspond to biology (cell types, marker programs, gene families, disease). Many others encode **technical artefacts** (batch, protocol, gene length/GC, expression level, token position). Because the features are causal handles on the model, the authors **steer** it: clamping batch features improves batch integration of fine-tuned scGPT, and activating a **drug-dose feature** pushes control cells towards the drug-perturbed state in a concentration-dependent way.
 
 > **🧭 EXAM USE.** The mechanistic-interpretability entry in the foundation-model block. Know **superposition** as the motivation, **BatchTopK** as the sparsity mechanism, the **Embedding Recovery Score** as the fidelity metric, and the **batch-feature clamping** result, which is the course's one piece of *mechanistic* evidence for why zero-shot integration is poor.
