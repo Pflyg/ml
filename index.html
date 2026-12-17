@@ -31,6 +31,25 @@
     mark.pf-hit.pf-current { background: #ffb347; }
     tr.pf-hidden { display: none; }
 
+    /* Glossary term hints: dotted underline + hover card */
+    .gl-term, .markdown-section a.gl-term {
+      border-bottom: 1px dotted #42b983; cursor: help;
+      color: inherit; font-weight: inherit; text-decoration: none;
+    }
+    .gl-term:hover { background: #eafaf1; }
+    #gl-card { position: absolute; z-index: 60; max-width: 420px; background: #fff; color: #2c3e50;
+               border: 1px solid #d7dde3; border-left: 4px solid #42b983; border-radius: 5px;
+               box-shadow: 0 6px 18px rgba(0,0,0,.14); padding: .6em .8em; font-size: 14px; line-height: 1.5;
+               display: none; }
+    #gl-card .gl-card-term { font-weight: 700; display: block; margin-bottom: .25em; }
+    #gl-card .gl-card-more { display: block; margin-top: .45em; font-size: 12.5px; color: #7a8591; }
+    #gl-card a { color: #42b983; }
+    /* the row a glossary link just jumped to */
+    tr.gl-hit > td { background: #eafaf1; }
+    tr.gl-hit > td:first-child { box-shadow: inset 3px 0 0 #42b983; }
+    tr.gl-hit > td { animation: gl-flash 2.2s ease-out 1; }
+    @keyframes gl-flash { 0%, 40% { background: #cdf0de; } 100% { background: #eafaf1; } }
+
     /* Sidebar filter box */
     .sb-filter { padding: 0 20px 6px; }
     .sb-filter input { width: 100%; box-sizing: border-box; padding: .45em .6em; font-size: 14px;
@@ -84,7 +103,7 @@
       }
 
       function filterOverviewRows(root, q) {
-        if (!/papers\/index/.test(vm.route.path)) return;
+        if (!/papers\/index|glossary/.test(vm.route.path)) return;
         root.querySelectorAll('table tbody tr').forEach(function (tr) {
           if (tr.textContent.toLowerCase().indexOf(q.toLowerCase()) === -1) tr.classList.add('pf-hidden');
         });
@@ -155,7 +174,15 @@
             if (!t) return;
             var kw = (t.match(/\*\*Keywords:\*\*([^\n]*)/) || [])[1] || '';
             var h1 = (t.match(/^#\s+([^\n]+)/m) || [])[1] || '';
-            kwCache[page] = (h1 + ' ' + kw).toLowerCase();
+            /* The real paper title, authors and journal, so that searching the published
+               title ("Deep generative modeling of sample-level heterogeneity…") finds the
+               page even when this site's heading uses the tool's name (MrVI). */
+            var cite = (t.match(/\*\*Papers?:\*\*([\s\S]*?)(?:\n\*\*|\n\n)/) || [])[1] || '';
+            var lect = (t.match(/\*\*Lecture link:\*\*([^\n]*)/) || [])[1] || '';
+            var tldr = (t.match(/\*\*TL;DR\.\*\*([^\n]*)/) || [])[1] || '';
+            kwCache[page] = (h1 + ' ' + kw + ' ' + cite + ' ' + lect + ' ' + tldr)
+              .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')   /* link text, not URLs */
+              .toLowerCase();
           }).catch(function () {});
         }));
         return kwPromise;
@@ -215,6 +242,239 @@
       });
     }
 
+    /* ---------- Glossary tooltips: parse glossary.md once, then underline every term it
+       defines wherever it appears on a paper page. Hovering shows the definition; clicking
+       opens the glossary with that term pre-searched. Nothing to maintain per page: adding a
+       row to glossary.md is enough for the term to become live everywhere. */
+    function glossaryPlugin(hook, vm) {
+      var TERMS = null, loading = null, MAX_PER_TERM = 2;
+      var SKIP = 'a, code, pre, kbd, .katex, .page-find, h1, h2, h3, h4, h5, h6, .gl-term';
+      /* (an .gl-term is itself an <a>, so the .gl-term rule above is what stops re-entry) */
+
+      function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+      function escHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+      /* Minimal Markdown → HTML for the hover card, with real KaTeX for $…$ spans. */
+      function inlineMd(s) {
+        return escHtml(s)
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>');
+      }
+      function mdLite(s) {
+        /* split on $…$ / $$…$$ so maths is rendered, not escaped */
+        var out = '', re = /\$\$([^$]+)\$\$|\$([^$]+)\$/g, last = 0, m;
+        while ((m = re.exec(s)) !== null) {
+          out += inlineMd(s.slice(last, m.index));
+          var tex = m[1] || m[2];
+          try {
+            out += window.katex
+              ? window.katex.renderToString(tex, { throwOnError: false, displayMode: !!m[1] })
+              : '<code>' + escHtml(tex) + '</code>';
+          } catch (e) { out += '<code>' + escHtml(tex) + '</code>'; }
+          last = m.index + m[0].length;
+        }
+        return out + inlineMd(s.slice(last));
+      }
+
+      /* "Cell type vs cell state" -> "cell-type-vs-cell-state": the id put on that
+         glossary row, so every alias of the row can link straight to it. */
+      function slugify(s) {
+        return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+      }
+
+      function addTerm(map, raw, def, slug) {
+        var name = raw.trim();
+        if (!name || name.length < 2) return;
+        var key = name.toLowerCase();
+        if (!map[key]) map[key] = { name: name, def: def, slug: slug || slugify(name) };
+      }
+
+      function parse(md) {
+        var map = {}, lines = md.split('\n');
+        lines.forEach(function (line) {
+          /* table rows:  | **Term** (alias) | definition |
+             also the 4-column metrics table: | **Metric** | formula | range | weakness | */
+          var m = line.match(/^\|\s*\*\*(.+?)\*\*([^|]*?)\|(.+)\|\s*$/);
+          if (m) {
+            var def = m[3].split(/\s*\|\s*/)
+              .map(function (c) { return c.trim(); })
+              .filter(Boolean)
+              .join(' — ');
+            var names = m[1].split(/\s+\/\s+/);                       /* "PWM / PSSM" */
+            var paren = (m[1] + m[2]).match(/\(([^)]+)\)/g) || [];     /* "(concordance index)" */
+            /* Every name on a row shares the row's anchor, taken from its first name. */
+            var rowSlug = slugify(m[1].replace(/\([^)]*\)/g, ''));
+            names.forEach(function (n) { addTerm(map, n.replace(/\([^)]*\)/g, ''), def, rowSlug); });
+            paren.forEach(function (p) {
+              var inner = p.slice(1, -1);
+              if (!/^[A-Za-z0-9][A-Za-z0-9 ,'’\-–]*$/.test(inner)) return;
+              inner.split(/\s*,\s*/).forEach(function (n) { addTerm(map, n, def, rowSlug); });
+            });
+            return;
+          }
+          /* the "Abbreviations in one place" paragraph: "ABC activity-by-contact · ADT …" */
+          if (line.indexOf(' · ') !== -1) {
+            line.split(' · ').forEach(function (chunk) {
+              var a = chunk.trim().match(/^([A-Za-z][A-Za-z0-9/+&-]{1,12})\s+(.{3,})$/);
+              if (a) addTerm(map, a[1], a[2]);
+            });
+          }
+        });
+        /* Longest first, so "chromatin accessibility" wins over "chromatin". */
+        return Object.keys(map).sort(function (a, b) { return b.length - a.length; })
+          .map(function (k) {
+            var t = map[k];
+            var caseSensitive = /^[A-Z0-9][A-Z0-9/+&-]*$/.test(t.name) && t.name.length <= 4;
+            /* Match the plural too ("nucleotides", "enhancers", "TADs", "boundaries"),
+               and include the suffix in the underlined text. */
+            var stem = esc(t.name), plural = '(?:e?s)?';
+            if (/[^aeiou]y$/i.test(t.name)) { stem = esc(t.name.slice(0, -1)) + '(?:y|ies)'; plural = ''; }
+            return {
+              name: t.name, def: t.def, slug: t.slug,
+              re: new RegExp('(^|[^\\w-])(' + stem + plural + ')(?![\\w-])', caseSensitive ? 'g' : 'gi')
+            };
+          });
+      }
+
+      function load() {
+        if (TERMS) return Promise.resolve(TERMS);
+        if (loading) return loading;
+        loading = fetch('glossary.md')
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) { TERMS = t ? parse(t) : []; return TERMS; })
+          .catch(function () { TERMS = []; return TERMS; });
+        return loading;
+      }
+
+      function annotate(root, terms, exclude) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            if (!n.nodeValue || n.nodeValue.length < 2) return NodeFilter.FILTER_REJECT;
+            return n.parentElement && n.parentElement.closest(SKIP)
+              ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+
+        terms.forEach(function (t) {
+          if (exclude && exclude[t.name.toLowerCase()]) return;
+          var used = 0;
+          for (var i = 0; i < nodes.length && used < MAX_PER_TERM; i++) {
+            var node = nodes[i];
+            if (!node.parentNode || node.parentElement.closest('.gl-term')) continue;
+            t.re.lastIndex = 0;
+            var text = node.nodeValue, m = t.re.exec(text);
+            if (!m) continue;
+            var start = m.index + m[1].length, end = start + m[2].length;
+            /* An <a>, not a <span>, so Ctrl/Cmd-click and middle-click open the
+               glossary entry in a new tab the way the browser normally would.
+               A plain left click is cancelled below and only shows the card. */
+            var span = document.createElement('a');
+            span.className = 'gl-term';
+            span.setAttribute('href', '#/glossary?id=' + t.slug);
+            span.textContent = text.slice(start, end);
+            span.dataset.term = t.name;
+            span.dataset.def = t.def;
+            span.dataset.slug = t.slug;
+            var after = node.splitText(end);
+            node.nodeValue = text.slice(0, start);
+            after.parentNode.insertBefore(span, after);
+            nodes.splice(i + 1, 0, after);    /* keep the remainder scannable, for this term too */
+            used++;
+          }
+        });
+      }
+
+      function card() {
+        var el = document.getElementById('gl-card');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'gl-card';
+          document.body.appendChild(el);
+          el.addEventListener('mouseenter', function () { el.dataset.hover = '1'; });
+          el.addEventListener('mouseleave', function () { delete el.dataset.hover; hide(); });
+        }
+        return el;
+      }
+      function hide() {
+        var el = document.getElementById('gl-card');
+        if (el && !el.dataset.hover) el.style.display = 'none';
+      }
+      function show(span) {
+        var el = card(), term = span.dataset.term;
+        el.innerHTML = '<span class="gl-card-term">' + escHtml(term) + '</span>' + mdLite(span.dataset.def) +
+          '<a class="gl-card-more" href="#/glossary?id=' + (span.dataset.slug || '') + '">Open in glossary →</a>';
+        el.style.display = 'block';
+        var r = span.getBoundingClientRect();
+        var top = window.scrollY + r.bottom + 6;
+        var left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - el.offsetWidth - 12);
+        if (r.bottom + el.offsetHeight + 24 > window.innerHeight && r.top > el.offsetHeight + 12) {
+          top = window.scrollY + r.top - el.offsetHeight - 6;
+        }
+        el.style.top = top + 'px';
+        el.style.left = Math.max(8, left) + 'px';
+      }
+
+      /* On the glossary itself, link terms inside each definition cell, but never link a
+         row to its own term. Terms cross-reference each other constantly, so this is where
+         the hover cards are most useful. */
+      function annotateGlossary(root, terms) {
+        root.querySelectorAll('table tbody tr').forEach(function (tr) {
+          var cells = tr.children;
+          if (cells.length < 2) return;
+          /* The row's anchor: the same slug parse() gave every name on this row,
+             so "#/glossary?id=cell-type-vs-cell-state" lands on it. */
+          var head = (cells[0].textContent || '').replace(/\([^)]*\)/g, '');
+          if (!tr.id) tr.id = slugify(head);
+          var own = {};
+          (cells[0].textContent || '').toLowerCase()
+            .split(/\s*\/\s*|[(),]/)
+            .forEach(function (n) { n = n.trim(); if (n) own[n] = 1; });
+          for (var c = 1; c < cells.length; c++) annotate(cells[c], terms, own);
+        });
+      }
+
+      /* Scroll to the row named by "#/glossary?id=<slug>" and flash it, instead of
+         leaving the reader to find it. Docsify's own ?id= handling only knows headings. */
+      function jumpToRow() {
+        var m = location.hash.match(/[?&]id=([^&]+)/);
+        if (!m) return;
+        var row = document.getElementById(decodeURIComponent(m[1]));
+        if (!row) return;
+        row.scrollIntoView({ block: 'center' });
+        row.classList.remove('gl-hit');
+        void row.offsetWidth;                       /* restart the animation */
+        row.classList.add('gl-hit');
+      }
+      window.addEventListener('hashchange', function () { setTimeout(jumpToRow, 60); });
+
+      hook.doneEach(function () {
+        hide();
+        var section = document.querySelector('.markdown-section');
+        if (!section) return;
+        var onGlossary = /glossary/.test(vm.route.path);
+        load().then(function (terms) {
+          if (!terms.length || section !== document.querySelector('.markdown-section')) return;
+          if (onGlossary) { annotateGlossary(section, terms); jumpToRow(); }
+          else annotate(section, terms);
+          section.querySelectorAll('.gl-term').forEach(function (s) {
+            s.addEventListener('mouseenter', function () { show(s); });
+            s.addEventListener('mouseleave', function () { setTimeout(hide, 120); });
+            s.addEventListener('click', function (e) {
+              /* Let the browser handle Ctrl/Cmd/Shift-click and middle-click: new tab. */
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              show(s);
+            });
+          });
+        });
+      });
+
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    }
+
     window.$docsify = {
       name: 'ML4G Paper Notes',
       repo: '',
@@ -230,7 +490,7 @@
         placeholder: 'Search all papers (metrics, methods, terms)…',
         noData: 'No results. Try a shorter term.'
       },
-      plugins: [pageFindPlugin, sidebarFilterPlugin]
+      plugins: [pageFindPlugin, sidebarFilterPlugin, glossaryPlugin]
     };
   </script>
 
@@ -239,6 +499,9 @@
   <!-- Full-text site search -->
   <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
   <!-- KaTeX math: $inline$ and $$display$$ -->
+  <!-- KaTeX itself, so window.katex exists for the glossary hover cards
+       (docsify-katex bundles its own copy and does not expose it). -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docsify-katex@1.4.4/dist/docsify-katex.js"></script>
 </body>
 </html>

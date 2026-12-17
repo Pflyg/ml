@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, understanding questions, lectures, topics, after-lecture papers, key papers
 
-**110 paper pages · 1042 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**117 paper pages · 1083 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -14,6 +14,7 @@
 | L2 DNA | [DeepBind: Sequence Specificities of DNA- and RNA-Binding Proteins](papers/deepbind.md) | 9 | convolutional neural network, motif, position weight matrix, PWM, convolution as motif scan, rectification |
 | L2–L3 | [Optimised CNN Architectures for Genomics: Architecture Search and Design Choices](papers/cnn-architecture-optimization.md) | 9 | CNN architecture, kernel width, depth, pooling, motif detection, hyperparameter search |
 | L3 Methods | [Navigating the Pitfalls of Applying Machine Learning in Genomics](papers/ml-pitfalls.md) | 9 | distributional differences, covariate shift, dependent examples, data leakage, confounding, collider |
+| L3 DNA | [Improving TF-Binding Prediction: DanQ, DeepD2V, TBiNet, FactorNet, DeepGRN](papers/tf-binding-architectures.md) | 5 | DanQ, BiLSTM, regulatory grammar, k-mer word2vec, TBiNet attention, FactorNet, DNase-seq, mappability, DeepGRN, ablation |
 | L4 Sequence-to-function | [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) | 13 | conditional model, cell state conditioning, cell type, 1 Mb context, U-Net, convolutional encoder |
 | L4 Chromatin | [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) | 13 |  |
 | L4 Chromatin | [Basenji: Sequential Regulatory Activity Predictions Across Chromosomes](papers/basenji.md) | 9 | dilated convolutions, exponential receptive field, residual blocks, CAGE, DNase, histone ChIP-seq |
@@ -57,6 +58,7 @@
 | L5 Folding | [UniversalEPI: Cell-Type-Specific and Differential Chromatin Interactions from Sequence + ATAC](papers/universalepi.md) | 9 | enhancer–promoter interaction, EPI, Hi-C, ATAC-seq, accessible regions only, two-stage model |
 | L6 Deconv | [BayesPrism: Bayesian Deconvolution with a Single-Cell Reference](papers/bayesprism.md) | 9 | Bayesian deconvolution, scRNA-seq reference, Dirichlet prior, multinomial likelihood, Gibbs sampling, posterior |
 | L6 Deconv | [Benchmarking Bulk Deconvolution Methods](papers/deconvolution-benchmark.md) | 9 | deconvolution, reference signature, pseudobulk, spike-in, ground truth, RNA fraction versus cell fraction |
+| L6 Deconvolution | [Fourteen Years of Cellular Deconvolution: 53 Methods Benchmarked](papers/deconvolution-14-years.md) | 7 | deconvolution benchmark, 53 methods, DWLS, MuSiC, CIBERSORT, pseudobulk, matched validation, RNA fraction vs cell fraction |
 | L6 Deconv | [CDState: Malignant Cell States from Bulk Tumour RNA-seq Without References](papers/cdstate.md) | 9 | unsupervised deconvolution, NMF, constrained NMF, sum-to-one, cosine similarity regularisation, simulated annealing |
 | L6/L11 Deconvolution + spatial | [cell2location: Bayesian Spatial Deconvolution with Explicit Nuisance Modelling](papers/cell2location.md) | 9 | spatial transcriptomics, deconvolution, Visium, negative binomial, hierarchical Bayesian model, variational inference |
 | L6 Deconv | [CIBERSORT: Robust Enumeration of Cell Subsets from Bulk Expression](papers/cibersort.md) | 9 | deconvolution, bulk RNA-seq, microarray, signature matrix, LM22, 547 genes |
@@ -95,6 +97,9 @@
 | L11 Spatial foundation model | [Nicheformer: A Foundation Model for Single-Cell and Spatial Omics](papers/nicheformer.md) | 9 | Nicheformer, SpatialCorpus-110M, spatial transcriptomics, dissociated single-cell, gene-rank tokenizer, metadata tokens |
 | L11 Integr | [Seurat v4 / WNN: Weighted Nearest Neighbour Multimodal Analysis](papers/seurat-wnn.md) | 9 | CITE-seq, paired multimodal, vertical integration, weighted nearest neighbour, WNN, modality weights |
 | L11 Spatial | [SpatialGlue: Spatial Multi-omics Integration with Dual Attention](papers/spatialglue.md) | 9 | spatial multi-omics, GCN, graph neural network, within-modality attention, cross-modality attention, Moran's I |
+| L10 Spatial | [STORIES: Cell-Fate Landscapes from Spatial Transcriptomics with Fused Gromov-Wasserstein](papers/stories.md) | 6 | fused Gromov-Wasserstein, optimal transport, spatial transcriptomics, cell-fate potential, Stereo-seq, teacher forcing |
+| L10 Spatial | [scDOT: Mapping Single Cells into Space with Optimal Transport](papers/scdot.md) | 4 | optimal transport, spatial mapping, single-cell to spatial, transport plan, Sinkhorn, cell-type deconvolution |
+| L10 Spatial | [SpaGCN: Spatial Domains from Expression, Space and Histology with a GCN](papers/spagcn.md) | 5 | graph convolutional network, spatial graph, histology, spatial domain, DEC self-training, spatially variable gene |
 | L12 Perturbation baselines | [BiPert: How Far Can Linear Go? Bilinear Baselines for Perturbation Prediction](papers/bipert.md) | 9 | bilinear model, linear baseline, perturbation response, low-rank factorisation, cell context by perturbation interaction, predict-the-mean degeneracy |
 | L12/L9 Cell dynamics | [Chreode: A World Model for the Cell](papers/chreode.md) | 9 | world model, latent dynamics, action-conditioned rollout, chreode, Waddington landscape, canalisation |
 | L12 Perturbation (generative) | [PerturbDiff: Diffusion Models for Single-Cell Perturbation Response](papers/perturbdiff.md) | 9 | denoising diffusion, conditional generation, perturbation response, distribution matching, predict-the-mean degeneracy, regression to the conditional mean |
@@ -116,6 +121,8 @@
 | Extra | [GeneICL: A Tabular Foundation Model for Bulk Transcriptomics](papers/geneicl.md) | 9 | tabular foundation model, in-context learning, ICL, prior-data fitted network, TabPFN, TabICL |
 | Extra | [sparsesurv: Sparse Survival Models via Knowledge Distillation](papers/sparsesurv.md) | 9 | survival analysis, right censoring, risk score, sparse models, L1 penalty, elastic net |
 | Extra | [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) | 13 | survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer |
+| L12 Survival | [Stable Cox: Survival Analysis Under Distribution Shift](papers/stable-cox.md) | 5 | distribution shift, stable learning, sample reweighting, SRDO, spurious variables, Cox proportional hazards |
+| L12 Survival | [scSurv: Single-Cell Survival Analysis by Deconvolving Bulk Cohorts](papers/scsurv.md) | 9 | cVAE, Poisson, negative binomial, deconvolution, extended Cox model, cell-level hazard, c-index, identifiability |
 | Extra | [TACTiCS: Matching Cell Types Across Species with Protein Language Models](papers/tactics.md) | 9 |  |
 | Splicing | [SpliceAI: Predicting Splicing from Primary Sequence with Deep Learning](papers/spliceai.md) | 9 | splicing, splice donor, splice acceptor, GT-AG, branch point, polypyrimidine tract |
 

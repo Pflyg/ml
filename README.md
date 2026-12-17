@@ -24,16 +24,34 @@ Try to answer each question yourself first, then open **Show answer & key points
 
 ## Start here
 
-- **[All papers (searchable overview)](papers/index.md)**: 110 papers with their lecture links, keywords and every understanding question, 1,042 in total.
+- **[All papers (searchable overview)](papers/index.md)**: 117 papers with their lecture links, keywords and every understanding question, 1,083 in total.
 - **[Playbook + metrics glossary](playbook.md)**: the six questions worth asking of any method paper, an answer template, a reading workflow, a metrics glossary and a benchmark fairness checklist.
+- **[Glossary: biology, assays, methods, metrics](glossary.md)**: 358 entries / ~773 searchable names across 22 sections — molecules, genome anatomy, regulation, chromatin, cells and signalling, assays, tracks, normalisation, variants, 3D genome, single cell, deconvolution, spatial, development, cancer and the clinic, survival, ML architectures, ML training and causality, evaluation pitfalls, metrics, datasets, abbreviations. Each entry gives its technical definition *and* a plain-words explanation. Terms defined there are underlined across the whole site and show their definition on hover.
 - **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + the full set of questions).
 
 ## Searching
 
-- **Sidebar filter:** the box at the top of the sidebar narrows the alphabetical paper list as you type. It matches the paper name and that page's keywords, shows how many pages match, and Enter opens the first hit. Esc clears it.
+- **Sidebar filter:** the box at the top of the sidebar narrows the alphabetical paper list as you type. It matches the paper name, that page's keywords, its **published title, authors and journal**, its lecture link and its TL;DR — so a page titled *MrVI* is also found by searching `Deep generative modeling of sample-level heterogeneity` or by its authors. It shows how many pages match, Enter opens the first hit, Esc clears it.
 - **Across all papers:** the search box below it indexes every page, down to every heading level.
 - **Within a page:** the **Find on page** bar at the top of each page highlights all matches. Enter / Shift+Enter jumps between them, and collapsed answers open automatically when they contain a hit. Esc clears the search.
 - Each page starts with a **Keywords** line, so searching an acronym (e.g. `FOSCTTM`, `Moran`, `ZINB`) lands on the right paper.
+- **In the glossary:** Find on page also *filters the table rows*, so typing `censoring` leaves only the rows that mention it.
+
+## Glossary and hover definitions
+
+`glossary.md` is the single source of terms. A plugin in `index.html` fetches it once, parses the term rows, and then:
+
+- **underlines every defined term** on each paper page (at most twice per term per page) with a dotted green underline, showing the definition — maths rendered with KaTeX — in a hover card with a link into the glossary. Each term is an `<a>`, so **Ctrl/Cmd-click (or middle-click) opens its glossary entry in a new tab**; a plain click just opens the card;
+- does the same **inside the glossary itself**, in the definition cells only, never linking a row to its own term, because the entries cross-reference each other constantly;
+- skips headings, links, code, maths and already-tagged spans, so it never breaks existing markup.
+
+**To add a term, add one row to `glossary.md` — nothing else.** The row format is:
+
+```markdown
+| **Term** (alias, second alias) | Technical definition. *Plain words:* the same thing without jargon. |
+```
+
+`**Term / Synonym**` registers both names; a parenthesised phrase becomes an alias; the four-column metrics table in §16 works too (its columns are joined with em dashes in the hover card). All-caps names of four characters or fewer are matched case-sensitively, so `ABC` does not fire on the word "abc" inside other text. The abbreviations paragraph in §18 is parsed as well, one term per `·`-separated chunk.
 
 ## Adding a new paper
 
