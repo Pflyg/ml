@@ -24,7 +24,7 @@ Try to answer each question yourself first, then open **Show answer & key points
 
 ## Start here
 
-- **[All papers (searchable overview)](papers/index.md)**: 117 papers with their lecture links, keywords and every understanding question, 1,083 in total.
+- **[All papers (searchable overview)](papers/index.md)**: 127 papers with their lecture links, keywords and every understanding question, 1,177 in total.
 - **[Playbook + metrics glossary](playbook.md)**: the six questions worth asking of any method paper, an answer template, a reading workflow, a metrics glossary and a benchmark fairness checklist.
 - **[Glossary: biology, assays, methods, metrics](glossary.md)**: 358 entries / ~773 searchable names across 22 sections — molecules, genome anatomy, regulation, chromatin, cells and signalling, assays, tracks, normalisation, variants, 3D genome, single cell, deconvolution, spatial, development, cancer and the clinic, survival, ML architectures, ML training and causality, evaluation pitfalls, metrics, datasets, abbreviations. Each entry gives its technical definition *and* a plain-words explanation. Terms defined there are underlined across the whole site and show their definition on hover.
 - **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + the full set of questions).

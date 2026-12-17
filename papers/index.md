@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, understanding questions, lectures, topics, after-lecture papers, key papers
 
-**117 paper pages · 1083 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**127 paper pages · 1177 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -13,9 +13,10 @@
 | L2 DNA | [ChromBPNet: Bias-Factorised, Base-Resolution Models of Chromatin Accessibility](papers/chrombpnet.md) | 9 | ATAC-seq, DNase-seq, Tn5 bias, DNase bias, BPNet, dilated CNN |
 | L2 DNA | [DeepBind: Sequence Specificities of DNA- and RNA-Binding Proteins](papers/deepbind.md) | 9 | convolutional neural network, motif, position weight matrix, PWM, convolution as motif scan, rectification |
 | L2–L3 | [Optimised CNN Architectures for Genomics: Architecture Search and Design Choices](papers/cnn-architecture-optimization.md) | 9 | CNN architecture, kernel width, depth, pooling, motif detection, hyperparameter search |
+| L3 DNA | [Improving TF-Binding Prediction: DanQ, DeepD2V, TBiNet, FactorNet, DeepGRN](papers/tf-binding-architectures.md) | 5 | transcription factor binding, TFBS, ChIP-seq, DanQ, DeepD2V, TBiNet |
 | L3 Methods | [Navigating the Pitfalls of Applying Machine Learning in Genomics](papers/ml-pitfalls.md) | 9 | distributional differences, covariate shift, dependent examples, data leakage, confounding, collider |
-| L3 DNA | [Improving TF-Binding Prediction: DanQ, DeepD2V, TBiNet, FactorNet, DeepGRN](papers/tf-binding-architectures.md) | 5 | DanQ, BiLSTM, regulatory grammar, k-mer word2vec, TBiNet attention, FactorNet, DNase-seq, mappability, DeepGRN, ablation |
 | L4 Sequence-to-function | [AlphaGenome 2: Conditioning on Cell State](papers/alphagenome2.md) | 13 | conditional model, cell state conditioning, cell type, 1 Mb context, U-Net, convolutional encoder |
+| L4–L6 Variant interpretation | [AlphaGenome Atlas: In Silico Mutagenesis of the Entire Human Genome](papers/alphagenome-atlas.md) | 9 | in silico mutagenesis, ISM, AlphaGenome Variant Impact score, AVI, genome-wide precomputation, variant prioritisation |
 | L4 Chromatin | [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) | 13 |  |
 | L4 Chromatin | [Basenji: Sequential Regulatory Activity Predictions Across Chromosomes](papers/basenji.md) | 9 | dilated convolutions, exponential receptive field, residual blocks, CAGE, DNase, histone ChIP-seq |
 | L4 Chromatin | [Basset: Learning the Regulatory Code of the Accessible Genome](papers/basset.md) | 9 | DNase I hypersensitivity, DHS, chromatin accessibility, 600 bp input, 164 cell types, multi-task CNN |
@@ -32,6 +33,7 @@
 | L4 Chromatin | [EpiMap: Regulatory Genomic Circuitry of Human Disease Loci](papers/epimap.md) | 13 | epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac |
 | L4/L7–L8 DNA language model | [Evo 2: Genome Modelling and Design Across All Domains of Life](papers/evo2.md) | 9 | Evo 2, StripedHyena 2, multi-hybrid architecture, input-dependent convolutions, OpenGenome2, 9.3 trillion tokens |
 | L4 Chromatin | [ExPecto: Ab Initio Prediction of Variant Effects on Expression and Disease Risk](papers/expecto.md) | 9 | two-stage model, DeepSEA features, spatial feature transformation, exponential basis functions, L2-regularised linear model, gradient boosting |
+| L4–L6 Sequence-to-function | [FiberTron: A 12 M-Parameter Single-Sample Sequence-to-Function Model](papers/fibertron.md) | 9 | Fiber-seq, long reads, single-sample model, personal genome, CpG methylation, chromatin accessibility |
 | L4/L5 Accessibility-to-expression | [GET: A Foundation Model of Transcription from Chromatin Accessibility](papers/get.md) | 9 | GET, general expression transformer, chromatin accessibility, scATAC-seq, pseudobulk, motif binding score |
 | L4 Chromatin | [GraphReg: Chromatin-Interaction-Aware Gene Regulation with Graph Attention](papers/graphreg.md) | 9 | graph attention network, GAT, graph neural network, Hi-C, HiChIP, Micro-C |
 | L4 Sequence-to-function | [HERMES: Distilling a Sequence-to-Function Model into a Regulatory Rulebook](papers/hermes.md) | 9 | HERMES, sequence-to-function, 128 bp tiles, 153.6 kb receptive field, self-gated attention, PhyloP |
@@ -58,12 +60,12 @@
 | L5 Folding | [UniversalEPI: Cell-Type-Specific and Differential Chromatin Interactions from Sequence + ATAC](papers/universalepi.md) | 9 | enhancer–promoter interaction, EPI, Hi-C, ATAC-seq, accessible regions only, two-stage model |
 | L6 Deconv | [BayesPrism: Bayesian Deconvolution with a Single-Cell Reference](papers/bayesprism.md) | 9 | Bayesian deconvolution, scRNA-seq reference, Dirichlet prior, multinomial likelihood, Gibbs sampling, posterior |
 | L6 Deconv | [Benchmarking Bulk Deconvolution Methods](papers/deconvolution-benchmark.md) | 9 | deconvolution, reference signature, pseudobulk, spike-in, ground truth, RNA fraction versus cell fraction |
-| L6 Deconvolution | [Fourteen Years of Cellular Deconvolution: 53 Methods Benchmarked](papers/deconvolution-14-years.md) | 7 | deconvolution benchmark, 53 methods, DWLS, MuSiC, CIBERSORT, pseudobulk, matched validation, RNA fraction vs cell fraction |
 | L6 Deconv | [CDState: Malignant Cell States from Bulk Tumour RNA-seq Without References](papers/cdstate.md) | 9 | unsupervised deconvolution, NMF, constrained NMF, sum-to-one, cosine similarity regularisation, simulated annealing |
 | L6/L11 Deconvolution + spatial | [cell2location: Bayesian Spatial Deconvolution with Explicit Nuisance Modelling](papers/cell2location.md) | 9 | spatial transcriptomics, deconvolution, Visium, negative binomial, hierarchical Bayesian model, variational inference |
 | L6 Deconv | [CIBERSORT: Robust Enumeration of Cell Subsets from Bulk Expression](papers/cibersort.md) | 9 | deconvolution, bulk RNA-seq, microarray, signature matrix, LM22, 547 genes |
 | L6 Deconv | [CIBERSORTx: Cell Fractions and Cell-Type-Specific Expression from Bulk](papers/cibersortx.md) | 9 | digital cytometry, signature matrix from scRNA-seq, nu-SVR, cross-platform batch correction, B-mode, S-mode |
 | L6/L11 | [DOT: Multi-Objective Optimal Transport Between Single-Cell and Spatial Omics](papers/dot.md) | 9 | optimal transport, spatial deconvolution, label transfer, gene imputation, Visium, MERFISH |
+| L6 Deconvolution | [Fourteen Years of Cellular Deconvolution: Review and Benchmark of 53 Methods](papers/deconvolution-14-years.md) | 7 | deconvolution review, 53 methods, DeconBenchmark, reference-based, reference-free, semi-reference-free |
 | L6 Deconv | [OmicsTweezer: Distribution-Independent Deconvolution with Optimal Transport](papers/omicstweezer.md) | 9 | deep learning deconvolution, optimal transport, entropic Wasserstein, unsupervised domain adaptation, source and target domain, pseudo-bulk training |
 | L6/L11 Deconvolution + spatial | [SpaRank: Transferable Spatial-Omics Deconvolution](papers/sparank.md) | 9 | spatial deconvolution, transferable, pretrained model, rank-based encoding, token sequence, transformer encoder |
 | L6 Deconvolution | [Statescope: Integrative Deconvolution for Discovering Cell States in Tumours](papers/statescope.md) | 9 | deconvolution, cell states, BLADE, Bayesian, log-normal model, Dirichlet prior |
@@ -88,8 +90,11 @@
 | L9/L10 Trajectories | [RNA Velocity: velocyto, scVelo, and the Case Against Them](papers/rna-velocity.md) | 9 | unspliced, spliced, intronic reads, splicing kinetics, steady-state model, dynamical model |
 | L9 Traj | [Waddington-OT and moscot: Optimal Transport for Developmental Trajectories](papers/waddington-ot.md) | 9 | optimal transport, Waddington landscape, time-course scRNA-seq, couplings, transport map, growth rates |
 | L10–L12 Single-cell FMs | [C2S-Scale: Scaling Language Models for Single-Cell Analysis](papers/c2s-scale.md) | 9 | cell sentence, Cell2Sentence, large language model, rank-ordered gene names, text as a universal interface, scaling laws |
+| L10 Spatial | [scDOT: Optimal Transport Informed by Deconvolution for Spatial Mapping](papers/scdot.md) | 4 | scDOT, optimal transport, transport plan, coupling matrix, conservation of mass, Monge |
+| L10 Spatial | [SpaGCN: Spatial Domains from Expression, Location and Histology](papers/spagcn.md) | 5 | SpaGCN, spatial domain, graph convolutional network, GCN, adjacency matrix, edge weight |
+| L10 Spatial | [STORIES: Cell-Fate Landscapes from Spatial Transcriptomics with Fused Gromov-Wasserstein](papers/stories.md) | 6 | STORIES, spatial transcriptomics, trajectory inference, cell fate, differentiation potential, Wasserstein gradient flow |
 | L10–L12 Single-cell FMs | [Tahoe-x1: A 3-Billion-Parameter Single-Cell Model Trained on Perturbations](papers/tahoe-x1.md) | 9 | foundation model, 3 billion parameters, drug perturbation atlas, Tahoe-100M, pretraining corpus composition, diversity beats volume |
-| L11/L13 Histology → expression | [DeepSpot-M: Querying Genes Through Foundation-Model Embeddings](papers/deepspot-m.md) | 9 | DeepSpot-M, virtual spatial transcriptomics, transcriptome-wide prediction, gene query, gene embeddings, multimodal foundation models |
+| L11/L13 Histology → expression | [DeepSpot-M: Querying Genes Through Foundation-Model Embeddings](papers/deepspot-m.md) | 13 | DeepSpot-M, virtual spatial transcriptomics, transcriptome-wide prediction, gene query, gene embeddings, multimodal foundation models |
 | L11 Integr | [GLUE: Graph-Linked Unified Embedding for Multi-omics Integration](papers/glue.md) | 9 | unpaired integration, diagonal integration, guidance graph, prior knowledge, variational autoencoder, modality-specific encoder |
 | L11 Spatial | [GRASS-MIL: Phenotype-Associated Spatial Structures with Graph Multiple-Instance Learning](papers/grass-mil.md) | 11 | multiple instance learning, MIL, attention, graph neural network, cellular neighbourhoods, niches |
 | L11 Spatial | [H&Enium: An Aligned Latent Space for Pathology and Spatial Transcriptomics](papers/henium.md) | 13 | contrastive learning, CLIP, BLEEP, soft alignment target, projection heads, frozen foundation models |
@@ -97,12 +102,11 @@
 | L11 Spatial foundation model | [Nicheformer: A Foundation Model for Single-Cell and Spatial Omics](papers/nicheformer.md) | 9 | Nicheformer, SpatialCorpus-110M, spatial transcriptomics, dissociated single-cell, gene-rank tokenizer, metadata tokens |
 | L11 Integr | [Seurat v4 / WNN: Weighted Nearest Neighbour Multimodal Analysis](papers/seurat-wnn.md) | 9 | CITE-seq, paired multimodal, vertical integration, weighted nearest neighbour, WNN, modality weights |
 | L11 Spatial | [SpatialGlue: Spatial Multi-omics Integration with Dual Attention](papers/spatialglue.md) | 9 | spatial multi-omics, GCN, graph neural network, within-modality attention, cross-modality attention, Moran's I |
-| L10 Spatial | [STORIES: Cell-Fate Landscapes from Spatial Transcriptomics with Fused Gromov-Wasserstein](papers/stories.md) | 6 | fused Gromov-Wasserstein, optimal transport, spatial transcriptomics, cell-fate potential, Stereo-seq, teacher forcing |
-| L10 Spatial | [scDOT: Mapping Single Cells into Space with Optimal Transport](papers/scdot.md) | 4 | optimal transport, spatial mapping, single-cell to spatial, transport plan, Sinkhorn, cell-type deconvolution |
-| L10 Spatial | [SpaGCN: Spatial Domains from Expression, Space and Histology with a GCN](papers/spagcn.md) | 5 | graph convolutional network, spatial graph, histology, spatial domain, DEC self-training, spatially variable gene |
 | L12 Perturbation baselines | [BiPert: How Far Can Linear Go? Bilinear Baselines for Perturbation Prediction](papers/bipert.md) | 9 | bilinear model, linear baseline, perturbation response, low-rank factorisation, cell context by perturbation interaction, predict-the-mean degeneracy |
 | L12/L9 Cell dynamics | [Chreode: A World Model for the Cell](papers/chreode.md) | 9 | world model, latent dynamics, action-conditioned rollout, chreode, Waddington landscape, canalisation |
 | L12 Perturbation (generative) | [PerturbDiff: Diffusion Models for Single-Cell Perturbation Response](papers/perturbdiff.md) | 9 | denoising diffusion, conditional generation, perturbation response, distribution matching, predict-the-mean degeneracy, regression to the conditional mean |
+| L12 Survival | [scSurv: Single-Cell Survival Analysis by Deconvolving Bulk Cohorts](papers/scsurv.md) | 9 | scSurv, single-cell survival analysis, Cox proportional hazards, partial likelihood, Breslow, Efron |
+| L12 Survival | [Stable Cox: Survival Analysis Under Distribution Shift](papers/stable-cox.md) | 5 | stable learning, distribution shift, out-of-distribution generalisation, spurious correlation, stable variables, unstable variables |
 | L12 Perturbation prediction | [State: Arc's Virtual Cell Model for Perturbation Response](papers/state.md) | 9 | State, virtual cell, perturbation response, State Embedding, State Transition, set-level attention |
 | L12 Perturbation benchmark | [Systema: Systematic Evaluation of Single-Cell Perturbation Models](papers/systema.md) | 9 | benchmark, systematic evaluation, baseline, mean predictor, non-targeting control, delta metrics |
 | L12 Mechanistic critique | [The Low-Rank Decoder Bottleneck: Why Perturbation Models Plateau](papers/low-rank-bottleneck.md) | 9 | low-rank bottleneck, decoder, attention rank, State Transition, ST decoder, encoder-side versus decoder-side |
@@ -116,15 +120,21 @@
 | L13 Histopathology | [Pathology Foundation Models: UNI, Virchow, Prov-GigaPath, CONCH, TITAN](papers/pathology-foundation-models.md) | 9 | computational pathology, whole-slide image, patch encoder, DINOv2, self-supervised, UNI |
 | L13/L11 Histopathology | [SQUALL: Histology Aligned to Spatial Molecular Programs](papers/squall.md) | 9 | SQUALL, histMol, multimodal foundation model, spatial molecular programs, histology–molecular alignment, latent programs |
 | L14 Structure + affinity | [AlphaFold 3 and Boltz-2: Diffusion, Complexes and Affinity](papers/alphafold3-boltz2.md) | 13 | AlphaFold 3, Boltz-1, Boltz-2, Chai-1, Protenix, OpenFold3 |
+| Deconvolution × scFMs | [DECONVersation: Foundation-Model Embeddings for Bulk Deconvolution](papers/deconversation.md) | 9 | deconvolution, single-cell foundation model, embeddings, Geneformer, Cell2Sentence, non-negative least squares |
+| Deconvolution | [DeOPUS: Deconvolution by Optimized Power-transformed Unmixing](papers/deopus.md) | 9 | reference-based deconvolution, cell-type proportions, signature matrix, variance-stabilising power transform, hierarchical shrinkage transformation, quantile normalisation |
 | Extra | [DriverOmicsNet: Graph Convolutional Multi-omics Exploration of Cancer Driver Genes](papers/driveromicsnet.md) | 9 | graph convolutional network, GCN, multi-omics, STRING PPI, WGCNA, co-expression |
 | Extra | [Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers](papers/fixed-point-reasoners.md) | 9 | looped transformer, weight sharing, effective depth, latent reasoning, fixed point, convergence |
 | Extra | [GeneICL: A Tabular Foundation Model for Bulk Transcriptomics](papers/geneicl.md) | 9 | tabular foundation model, in-context learning, ICL, prior-data fitted network, TabPFN, TabICL |
 | Extra | [sparsesurv: Sparse Survival Models via Knowledge Distillation](papers/sparsesurv.md) | 9 | survival analysis, right censoring, risk score, sparse models, L1 penalty, elastic net |
 | Extra | [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) | 13 | survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer |
-| L12 Survival | [Stable Cox: Survival Analysis Under Distribution Shift](papers/stable-cox.md) | 5 | distribution shift, stable learning, sample reweighting, SRDO, spurious variables, Cox proportional hazards |
-| L12 Survival | [scSurv: Single-Cell Survival Analysis by Deconvolving Bulk Cohorts](papers/scsurv.md) | 9 | cVAE, Poisson, negative binomial, deconvolution, extended Cox model, cell-level hazard, c-index, identifiability |
 | Extra | [TACTiCS: Matching Cell Types Across Species with Protein Language Models](papers/tactics.md) | 9 |  |
+| GRN × sequence-to-function | [DeepSCENIC: Transfer Learning from Sequence-to-Function Models for Causal GRN Inference](papers/deepscenic.md) | 9 | gene regulatory network, sequence-to-function, transfer learning, fine-tuning, TF-region binding potential, enhancer activity |
+| Spatial × histology | [STORM: A Multimodal Foundation Model of Spatial Transcriptomics and Histology](papers/storm.md) | 9 | multimodal foundation model, spatial transcriptomics, H&E histology, spot encoder, spatial encoder, paired modalities |
+| Spatial transcriptomics | [Laminar: Tissue Embedding Fields for Spatial Transcriptomics at Any Scale](papers/laminar.md) | 9 | imaging-based spatial transcriptomics, tissue embedding field, per-transcript embedding, segmentation-free, scale-free querying, quadtree |
+| Spatial transcriptomics | [NexuST: Hierarchical Gene-and-Cell Modelling for Spatial Transcriptomics](papers/nexust.md) | 9 | hierarchical foundation model, gene-level modelling, cell-level modelling, interleaving, end-to-end pretraining, HumanST-46M |
+| Spatial transcriptomics | [spaGFM: A Scalable Graph Foundation Model for Spatial Transcriptomics](papers/spagfm.md) | 9 | graph foundation model, spatial transcriptomics, random walk serialisation, neighbourhood reconstruction, message passing, over-smoothing |
 | Splicing | [SpliceAI: Predicting Splicing from Primary Sequence with Deep Learning](papers/spliceai.md) | 9 | splicing, splice donor, splice acceptor, GT-AG, branch point, polypyrimidine tract |
+| Variant interpretation | [Watershed-DL: Combining Sequence Predictions with Personal Multi-Omic Outliers](papers/watershed-dl.md) | 9 | rare variant prioritisation, sequence-to-omics, S2O, molecular outlier, personal multi-omics, Watershed |
 
 ## Full question index
 
@@ -189,6 +199,18 @@
 11. Give the AlphaGenome 1 to AlphaGenome 2 comparison.
 12. Place AlphaGenome 2 on the output-index versus input-conditioning axis, with examples.
 13. Why is the condition representation now the hard part, and how would you test it?
+
+### [AlphaGenome Atlas: In Silico Mutagenesis of the Entire Human Genome](papers/alphagenome-atlas.md) · 9 questions
+
+1. Define in silico mutagenesis and explain why genome-wide ISM is a real undertaking.
+2. What does the AVI score gain and lose by being a single number?
+3. What does an attribution establish, and what does it not?
+4. Why is the population-genetics application both the most consequential and the most delicate?
+5. A single solved rare-disease case. What does that establish?
+6. Why does a precomputed resource have a staleness problem?
+7. How does this change what AlphaGenome is for?
+8. What does the resource inherit from the underlying model?
+9. Design the validation that would establish the atlas's prioritisation claim.
 
 ### [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) · 13 questions
 
@@ -510,6 +532,18 @@
 8. Why can Decima not transfer to unseen cellular contexts, and which design escapes this?
 9. Design the evaluation that would establish Decima's value over Borzoi.
 
+### [DECONVersation: Foundation-Model Embeddings for Bulk Deconvolution](papers/deconversation.md) · 9 questions
+
+1. Why is marker-gene selection the weak point of classical deconvolution?
+2. What changes and what stays the same when the problem moves into embedding space?
+3. State the linearity assumption and say why it is not guaranteed.
+4. "Competitive" rather than "superior". How should that be read?
+5. Does marker selection really disappear?
+6. How would you test the batch-robustness claim?
+7. Compare this with DeOPUS as two answers to the same question.
+8. When would you expect an embedding approach to genuinely win?
+9. What would make this convincing?
+
 ### [Deep Learning Does Not Outperform Simple Baselines for Perturbation Prediction](papers/perturbation-baselines.md) · 9 questions
 
 1. Describe the perturbation-prediction task.
@@ -546,6 +580,18 @@
 8. You have Hi-C in one cell type and want predictions in a related cell type where only ATAC-seq exists. Explain why DeepC cannot help directly and what you would do.
 9. DeepC, Akita, C.Origami, UniversalEPI and Chiron3D all predict contacts. Organise them by input and by output and state which you would choose for in silico mutagenesis of a CTCF site, and why.
 
+### [DeepSCENIC: Transfer Learning from Sequence-to-Function Models for Causal GRN Inference](papers/deepscenic.md) · 9 questions
+
+1. Why is expression-only GRN inference under-determined, and what does a sequence model add?
+2. Write down the factorisation of TF activity and explain why it matters.
+3. Describe the two-stage fitting and why stage two is needed.
+4. What exactly does "causal" mean here?
+5. Read the evaluation numbers critically.
+6. Why use 500 bp windows with Enformer and Borzoi backbones?
+7. Why is accessibility topic-denoised, and what does that cost?
+8. HNF1A and HNF4A cannot be separated. What kind of limit is that?
+9. Where does DeepSCENIC sit on the evidence scale for enhancer–gene links?
+
 ### [DeepSEA: Predicting Effects of Non-coding Variants from Sequence](papers/deepsea.md) · 9 questions
 
 1. What does DeepSEA take as input and what exactly does it predict?
@@ -558,7 +604,7 @@
 8. Compare DeepSEA's output representation with Sei's sequence classes and with Borzoi's coverage tracks, and say what each buys.
 9. Design an evaluation that would test whether DeepSEA's predicted chromatin effects are causal rather than correlational, and state what result would falsify the causal claim.
 
-### [DeepSpot-M: Querying Genes Through Foundation-Model Embeddings](papers/deepspot-m.md) · 9 questions
+### [DeepSpot-M: Querying Genes Through Foundation-Model Embeddings](papers/deepspot-m.md) · 13 questions
 
 1. Explain gene-as-query versus gene-as-output-index, and state the general principle.
 2. Why draw gene embeddings from five modalities?
@@ -569,6 +615,22 @@
 7. Compare DeepSpot-M with PAST.
 8. Why does this paper make the gene-embedding hub useful?
 9. What can a virtual spatial transcriptome never do?
+10. Walk through the full forward pass, naming every component.
+11. Why is the hypernetwork the load-bearing component?
+12. Genes are decoded independently. What does that prevent you from claiming?
+13. The atlas used fine-tuned models; the base model is softer. Why does that matter?
+
+### [DeOPUS: Deconvolution by Optimized Power-transformed Unmixing](papers/deopus.md) · 9 questions
+
+1. Write the mixing model and explain why plain least squares behaves badly.
+2. Name the four steps of the transform and what each fixes.
+3. The mixing model is unchanged. What does that demonstrate?
+4. Why does collinearity produce negative estimates?
+5. Why is donor pairing in the simulation important?
+6. Simulated 0.82 versus real 0.54. Explain the gap.
+7. Seven hyperparameters with an author-run sensitivity analysis. How much reassurance is that?
+8. Compare DeOPUS with DECONVersation and with reference-free approaches.
+9. Design the benchmark that would settle which deconvolution method to use.
 
 ### [DNA Language Models: HyenaDNA, Nucleotide Transformer, Caduceus, Evo 2](papers/dna-language-models.md) · 9 questions
 
@@ -698,6 +760,18 @@
 8. A reviewer says ExPecto's good correlation with measured tissue expression does not show it understands regulation. Explain the reviewer's point and what evidence would answer it.
 9. You want to predict, for a patient, how a promoter variant changes expression of a gene in their liver. Set out what ExPecto can and cannot tell you, and what you would use alongside it.
 
+### [FiberTron: A 12 M-Parameter Single-Sample Sequence-to-Function Model](papers/fibertron.md) · 9 questions
+
+1. What does Fiber-seq measure that separate bulk assays cannot?
+2. Why can a 12 M-parameter model compete with far larger ones?
+3. What would and would not follow if "on par with larger models" holds?
+4. Read the ClinVar result critically.
+5. Why are held-out chromosomes a weaker control within one individual?
+6. Why are patient-specific model instances a new capability?
+7. Is this an argument against scale?
+8. Fiber-seq is specialised. What does that imply for adoption?
+9. Design the study that would establish the single-sample claim.
+
 ### [Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers](papers/fixed-point-reasoners.md) · 9 questions
 
 1. What does a looped transformer gain over an ordinary deep transformer, and which problem does the looping introduce?
@@ -709,6 +783,16 @@
 7. What is the appeal and the cost of decoupling depth from parameter count?
 8. How would you demonstrate the adaptive-compute claim rather than assert it?
 9. What would a looped model offer in genomics, and what would make it a poor fit?
+
+### [Fourteen Years of Cellular Deconvolution: Review and Benchmark of 53 Methods](papers/deconvolution-14-years.md) · 7 questions
+
+1. (a) Give the practical motivation for cellular deconvolution. (b) State the mathematical assumption and write the model, defining every symbol and constraint. (c) Explain the difference between supervised and unsupervised deconvolution and state one limitation of each.
+2. One way to validate deconvolution uses matched single-cell and bulk data from the same sample but from two different pieces of tissue. Explain **two** potential biases in the matched single-cell data that affect this validation.
+3. The authors note that NMF-based methods, which estimate $S$ and $P$ simultaneously from $B = S\cdot P$, may not return a unique solution. Explain why, and state two practical consequences.
+4. The benchmark evaluates cell-type proportions, but semi-supervised and unsupervised methods also return a signature or source matrix. Propose **two** measures that could evaluate those matrices, and explain how you would use each.
+5. (a) Describe the data and the construction of the benchmark. (b) Which validation strategy does it belong to, and which bias of that strategy does the design mitigate, which does it not?
+6. (a) Why does the review score scalability, consistency, stability and usability alongside accuracy, and how are they weighted? (b) Accuracy is itself a composite of four metrics. Name them and explain why two correlation metrics are needed rather than one. (c) What is the headline conclusion about which methods win, and what explanation do the authors give?
+7. Name two shortcomings of this review and propose an improvement for each.
 
 ### [GEARS: Predicting Transcriptional Outcomes of Novel Multigene Perturbations](papers/gears.md) · 9 questions
 
@@ -884,6 +968,26 @@
 8. A model performs well on external validation. What is still unestablished?
 9. What should the field adopt in response?
 
+### [Improving TF-Binding Prediction: DanQ, DeepD2V, TBiNet, FactorNet, DeepGRN](papers/tf-binding-architectures.md) · 5 questions
+
+1. (a) Describe DanQ's architecture and its input and output. (b) What biological argument justifies putting a recurrent layer after the convolutions, and what exactly can it represent that the convolutional layer with max pooling cannot?
+2. (a) Describe k-mer encoding with word2vec and give the dimensions for a 200 bp sequence as used in DeepD2V. (b) Give one reason this could outperform one-hot encoding and one reason it might not.
+3. (a) Describe TBiNet's architecture, including the output dimension and what it corresponds to. (b) Why does the lecture say this is "not really self-attention"? (c) What evidence do the authors give that attention helps, and why is the lecture unconvinced?
+4. (a) Why does adding DNase-seq improve TF-binding prediction? (b) List FactorNet's inputs and explain why mappability is one of them. (c) What is the siamese architecture for, and how does it differ from DanQ's handling of the same issue?
+5. The lecture is openly critical of several of these papers. Name three methodological weaknesses it points out, and for each propose the experiment that would fix it.
+
+### [Laminar: Tissue Embedding Fields for Spatial Transcriptomics at Any Scale](papers/laminar.md) · 9 questions
+
+1. Why is segmentation the weak point of imaging-based spatial transcriptomics, and what does dropping it buy?
+2. What is a tissue embedding field, and what does "choose the scale at query time" mean?
+3. Explain JEPA here and why an anti-collapse term is necessary.
+4. Why is the quadtree there, and what does it cost?
+5. The region-composition task scores .963 by copying surrounding tissue. How should that change your reading?
+6. Swapping in three other spatial transformers still beats every published method. What does that establish?
+7. Frozen transfer only. Is that a strength or a weakness?
+8. Compare Laminar with the other 2026 spatial foundation models on the unit-of-analysis axis.
+9. Design the study that would convince you a tissue embedding field is the right representation.
+
 ### [MAGIC: Recovering Gene Interactions by Data Diffusion](papers/magic.md) · 9 questions
 
 1. Distinguish technical from biological zeros and say why it matters for imputation.
@@ -955,6 +1059,18 @@
 7. A paper reports AUROC 0.88 and AUPRC 0.06 on a causal-variant benchmark with 0.5% positives. Is the model useful? Justify quantitatively.
 8. Give three distinct ways that pretraining a foundation model can leak evaluation data, and how each should be handled.
 9. You are asked to redesign the benchmark in a paper that compares a new method against five competitors on three datasets. Write the protocol.
+
+### [NexuST: Hierarchical Gene-and-Cell Modelling for Spatial Transcriptomics](papers/nexust.md) · 9 questions
+
+1. Why is gene-level then cell-level modelling usually sequential, and what might that lose?
+2. Why does an expression-only PCA baseline do well on spatial tasks?
+3. Design a spatial task that genuinely requires context.
+4. What ablation does the interleaving claim require?
+5. Is 45.7 million cells across 72 datasets diverse?
+6. How does this paper's self-reported weakness compare with other benchmark findings in the course?
+7. NexuST uses cells; Laminar uses transcripts. Which commitment is right?
+8. What should a reader demand before believing a spatial foundation model?
+9. Does spatial context add anything, and how would the field settle it?
 
 ### [Nicheformer: A Foundation Model for Single-Cell and Spatial Omics](papers/nicheformer.md) · 9 questions
 
@@ -1068,6 +1184,13 @@
 8. Gorin et al. show velocyto and scVelo emerge as approximations. Why does that framing matter?
 9. Design a study that would validate a velocity-derived claim.
 
+### [scDOT: Optimal Transport Informed by Deconvolution for Spatial Mapping](papers/scdot.md) · 4 questions
+
+1. (a) Define a transport plan and the set of admissible plans. (b) Why are nearest-neighbour matching and one-to-one matching inadequate for single-cell data? (c) What is entropic regularisation for, and what does it cost?
+2. scDOT uses cosine distance as the cost between a cell and a spot. Why cosine rather than Euclidean, and what does the choice give up?
+3. (a) State the constraint $\gamma \times C = P$ and explain what each factor is and what the equation asserts. (b) What would go wrong if deconvolution and mapping were run sequentially instead?
+4. Name three limitations of scDOT and propose a validation strategy, saying what each strategy can and cannot establish.
+
 ### [scFoundation: Large-Scale Foundation Model on Single-Cell Transcriptomics](papers/scfoundation.md) · 13 questions
 
 1. Specify the inputs and outputs of RDA and the difference from masked language modelling.
@@ -1131,6 +1254,18 @@
 7. How does the composition confound threaten the whole approach?
 8. How does scPRINT relate to GEARS, and what would combining them require?
 9. Design the evaluation that would establish scPRINT's networks are real.
+
+### [scSurv: Single-Cell Survival Analysis by Deconvolving Bulk Cohorts](papers/scsurv.md) · 9 questions
+
+1. (a) What does bulk RNA-seq measure, what does scRNA-seq measure, and why does scSurv need both rather than either alone? (b) What is the survival information attached to, and what would go wrong if you tried to fit the Cox model on the single-cell reference directly?
+2. (a) Write down the scSurv hazard function and define every symbol, including the shapes. (b) In what sense is this still an ordinary Cox model, and what plays the role of the covariate and of the coefficient? (c) Why are $\beta$ and $m$ defined as functions of $z_c$ rather than as free parameters per cell?
+3. The authors state that the estimated contributions are only interpretable relative to one another. (a) Prove this from the partial likelihood. (b) What do they do about it, and what claim does it forbid you from making?
+4. (a) Define the c-index and state its range and its interpretation. (b) The authors also report the Integrated Brier Score. What does it add that the c-index cannot give? (c) The 95% confidence intervals are obtained from 100 random splits, and in several cancers they cross 0.5. What does that mean, and what do the authors conclude from the fact that the baselines' intervals cross 0.5 in the same cancers? (d) Explain the permutation test on the contributions and say precisely what it measures.
+5. (a) Describe the three stages of training, including the likelihood used at each one and the order in which parameters are frozen. (b) Give one advantage and two disadvantages of training them sequentially instead of jointly.
+6. (a) Which methods was scSurv compared against, and how do they split into groups? (b) In the simulation, the baselines beat scSurv on proportions when given the same cell-type labels used to generate the data, and lose when given different labels. Is this comparison fair? Give one argument on each side. (c) Propose an experiment that would make the evaluation more convincing, and state which shortcoming it addresses.
+7. (a) How is the spatial hazard of a Visium spot computed, and why is the same machinery able to handle spots and bulk samples? (b) Why is the map divided by its mean before display, and what does that tell you about what the map can and cannot say?
+8. Name three limitations of scSurv — at least one not stated by the authors — and explain for each which specific claim of the paper it weakens.
+9. You have a single-cell atlas of a tumour type with 40 patients and no follow-up, and a bulk cohort of 500 patients with survival. You want to know whether a particular macrophage subpopulation is prognostic. Describe how you would use scSurv, what you would check before believing the answer, and what independent evidence would convince you.
 
 ### [scTree: Cellular Hierarchies with Batch Correction Built In](papers/sctree.md) · 9 questions
 
@@ -1208,6 +1343,26 @@
 8. Design the evaluation that would establish one of these models is worth using.
 9. Where do these sit relative to GET, and do they compete?
 
+### [SpaGCN: Spatial Domains from Expression, Location and Histology](papers/spagcn.md) · 5 questions
+
+1. (a) Which three sources of information does SpaGCN use, and how does each enter the model? (b) What does the histology contribute that coordinates alone cannot?
+2. (a) Write the edge weight and explain each part. (b) What happens to the result when $l$ is far too small, and when it is far too large? Why is it a problem that $l$ is chosen by the user?
+3. (a) Write the layer and explain the role of $A$ and of $B$. (b) In what sense is this a convolution? (c) What is over-smoothing and why does it constrain the architecture?
+4. (a) Describe the four steps of the iterative clustering. (b) What is $q_{ij}$, and why a Student-$t$ kernel? (c) Why is an auxiliary target distribution needed, and what is the risk of this scheme?
+5. How would you evaluate SpaGCN against competing spatial-domain methods, and which metrics would you avoid? Name one metric that is unfair here and explain why.
+
+### [spaGFM: A Scalable Graph Foundation Model for Spatial Transcriptomics](papers/spagfm.md) · 9 questions
+
+1. State the two defects of message passing and why they bite here.
+2. What does random-walk serialisation preserve and destroy?
+3. Why could neighbourhood reconstruction be solved by smoothness, and how would you detect it?
+4. What is the panel problem, and why does it constrain everything downstream?
+5. spaGFM presupposes segmentation; Laminar does not. What follows?
+6. Why is the expression-only baseline the critical control?
+7. Compare the sequence-conversion move here with cell sentences.
+8. How would you test the "higher-order spatial context" claim directly?
+9. Is a graph foundation model the right abstraction for tissue at all?
+
 ### [SpaRank: Transferable Spatial-Omics Deconvolution](papers/sparank.md) · 9 questions
 
 1. What two problems with existing spatial deconvolution methods does SpaRank target, and what is its answer to each?
@@ -1280,6 +1435,14 @@
 8. Paired spatial data are scarce. Is the trade worth it?
 9. Design the validation required before SQUALL's risk score could inform treatment.
 
+### [Stable Cox: Survival Analysis Under Distribution Shift](papers/stable-cox.md) · 5 questions
+
+1. If the expression of gene A causes disease, and the hospital in which the measurement was performed also changes the measured value of gene A (because of a different quantification method), would gene A be part of $S$ or of $V$? Justify your answer.
+2. (a) Name and describe the two modules of Stable Cox. (b) Explain why making the covariates independent through sample reweighting should remove the influence of spurious variables.
+3. (a) Explain panels A–C in detail: what do "Top 20", "Top 15", "Top 10" and "Top 5" indicate, and what do the numbers for each cohort and model measure? (b) In Figure 4C, Stable Cox improves in performance as fewer covariates are used, while for Cox PH performance is lower as fewer covariates are used. Describe a likely explanation for this effect.
+4. Why can a standard $k$-fold cross-validation within one cohort not demonstrate this paper's claim, and what design does? What would you additionally require before trusting a published "stable" biomarker panel?
+5. Name two shortcomings of the approach and propose an improvement for each.
+
 ### [State: Arc's Virtual Cell Model for Perturbation Response](papers/state.md) · 9 questions
 
 1. State the input and output of State's two modules precisely.
@@ -1303,6 +1466,27 @@
 7. What goes wrong if ACE assigns the wrong ploidy?
 8. 33 of 53 states had consistent hazard direction across three cohorts. How do you interpret that?
 9. Design the experiment that would establish Statescope's states are real.
+
+### [STORIES: Cell-Fate Landscapes from Spatial Transcriptomics with Fused Gromov-Wasserstein](papers/stories.md) · 6 questions
+
+1. The potential $J_\theta(x)$ takes only gene expression as input, yet the authors call it "spatially informed". (a) Where does spatial information enter STORIES? (b) What does this imply for two cells with identical expression at different locations in the tissue?
+2. (a) Which metrics measure gene expression accuracy and spatial coherence, and how is each computed? (b) To which methods is each applied? (c) Why might this setup favour STORIES? (d) What simple baseline is missing?
+3. (a) What do adaxial cells become? (b) Which evidence do the authors use to argue that STORIES captures this better than PRESCIENT, is that evidence quantitative, and is the comparison fair?
+4. (a) Write the update rule and state what $\tau$ is. (b) What is teacher forcing here, and what does it buy and cost? (c) Why does the output layer have no bias, and why GeLU rather than ReLU?
+5. (a) Write the loss and explain the role of $\alpha$, including both endpoints. (b) What does "debiased" mean for the Sinkhorn divergence, and why does it matter here? (c) Why is minibatch optimal transport a concern?
+6. Name three limitations of STORIES, at least one not stated by the authors, and say which claim each weakens.
+
+### [STORM: A Multimodal Foundation Model of Spatial Transcriptomics and Histology](papers/storm.md) · 9 questions
+
+1. What does each modality see that the other cannot?
+2. What four numbers does a multimodal claim require?
+3. Why is the spatial encoder not optional, and why do positions matter rather than just adjacency?
+4. How does site confounding apply here, and why is a multimodal model more exposed?
+5. What is the cost of requiring paired data?
+6. Spot resolution contains several cells. What does that prevent?
+7. Place STORM among the histology-to-molecular models.
+8. Design the evaluation that would establish STORM's thesis.
+9. Four spatial foundation models appeared in 2026 with different abstractions. What does that tell you?
 
 ### [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) · 13 questions
 
@@ -1451,6 +1635,18 @@
 7. Compare Waddington-OT with pseudotime methods.
 8. How would you validate an inferred coupling?
 9. Design a study using transport to find regulators of a fate decision.
+
+### [Watershed-DL: Combining Sequence Predictions with Personal Multi-Omic Outliers](papers/watershed-dl.md) · 9 questions
+
+1. Why is neither prediction nor outlier evidence sufficient alone?
+2. Why does prioritisation fail at scale without an orthogonal filter?
+3. What is a molecular outlier and why are most not causal?
+4. Why does integration beat a simple intersection?
+5. Explain the ancestry argument and its qualification.
+6. Why is recovering variants in solved cases weak evidence?
+7. Tissue availability is the practical bottleneck. Why?
+8. How does this relate to the AlphaGenome Atlas?
+9. Design the study that would establish clinical value.
 
 ### [Where the Biology Lives: Layer Depth and Dimensionality in Single-Cell Foundation Models](papers/representation-geometry.md) · 9 questions
 
