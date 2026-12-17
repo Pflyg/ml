@@ -28,6 +28,43 @@
 
 ---
 
+## 0b. The problem, in plain terms
+
+🧮 **Picture the data as a matrix.** Rows are **biosamples** (cell types, tissues, states); columns are **assays** (DNase accessibility, H3K27ac, H3K4me1, H3K4me3, H3K27me3, and so on). Each cell of the matrix is one experiment someone did or did not perform. **The matrix is mostly empty**: a few biosamples are richly profiled, most have two or three assays, and the pattern of what exists is driven by what was cheap, available and fashionable — not by what would be scientifically informative.
+
+🧮 **Why emptiness is fatal for the questions people want to ask.** Almost every use of this data is **comparative**: in which tissues is this enhancer active, which marks distinguish these two cell states, does this GWAS variant fall in an element active in the relevant cell type. A comparison across biosamples requires the **same assays** in each, and the matrix does not supply them. So the analysis is forced down to the small complete sub-matrix, discarding most of the data and most of the biosamples.
+
+⚖️ **EpiMap's move is to fill the matrix by prediction.** Learn, from the biosamples where several assays exist, how assays relate to one another and how biosamples relate to one another, then **impute the missing entries**. The outputs are a complete biosample × assay matrix of tracks, and on top of it enhancer modules and enhancer–gene links.
+
+> **🔑 INPUT → OUTPUT**
+>
+> | | Specification |
+> |---|---|
+> | **Input** | The observed, **incomplete** matrix of epigenomic tracks across many biosamples and a panel of assays |
+> | **Step 1 — imputation** | Predict every missing biosample × assay track, exploiting correlation **across assays within a biosample** and **across biosamples for an assay** |
+> | **Step 2 — elements** | Call enhancers on the completed matrix, giving a comparable element set across all biosamples |
+> | **Step 3 — modules** | Cluster enhancers by their **activity pattern across biosamples** into modules with shared tissue specificity |
+> | **Step 4 — links** | Connect enhancers to genes by **correlating enhancer activity with gene expression across biosamples** |
+> | **Output** | Completed tracks, a comparable enhancer set, enhancer modules, and enhancer–gene links usable to interpret GWAS loci |
+> | **Status of each output** | Tracks are **predictions**; links are **correlative** — neither is a measurement |
+
+🧮 **What imputation is and is not.** It is **not** inventing data: the prediction for a missing entry is constrained by the real measurements in that biosample's other assays and by that assay's behaviour in similar biosamples. It **is** an interpolation, and it inherits a specific bias that must be stated: because the model learns that biosamples resembling one another in measured assays also resemble one another in unmeasured ones, **imputation systematically predicts that a biosample is like its neighbours**, so it will under-represent whatever is genuinely unique about a poorly-profiled biosample. **The imputed track is most reliable exactly where it is least needed, and least reliable exactly where it would be most informative.**
+
+## 0c. Where EpiMap sits among the alternatives
+
+| Resource | Produces | Coverage | Evidence status | Best for |
+|---|---|---|---|---|
+| **Raw per-experiment peak calls** | One peak set per experiment | Only what was measured | **Measured** | Anything where measurement is required |
+| **[ChromHMM](papers/chromhmm.md) / Segway** | A state label at every position, per biosample | Complete *within* a profiled biosample | Measured, but states are model-defined categories | Asking what kind of chromatin a locus is in |
+| **[ENCODE cCRE registry](papers/encode-ccres.md)** | A fixed list of elements with stable identifiers | Union across profiled biosamples; **closed vocabulary** | Measured; "candidate" status explicit | A shared reference and a feature space for models |
+| **EpiMap** | Completed tracks + modules + **enhancer–gene links** | Extends to **unprofiled** biosample × assay combinations | **Imputed** tracks; **correlative** links | Generating hypotheses, especially tissue-of-action for GWAS loci |
+| **[ABC](papers/abc-crispri.md)** | Enhancer–gene scores from activity × contact | Needs accessibility and contact per cell type | Mechanistic model, still predictive | Ranking which enhancer acts on which gene |
+| **[CRISPRi](papers/abc-crispri.md)** | Measured effect of silencing one element on one gene | Tiny, one element at a time | **Interventional** — the gold standard | Establishing that a link is real |
+
+⚖️ **How to use the table.** The registry and EpiMap are **complements, not competitors**: the registry is conservative and therefore the better *reference*, while EpiMap is complete and therefore the better *hypothesis generator*, and it additionally supplies the linking step the registry does not attempt. The decisive question to ask of any paper is **whether its claim requires measurement or tolerates inference** — an enrichment analysis over many loci tolerates imputation because errors average out, whereas a claim about one enhancer in one tissue does not, because that single entry may be the one the imputation got wrong.
+
+---
+
 ## 1. The problem: a sparse matrix of experiments
 
 ENCODE and Roadmap together measured many histone marks across many biosamples, but **not every mark in every biosample**. The matrix of biosamples × marks is mostly empty: a typical sample has a handful of marks, often only H3K4me3 and H3K27ac, while comprehensive characterisation needs a dozen.
@@ -182,5 +219,49 @@ Test trait-associated variants for enrichment in the enhancers of each tissue an
 **Model answer.** The claim is that a specific enhancer regulates a specific gene in a specific tissue, so the validation has to perturb the enhancer in a cell type where it is annotated as active and measure that gene. The decisive experiment is CRISPR interference, or deletion with Cas9, targeted to the enhancer in its native genomic context in a relevant cell line or primary cell, with quantification of the candidate gene's expression and of the other genes within the surrounding domain, since a real link should move the nominated target and leave neighbours comparatively unaffected. Several controls are needed: non-targeting and distant-locus guides to establish the baseline effect of the perturbation itself; the same perturbation in a cell type in which the enhancer is annotated as inactive, where no effect should be seen, which tests the tissue specificity rather than merely the existence of a link; and perturbation of the nearest gene's promoter-proximal region as a comparison, because distance-based links are biased toward the nearest gene. I would seek converging evidence that does not share the same assumptions, namely whether a variant in the enhancer is an eQTL for the gene in the matching tissue, whether the two regions are in physical contact according to Hi-C or a capture-based assay, and whether the enhancer drives expression in a reporter assay, noting that a reporter tests sufficiency out of context rather than necessity in context. Finally I would state the limits of a positive result: a confirmed link in one cell line is not a claim about every tissue, and the effect size matters, since a statistically detectable but very small change may not be the mechanism behind the disease association.
 
 **Grading keywords:** CRISPRi or deletion of the enhancer in its native context in an active cell type, measuring the target and its neighbours (0.75); controls, non-targeting guides, an inactive cell type for specificity, nearest-gene comparison (0.75); orthogonal convergence from eQTL, physical contact and reporter assays with the sufficiency caveat (0.75); limits of a positive result, cell-type scope and effect size (0.25).
+
+</details>
+
+**Q10.** Describe the data as a matrix and say why its emptiness is fatal.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The data is a matrix whose rows are biosamples, meaning cell types, tissues and states, and whose columns are assays such as DNase accessibility, H3K27ac, H3K4me1, H3K4me3 and H3K27me3, with each cell being one experiment that was or was not performed. The matrix is mostly empty: a small number of biosamples are richly profiled, most have only two or three assays, and the pattern of what exists was determined by what was cheap, available and of interest at the time rather than by what would be scientifically informative, so the missingness is structured rather than random. Emptiness is fatal because almost every use of this data is comparative. Asking in which tissues an enhancer is active, which marks distinguish two cell states, or whether a disease-associated variant falls in an element active in the relevant cell type all require the same assays to be present in every biosample being compared, and the matrix does not supply them. An analyst is therefore forced down to the small complete sub-matrix, discarding most of the data and, more importantly, most of the biosamples, which typically means discarding exactly the primary tissues that motivated the question and retaining the cell lines that were easy to profile. EpiMap's response is to complete the matrix by prediction, learning from biosamples where several assays exist how assays relate within a biosample and how biosamples relate for a given assay, then imputing every missing entry, after which enhancers can be called comparably across all biosamples, clustered into modules by activity pattern, and linked to genes by correlation.
+
+**Grading keywords:** rows are biosamples, columns are assays, cells are experiments performed or not (0.75); mostly empty with structured, convenience-driven missingness (0.75); uses are comparative and require the same assays across biosamples (0.75); the fallback to a complete sub-matrix discards primary tissues and retains easy cell lines (0.5); EpiMap imputes using within-biosample and across-biosample correlation, then calls, clusters and links (0.5).
+
+</details>
+
+**Q11.** What exactly is imputation doing, and what bias does it necessarily have?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Imputation is interpolation under constraints rather than invention. The prediction for a missing biosample-assay entry is constrained from two directions: by the real measurements of other assays in that same biosample, since histone marks and accessibility are correlated with one another at a given locus, and by the behaviour of that assay in biosamples that resemble this one in the assays both have. The necessary bias follows directly from the second constraint. The model learns that biosamples resembling one another in measured assays also resemble one another in unmeasured ones, so its prediction for a poorly profiled biosample is essentially a weighted combination of its better-profiled neighbours, and it will therefore systematically under-represent whatever is genuinely unique about that biosample. The consequence is uncomfortable and should be stated plainly: the imputed track is most reliable exactly where it is least needed, in biosamples that are already well profiled and surrounded by similar ones, and least reliable exactly where it would be most informative, in rare or unusual biosamples whose distinctive biology is the reason anyone wants the data. A second bias compounds this, namely that the reference set of well-profiled biosamples is itself skewed toward cell lines and easily obtained tissues, so the neighbourhood structure the imputation relies on is built from an unrepresentative sample. The assessment procedure is to hold out measured tracks and compare imputation against them, but this must be reported stratified by how well profiled the biosample is and how many similar biosamples exist, because an aggregate accuracy figure is dominated by the easy cases and conceals failure precisely in the regime of interest.
+
+**Grading keywords:** constrained interpolation using within-biosample assay correlation and across-biosample similarity (0.75); the bias is predicting that a biosample resembles its neighbours, under-representing what is unique (0.75); most reliable where least needed and least reliable where most informative (0.75); the reference set is itself skewed toward cell lines, compounding it (0.5); held-out evaluation must be stratified by profiling depth and neighbourhood density (0.5).
+
+</details>
+
+**Q12.** Compare EpiMap with the cCRE registry, ABC and CRISPRi on the evidence scale.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** They occupy four distinct positions. The candidate cis-regulatory element registry is the most conservative: it enumerates a fixed list of elements with stable identifiers, derived from measured accessibility and histone marks, annotates per-biosample activity separately, and makes no claim about which gene any element acts on; its weakness is that it is a closed vocabulary, so anything absent from it is invisible downstream, and its coverage is limited to profiled biosamples. EpiMap sits one step further toward inference: it imputes tracks for unprofiled biosample-assay combinations, which extends coverage beyond measurement, and it supplies enhancer-gene links, which the registry does not attempt, but both additions are inferences and the links in particular are correlative, derived from co-variation of enhancer activity with gene expression across biosamples, which is weak evidence because both quantities are downstream of cell identity and any element open where a gene is expressed will correlate whether or not it acts on that gene. The activity-by-contact model is a further step: it is still predictive, but it is mechanistic rather than purely correlative, scoring a candidate enhancer for a gene by combining the enhancer's activity with its contact frequency with the promoter, which encodes an actual hypothesis about how enhancers work and yields a ranking over candidate elements for a gene. CRISPR interference is the only interventional evidence: it silences one element and measures the effect on one gene, which establishes a causal link, at the cost of being extremely low-throughput and of applying only to elements someone chose to test. The practical reading is that these form a pipeline rather than a competition, with the registry supplying the vocabulary, EpiMap and ABC generating and ranking hypotheses, and CRISPRi testing the ones that matter.
+
+**Grading keywords:** the registry enumerates measured elements with no linking and a closed vocabulary (0.75); EpiMap imputes and links, both inferences, with links correlative and confounded by cell identity (0.75); ABC is predictive but mechanistic, combining activity and contact into a ranking (0.75); CRISPRi is interventional, causal, low-throughput and selection-limited (0.75); they form a pipeline rather than competitors (0.25).
+
+</details>
+
+**Q13.** When does an EpiMap-based conclusion survive the imputation caveat, and when does it not?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The decisive question is whether the claim averages over many entries or depends on one. An enrichment analysis over many loci survives, because errors in individual imputed entries are partly independent and average out, so a finding that disease-associated variants are enriched in enhancers of a particular tissue module can be robust even if any one imputed track is unreliable; the appropriate check is whether the enrichment persists when the analysis is restricted to measured rather than imputed entries, and whether it persists when the most poorly profiled biosamples are excluded. A claim about a single enhancer in a single tissue does not survive, because that one entry may be precisely the one the imputation got wrong, and the imputation's bias means that a distinctive element in an unusual biosample is exactly the case most likely to be mispredicted, since the model will have assigned it the behaviour of its better-profiled neighbours. A third category sits between: a claim about a module's tissue specificity is intermediate, surviving if the module is defined across many biosamples and many elements but not if it rests on a few imputed entries in the tissue of interest. Two practical requirements follow for anyone using the resource. Any specific claim should state whether the entries it depends on are measured or imputed, which the resource makes checkable, and should be followed up with a measurement in the tissue concerned. And any claim about an enhancer-gene relationship, whether or not the tracks were measured, remains correlative regardless, so the imputation question and the causality question are separate and both must be answered: an enhancer-gene link based entirely on measured tracks is still only a correlation and still needs CRISPR interference or an equivalent intervention to become a causal claim.
+
+**Grading keywords:** the test is averaging over many entries versus depending on one (0.75); enrichment analyses survive, with restriction-to-measured and exclusion-of-poorly-profiled checks (0.75); single-enhancer single-tissue claims do not, and are the most likely to be mispredicted given the neighbour bias (0.75); module claims are intermediate (0.25); imputation and causality are separate questions, so measured tracks still give only correlative links (0.75).
 
 </details>

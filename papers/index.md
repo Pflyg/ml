@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
 
-**110 paper pages · 1027 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**110 paper pages · 1042 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -28,7 +28,7 @@
 | L4 Chromatin | [ENCODE Phase III and the Registry of Candidate cis-Regulatory Elements (cCREs)](papers/encode-ccres.md) | 13 | ENCODE, cCRE, registry, rDHS, representative DHS, DNase-seq |
 | L4 Chromatin | [Enformer: Long-Range Interactions for Gene Expression Prediction](papers/enformer.md) | 9 | transformer, self-attention, relative positional encoding, 196 kb, 128 bp, CAGE |
 | L4–L5 | [EPCOT: Pretrain on the Epigenome, Fine-Tune for Everything Else](papers/epcot.md) | 9 | pretraining, transfer learning, DNA sequence plus chromatin accessibility, DNase-seq, ATAC-seq, epigenomic features |
-| L4 Chromatin | [EpiMap: Regulatory Genomic Circuitry of Human Disease Loci](papers/epimap.md) | 9 | epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac |
+| L4 Chromatin | [EpiMap: Regulatory Genomic Circuitry of Human Disease Loci](papers/epimap.md) | 13 | epigenome imputation, ChromImpute, ChromHMM, chromatin states, histone marks, H3K27ac |
 | L4/L7–L8 DNA language model | [Evo 2: Genome Modelling and Design Across All Domains of Life](papers/evo2.md) | 9 | Evo 2, StripedHyena 2, multi-hybrid architecture, input-dependent convolutions, OpenGenome2, 9.3 trillion tokens |
 | L4 Chromatin | [ExPecto: Ab Initio Prediction of Variant Effects on Expression and Disease Risk](papers/expecto.md) | 9 | two-stage model, DeepSEA features, spatial feature transformation, exponential basis functions, L2-regularised linear model, gradient boosting |
 | L4/L5 Accessibility-to-expression | [GET: A Foundation Model of Transcription from Chromatin Accessibility](papers/get.md) | 9 | GET, general expression transformer, chromatin accessibility, scATAC-seq, pseudobulk, motif binding score |
@@ -39,7 +39,7 @@
 | L4–L6 Sequence + 3D → expression | [Puget: Sequence Plus Measured 3D Contacts for Expression Prediction](papers/puget.md) | 9 | sequence-to-expression, long-range regulation, measured contacts, Hi-C as input, enhancer-promoter, attention over distance |
 | L4/L7 | [scooby: Multimodal Genomic Profiles from DNA Sequence at Single-Cell Resolution](papers/scooby.md) | 9 | single-cell resolution, scRNA-seq coverage, scATAC-seq insertions, Borzoi foundation model, LoRA, parameter-efficient fine-tuning |
 | L4 Sequence-to-function | [Scooby-2: Fine-Tuning AlphaGenome for Single-Cell Track Prediction](papers/scooby2.md) | 9 | single-cell resolution, cell-specific decoder, fine-tuning, frozen backbone, AlphaGenome backbone, distilled model |
-| L4 Chromatin | [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) | 9 | DeepSEA, multi-task CNN, 21, 907 chromatin profiles, 4 kb input, sequence classes |
+| L4 Chromatin | [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) | 13 | DeepSEA, multi-task CNN, 21, 907 chromatin profiles, 4 kb input, sequence classes |
 | L4/L5 Enhancer–gene ground truth | [The ABC Model and the CRISPRi Enhancer Screens (Fulco, Gasperini)](papers/abc-crispri.md) | 9 | CRISPRi, dCas9-KRAB, FlowFISH, enhancer–promoter link, ABC score, activity |
 | L4 Overview / genealogy | [The Sequence-to-Function Lineage: What Each Paper Improved](papers/seq2func-lineage.md) | 9 | DeepBind, DeepSEA, Basset, Basenji, Basenji2, Enformer |
 | L5 Folding | [Akita: Predicting 3D Genome Folding from DNA Sequence](papers/akita.md) | 9 | Hi-C, Micro-C, contact map, 1 Mb input, 2, 048 bp bins |
@@ -51,7 +51,7 @@
 | L5 Folding | [DeepC: Predicting 3D Genome Folding with Megabase-Scale Transfer Learning](papers/deepc.md) | 9 | transfer learning, megabase-scale, Hi-C, 5 kb bins, skewed vector encoding, dilated convolutional module |
 | L5 3D genome (assay) | [Droplet Hi-C: Scalable Single-Cell Chromatin Architecture](papers/droplet-hi-c.md) | 9 | single-cell Hi-C, droplet microfluidics, 10x Genomics, in situ 3C, Tn5 transposition, throughput |
 | L5 3D genome | [HiCDiffusion: Diffusion-Enhanced Prediction of Hi-C Maps from Sequence](papers/hicdiffusion.md) | 9 | diffusion model, denoising diffusion, generative model, residual prediction, encoder-decoder, transformer encoder |
-| L5 Folding | [Orca: Multiscale Sequence-to-Structure Prediction of the 3D Genome](papers/orca.md) | 9 | Hi-C, Micro-C, multiscale prediction, cascading decoder, hierarchical zoom, 1 Mb to 256 Mb |
+| L5 Folding | [Orca: Multiscale Sequence-to-Structure Prediction of the 3D Genome](papers/orca.md) | 13 | Hi-C, Micro-C, multiscale prediction, cascading decoder, hierarchical zoom, 1 Mb to 256 Mb |
 | L5 Folding | [Sequence Models Capture Promoters but Mostly Ignore Distal Enhancers](papers/karollus-enhancers.md) | 9 | Enformer, Basenji1, Basenji2, ExPecto, Xpresso, receptive field |
 | L5/L7–L8 Epigenome foundation models | [Single-Cell Epigenome Foundation Models: ChromFound and EpiAgent](papers/scatac-foundation-models.md) | 9 | scATAC-seq, single-cell epigenomics, foundation model, ChromFound, EpiAgent, cCRE vocabulary |
 | L5 Folding | [UniversalEPI: Cell-Type-Specific and Differential Chromatin Interactions from Sequence + ATAC](papers/universalepi.md) | 9 | enhancer–promoter interaction, EPI, Hi-C, ATAC-seq, accessible regions only, two-stage model |
@@ -115,7 +115,7 @@
 | Extra | [Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers](papers/fixed-point-reasoners.md) | 9 | looped transformer, weight sharing, effective depth, latent reasoning, fixed point, convergence |
 | Extra | [GeneICL: A Tabular Foundation Model for Bulk Transcriptomics](papers/geneicl.md) | 9 | tabular foundation model, in-context learning, ICL, prior-data fitted network, TabPFN, TabICL |
 | Extra | [sparsesurv: Sparse Survival Models via Knowledge Distillation](papers/sparsesurv.md) | 9 | survival analysis, right censoring, risk score, sparse models, L1 penalty, elastic net |
-| Extra | [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) | 10 | survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer |
+| Extra | [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) | 13 | survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer |
 | Extra | [TACTiCS: Matching Cell Types Across Species with Protein Language Models](papers/tactics.md) | 9 |  |
 | Splicing | [SpliceAI: Predicting Splicing from Primary Sequence with Deep Learning](papers/spliceai.md) | 9 | splicing, splice donor, splice acceptor, GT-AG, branch point, polypyrimidine tract |
 
@@ -651,7 +651,7 @@
 8. Why is "a predicted mark is not a measured regulatory effect" worth stating?
 9. Design the evaluation you would want before using EPCOT on a new tissue.
 
-### [EpiMap: Regulatory Genomic Circuitry of Human Disease Loci](papers/epimap.md) · 9 questions
+### [EpiMap: Regulatory Genomic Circuitry of Human Disease Loci](papers/epimap.md) · 13 questions
 
 1. Why does EpiMap impute missing epigenomic tracks?
 2. How does the imputation work?
@@ -662,6 +662,10 @@
 7. Why does biosample coverage bias matter for the conclusions?
 8. How does EpiMap relate to the ENCODE cCRE registry?
 9. Design a validation of an EpiMap enhancer–gene link.
+10. Describe the data as a matrix and say why its emptiness is fatal.
+11. What exactly is imputation doing, and what bias does it necessarily have?
+12. Compare EpiMap with the cCRE registry, ABC and CRISPRi on the evidence scale.
+13. When does an EpiMap-based conclusion survive the imputation caveat, and when does it not?
 
 ### [Evo 2: Genome Modelling and Design Across All Domains of Life](papers/evo2.md) · 9 questions
 
@@ -981,7 +985,7 @@
 8. How does ASAP's finding change how you read architecture comparisons?
 9. Design a protocol for choosing an architecture for a new genomic prediction task.
 
-### [Orca: Multiscale Sequence-to-Structure Prediction of the 3D Genome](papers/orca.md) · 9 questions
+### [Orca: Multiscale Sequence-to-Structure Prediction of the 3D Genome](papers/orca.md) · 13 questions
 
 1. Why is a single-scale model insufficient for genome architecture?
 2. Describe the cascading decoder.
@@ -992,6 +996,10 @@
 7. Compare Orca and Akita directly.
 8. A rearrangement is predicted to create a neo-TAD. What follows and what does not?
 9. Design an evaluation that tests multiscale consistency rather than per-scale accuracy.
+10. Name the scales of genome folding and say why they are different phenomena.
+11. Why can a single-scale model not just be widened?
+12. Orca and C.Origami are often compared. What does each solve, and which would you use?
+13. Two training cell types. How badly does that limit the conclusions?
 
 ### [PAST: Single-Cell Morpho-Molecular Foundation Modelling from Histopathology](papers/past.md) · 9 questions
 
@@ -1141,7 +1149,7 @@
 8. Is zero-inflation necessary for UMI data? Discuss.
 9. A collaborator runs MAGIC and then scVI on the same data. What is wrong and what should they do?
 
-### [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) · 9 questions
+### [Sei: A Sequence-Based Global Map of Regulatory Activity](papers/sei.md) · 13 questions
 
 1. What problem do sequence classes solve, and how is a variant scored with them?
 2. Give one reason to be cautious about treating the 40 sequence classes as biological ground truth.
@@ -1152,6 +1160,10 @@
 7. Why is a 4 kb window a serious restriction, and what cannot be answered within it?
 8. How does the sequence-class annotation compare with ChromHMM states?
 9. Design a test of whether the sequence classes are robust rather than artefacts of the clustering.
+10. What problem is Sei actually solving, and why was DeepSEA's output not enough?
+11. Place Sei against Enformer, Borzoi and AlphaGenome.
+12. How would you validate a Sei variant prediction experimentally, and what is the ascertainment trap?
+13. Forty classes instead of ~21,907 tracks: what is lost, what is gained, and when is each right?
 
 ### [Sequence Models Capture Promoters but Mostly Ignore Distal Enhancers](papers/karollus-enhancers.md) · 9 questions
 
@@ -1285,7 +1297,7 @@
 8. 33 of 53 states had consistent hazard direction across three cohorts. How do you interpret that?
 9. Design the experiment that would establish Statescope's states are real.
 
-### [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) · 10 questions
+### [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) · 13 questions
 
 1. Why does SurvBoard require submitted survival functions rather than risk scores, and which metric needs them?
 2. Give two design choices that make published multi-omics survival results incomparable, and how SurvBoard fixes them.
@@ -1297,6 +1309,9 @@
 8. Why do statistical models beat deep learning here?
 9. List the leakage pitfalls SurvBoard identifies and how it prevents each.
 10. Write the evaluation section for a new multi-omics survival method.
+11. What is right censoring, and why does it make survival its own field?
+12. How does SurvBoard relate to the other benchmark papers in the course?
+13. A 2026 histology model predicts prognosis in 898 patients. How do SurvBoard's lessons apply?
 
 ### [Systema: Systematic Evaluation of Single-Cell Perturbation Models](papers/systema.md) · 9 questions
 

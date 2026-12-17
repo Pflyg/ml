@@ -11,6 +11,52 @@
 
 > **🧭 EXAM USE.** SurvBoard is the **benchmarking-methodology** paper for survival. Three findings to quote: statistical models (BlockForest, blockwise Cox) tend to beat deep learning, especially on **calibration**; **pan-cancer training helps**; **including patients with missing modalities helps**. And the killer baseline: **clinical variables alone often match multi-omics**.
 
+## 0. The problem, in plain terms
+
+🧮 **What survival prediction is, and the one feature that makes it its own field.** You want to predict how long a patient will survive from their molecular and clinical data. The complication is **right censoring**: for many patients the study ended, or they were lost to follow-up, while they were still alive. You do not know their survival time — only that it **exceeds** the time you observed.
+
+**Censored patients cannot simply be dropped** (they are often the ones who did best, so dropping them biases the result catastrophically) and they cannot be treated as having died at the last observation (that is simply false). Every method and every metric in this field exists to handle that partial information, which is why ordinary regression and ordinary accuracy metrics do not apply.
+
+🧮 **Two different things a survival model can be good at, and they come apart.**
+
+| | Question it answers | Metric | Failure it permits |
+|---|---|---|---|
+| **Discrimination** | Is patient A at higher risk than patient B? | Concordance index | A model can rank perfectly while its predicted probabilities are all wrong — ranking is invariant to any monotone transformation |
+| **Calibration** | Of patients predicted 70% survival at 3 years, do ~70% survive? | Integrated Brier score | A model can be well calibrated on average while ranking patients no better than chance |
+
+⚖️ **This is why SurvBoard insists on submitted survival functions rather than risk scores**: a risk score can only be scored on discrimination, so a benchmark accepting risk scores is structurally unable to detect a calibration failure. **And calibration is where the deep models lost**, which is the finding most likely to be missed by anyone reading only C-index tables.
+
+> **🔑 INPUT → OUTPUT**
+>
+> | | Specification |
+> |---|---|
+> | **Inputs** | Per patient: **clinical variables** (always included) plus gene expression, methylation, miRNA, mutation and copy number |
+> | **Cohorts** | 21+ **TCGA** cohorts plus **ICGC** and **TARGET**; cohorts with too few patients excluded |
+> | **Required model output** | A full **survival function** per patient — $S(t)$ for all $t$ — not a scalar risk score |
+> | **Endpoint** | Overall survival, **right-censored** |
+> | **Scenarios** | Single-cancer; pan-cancer; and with **missing-modality** patients retained |
+> | **Metrics** | **Antolini's C-index** (discrimination) and **integrated Brier score** (calibration) |
+> | **Fixed** | Cross-validation splits shared by every model, so results are comparable by construction |
+
+## 0b. Why a benchmark paper was needed here specifically
+
+🧮 **The structural problem.** A multi-omics survival paper chooses its cancers, its patients, its modalities, its handling of missing data, its splits and its metric. **Each of those choices moves the headline number by more than the modelling contribution being claimed**, so a table of published C-indices is not a comparison — the numbers were produced under different conditions and are not commensurable. Worse, every choice is made by an author with an interest in the result, and all of them are defensible individually.
+
+⚖️ **The specific degrees of freedom, and what each one does.**
+
+| Degree of freedom | How it inflates a result |
+|---|---|
+| **Which cancers** | Prognosis is far more predictable in some cancers than others; choosing a favourable subset raises the average |
+| **Complete cases only** | Excluding patients with missing modalities removes the hardest patients and shrinks the cohort to the best-characterised ones |
+| **Preprocessing on all data** | Feature selection or normalisation fitted before splitting leaks test information |
+| **Own splits** | A single favourable split, unreported variance |
+| **C-index only** | Calibration failure becomes invisible |
+| **No clinical baseline** | **The killer**: stage, grade and age are strongly prognostic and cheap, so a multi-omics model must be shown to add something beyond them |
+
+🧮 **Why the clinical-only baseline is the one that matters most.** Multi-omics data is expensive and the implied promise is that molecular measurement improves prognosis beyond what a clinician already has. **If a model does not beat clinical variables alone, it has demonstrated nothing of practical value, whatever its absolute C-index** — and SurvBoard's finding that clinical-only models are often competitive is the single most consequential result on this page. **This is structurally identical to the mean-predictor baseline in [perturbation prediction](papers/systema.md) and the linear probe in [single-cell foundation models](papers/scfm-grn-benchmark.md)**: in each case the field had been reporting absolute numbers without the trivial comparison that makes them interpretable.
+
+---
+
 ## 1. What is standardised
 
 | Design choice | SurvBoard's rule |
@@ -39,9 +85,9 @@ Leakage through preprocessing fitted on all data; inconsistent handling of missi
 <details>
 <summary>Show Model Answer & Grading Scheme</summary>
 
-**Model answer.** A risk score only induces an ordering of patients, which is enough for the concordance index but says nothing about the predicted probability of surviving to a given time. The integrated Brier score compares predicted survival probabilities with observed outcomes over time, weighting for censoring, and therefore requires the full predicted survival function for each patient. By requiring survival functions, SurvBoard can evaluate calibration as well as discrimination, which is where the authors found statistical models to outperform deep learning approaches.
+**Model answer.** A risk score induces only an ordering of patients, which is sufficient for the concordance index because that metric asks whether the predicted risk order of a pair matches their observed event order, but it says nothing about the predicted probability that a given patient survives to a given time. Any monotone transformation of a risk score leaves the concordance index unchanged, which shows directly that the score carries no probability information. The integrated Brier score, by contrast, compares predicted survival probabilities against observed status across time, integrating the squared error and weighting by the inverse probability of censoring so that censored patients contribute correctly, and it therefore requires the full predicted survival function for each patient rather than a scalar. Requiring survival functions lets SurvBoard evaluate calibration alongside discrimination, and this matters because the two come apart: a model can rank patients perfectly while its absolute probabilities are badly wrong, and conversely a model can be well calibrated on average while discriminating no better than chance. The consequence for benchmark design is structural rather than incidental, since a benchmark that accepts risk scores is not merely incomplete but is unable in principle to detect a calibration failure, so any such failure goes unreported. That is precisely what was at stake here, because the deep learning models' weakness relative to statistical models such as blockwise Cox and BlockForest was concentrated in calibration rather than in ranking, and a literature reporting only concordance indices had therefore been systematically blind to it.
 
-**Grading keywords:** risk score gives ranking only (0.5); IBS needs probabilities over time (0.75); calibration vs discrimination (0.75).
+**Grading keywords:** a risk score gives ranking only, and the C-index is invariant to monotone transformations (0.75); the IBS compares predicted probabilities with observed status over time using inverse-probability-of-censoring weights, needing the full survival function (0.75); discrimination and calibration come apart in both directions (0.75); a risk-score benchmark cannot in principle detect calibration failure (0.5); the deep models' weakness was concentrated in calibration (0.5).
 
 </details>
 
@@ -141,5 +187,38 @@ Leakage through preprocessing fitted on all data; inconsistent handling of missi
 **Model answer.** I would state that the method was evaluated on the SurvBoard cohorts using the provided fixed cross-validation splits without modification, with all preprocessing, feature selection, imputation and hyperparameter selection performed strictly within training folds, and that both the single-cancer and pan-cancer scenarios were run, together with the scenario that includes patients with missing modalities, so that results are comparable with the published leaderboard rather than with author-chosen splits. I would report Antolini's concordance index and the integrated Brier score for every arm, submitting full survival functions rather than risk scores, and would present calibration plots of predicted against observed survival within risk groups, since a decision rests on absolute risk and not on ranking. The comparison arms would be clinical variables alone, molecular features alone, the two combined, and at least one strong statistical baseline such as a blockwise Cox model and BlockForest at an equal tuning budget, with the central claim framed as incremental value over the clinical model and judged against the variability across folds and seeds rather than against zero. I would report performance per cohort as well as pooled, since a pooled figure can conceal failure in the cohorts of interest, and would examine subgroups defined by stage and age. Finally I would state the limits plainly: that cross-validated performance on these cohorts is not external validation, that a prognostic model is not evidence that acting on it improves outcomes, and that any clinical claim would require a locked model evaluated in an independent cohort and, ultimately, a prospective study.
 
 **Grading keywords:** SurvBoard cohorts and fixed splits unmodified, all fitting within training folds, all three scenarios (0.75); both metrics with submitted survival functions and calibration plots (0.75); clinical, molecular, combined and strong statistical baselines at equal budget, judged against fold and seed variability (0.75); per-cohort and subgroup reporting (0.25); explicit limits, cross-validation is not external validation, prognosis is not utility (0.5).
+
+</details>
+
+**Q11.** What is right censoring, and why does it make survival its own field?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Right censoring means that for many patients the true survival time is not observed: the study ended, or the patient was lost to follow-up, while they were still alive, so all that is known is that their survival time exceeds the last time they were seen. This is partial information rather than missing information, and it is informative, which is what makes the field distinct. Two naive responses both fail badly. Dropping censored patients discards a large fraction of the cohort and biases the result catastrophically, because censored patients are systematically those who survived longest, so the remaining sample is enriched for early deaths and every model trained on it will be pessimistic. Treating censoring as death at the last observation is simply false, converting survivors into events and again biasing toward short survival. Correct handling uses the information that is actually present, namely that the patient survived at least to the censoring time, which is what the partial likelihood of a Cox model does by comparing each patient who experiences an event against the risk set of all patients still under observation at that moment. The metrics must handle it too. The concordance index restricts attention to comparable pairs, those in which the ordering of outcomes is determinable despite censoring, which means its value depends on the censoring distribution and so is not strictly comparable across cohorts with different follow-up. The integrated Brier score uses inverse-probability-of-censoring weights so that each observed patient stands in for those censored earlier. Ordinary regression and ordinary accuracy metrics do not apply precisely because neither has any mechanism for a partially observed outcome.
+
+**Grading keywords:** defines right censoring as knowing only that survival exceeds the observed time, partial not missing (0.75); dropping censored patients biases because they survived longest, enriching for early deaths (0.75); treating censoring as death is false and biases the same direction (0.5); correct handling uses the risk set, as in the Cox partial likelihood (0.75); the C-index uses comparable pairs and depends on the censoring distribution; the IBS uses IPCW (0.75).
+
+</details>
+
+**Q12.** How does SurvBoard relate to the other benchmark papers in the course?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** They are instances of one pattern, and recognising it is more valuable than any individual finding. In each case a subfield reported steady improvement from increasingly elaborate models; a benchmark paper then equalised the experimental conditions and added the trivial baseline that individual papers had omitted; and the reported advantage largely disappeared. SurvBoard does this for multi-omics survival, fixing cohorts, splits, scenarios and metrics and adding a clinical-variables-only baseline, finding that statistical models such as blockwise Cox and BlockForest generally beat deep learning, especially on calibration, and that clinical variables alone are often competitive. Systema does it for perturbation prediction, harmonising splits, preprocessing and metrics and insisting on a mean-predictor baseline, finding that margins shrink and rankings become unstable. BiPert approaches the same conclusion from the modelling side, showing that a bilinear model with explicit main effects matches much larger models, which localises the problem in the benchmarks rather than in tuning. And the single-cell foundation-model benchmarks find large models matched by linear probes on highly variable genes, including for network inference. The shared structural causes are also the same: the trivial baseline is strong because most of the measurable signal is easy, the datasets are small relative to the number of features, every evaluation degree of freedom is chosen by an interested author, and the field's metrics are dominated by the easy part of the problem. The shared remedy is correspondingly uniform: fixed splits, mandatory trivial baselines, reported variance across seeds and splits, metrics that expose the failure mode in question, and calibration of scores against a ceiling of what is achievable. The general lesson is that evaluation design rather than model design has accounted for much of the apparent progress in all these areas.
+
+**Grading keywords:** identifies the common pattern, harmonisation plus an omitted trivial baseline collapsing reported gains (0.75); SurvBoard's clinical baseline and the statistical-beats-deep calibration finding (0.5); Systema's mean baseline with shrinking margins and unstable rankings, and BiPert's modelling-side convergence (0.75); scFM benchmarks with linear probes matching large models (0.5); names the shared causes and the uniform remedy, with evaluation design as the lesson (0.75).
+
+</details>
+
+**Q13.** A 2026 histology model predicts prognosis in 898 patients. How do SurvBoard's lessons apply?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Every requirement transfers, and two more are added because the input is images. From SurvBoard directly: the model must output full survival functions and be scored on calibration with the integrated Brier score as well as on discrimination, since a concordance index alone cannot reveal a calibration failure; splits must be fixed and shared, with variance reported rather than a single favourable split; preprocessing must be fitted inside the training fold; patients with missing data should be retained rather than silently excluded, since complete-case filtering removes the hardest patients and inflates the result; and above all the model must be compared against a clinical-variables-only baseline of stage, grade and age, with the increment over that baseline reported, because a histology model that merely recapitulates stage has demonstrated nothing of practical value whatever its absolute concordance index. The nearly nine hundred patients make the comparison better powered than most multi-omics studies, which is a genuine strength and should be stated as such, since power is the usual limitation in this literature. The two image-specific additions come from the pathology side. Splits must be stratified by submitting institution rather than only by patient, because site is both predictable from the slide, through scanner and staining signatures, and correlated with outcome, through differing referral patterns and stage at presentation, so a patient-level random split leaves the shortcut fully available; both the random-split and site-held-out numbers should be reported so the gap is visible. And external validation on an independent cohort, itself site-stratified, is required for any clinical claim, since that is the only setting in which no training-site structure can be exploited.
+
+**Grading keywords:** survival functions and IBS calibration alongside the C-index (0.75); fixed shared splits with reported variance, in-fold preprocessing, retention of incomplete patients (0.75); the clinical baseline and the reported increment as the decisive comparison (0.75); 898 patients is genuinely better powered than typical multi-omics studies (0.25); site-stratified splits with dual reporting, and external validation, because site predicts both slide and outcome (0.75).
 
 </details>

@@ -24,6 +24,50 @@
 
 ---
 
+## 0b. The problem, in plain terms
+
+🧮 **Genome folding is organised at several scales at once, and they are different phenomena.** This is the fact the whole paper is built on:
+
+| Scale | Structure | What determines it |
+|---|---|---|
+| **~10–100 kb** | **Loops** — two specific points touching | Convergent **CTCF** sites, cohesin extrusion |
+| **~100 kb–1 Mb** | **TADs** — self-interacting domains | CTCF **boundaries** |
+| **~1–10 Mb** | **Sub-compartments** | Chromatin state, replication timing |
+| **10 Mb – whole chromosome** | **A/B compartments** — the segregation of active from inactive chromatin | Nuclear organisation, phase separation of chromatin types |
+
+**These are not the same structure viewed at different zoom levels.** Loops are made by one mechanism (extrusion stopped by CTCF) and compartments by another (like associating with like), and the two can even oppose each other — depleting cohesin removes loops and TADs while **strengthening** compartments. So a model that is accurate at one scale has not thereby said anything about another.
+
+🧮 **Why a single-scale model cannot simply be widened.** A contact map is predicted as an $N \times N$ matrix, so at a fixed output size the window length and the bin size are **inversely coupled**: covering 32 Mb at $256 \times 256$ means 125 kb bins, which erases every loop and TAD; covering 2 Mb at 4 kb bins sees loops but cannot represent a compartment at all because the whole window sits inside one. **You cannot get both by making the matrix bigger**, because contacts scale as the square of the number of bins and so does attention cost.
+
+⚖️ **Orca's answer is a cascade.** Predict the coarsest scale first over the widest window, then use that prediction as **conditioning** for the next finer scale over a narrower window, and so on down. Each level is a tractable matrix, and fine-scale prediction is informed by the large-scale context that a narrow window could never see.
+
+> **🔑 INPUT → OUTPUT**
+>
+> | | Specification |
+> |---|---|
+> | **Input** | DNA **sequence** alone (plus, in practice, a choice of which of the two training cell types to predict) |
+> | **Window** | Up to **~256 Mb** — effectively whole chromosomes, orders of magnitude beyond [Akita](papers/akita.md)'s ~1 Mb |
+> | **Output** | Contact maps at **multiple resolutions**, roughly **1 kb to 1 Mb** bins, produced by a **cascading decoder** |
+> | **Mechanism** | Coarse-to-fine: each resolution's prediction conditions the next finer one |
+> | **Training cell types** | **Two** (H1-ESC and HFF) — the central limitation |
+> | **Headline use** | Predicting the architectural consequences of **structural variants**, including chromosome-scale rearrangements that no 1 Mb model can represent |
+
+## 0c. The lineage, and the two axes again
+
+| Model | Window | Cell-type handling | What it added |
+|---|---|---|---|
+| **[Akita](papers/akita.md)** | ~1 Mb | One **output head** per cell type | Showed folding is predictable from sequence; TAD-scale only |
+| **Orca** | **~256 Mb**, multiscale | Still sequence-only, **two** cell types | **Scale**: compartments and TADs in one framework, hence chromosome-scale rearrangements |
+| **[C.Origami](papers/corigami.md)** | 2 Mb | Cell type as **measured input** (CTCF ChIP-seq + ATAC) | **Cell-type generalisation**: de novo prediction in unseen cell types, hence exhaustive in silico screening |
+| **[ChromaFold](papers/chromafold.md)** | — | **scATAC only** | Cell-type specificity from one cheap assay, reaching rare populations |
+| **[HiCDiffusion](papers/hicdiffusion.md)** | — | Sequence-only | **Realism**: diffusion instead of regression, so maps are sharp rather than blurred |
+
+🧮 **The organising argument, and it is the same one as on the C.Origami page, seen from the other side.** Every model after Akita answers one of **two** deficiencies: *cell-type specificity* (DNA is identical in all cells, so a sequence-only model cannot distinguish them) or *scale and realism*. **Orca is the canonical answer to the second and does nothing about the first** — indeed with only two training cell types it is *more* restricted than Akita on that axis, not less. C.Origami is the canonical answer to the first and does nothing about the second, being confined to a 2 Mb window.
+
+⚖️ **So the honest comparison is that Orca and C.Origami are complementary and neither dominates.** The composition that neither paper performs — a multiscale architecture taking measured cell-type tracks as input — is the obvious next model, and saying so is a good way to show you can see the shape of the field rather than only its individual papers. **The question that decides which to use is simply how far apart the elements of interest are**: a rearrangement that moves a gene 20 Mb is Orca's problem and invisible to C.Origami, while predicting folding in a patient's own tumour cells is C.Origami's problem and impossible for Orca.
+
+---
+
 ## 1. Why one scale is not enough (Introduction)
 
 Genome architecture is **hierarchical**, and the levels are genuinely different objects rather than the same object at different magnifications:
@@ -207,5 +251,49 @@ The paper assesses this by predicting the architectural consequences of **known 
 **Model answer.** The claim unique to a cascading model is that its scales agree, so the evaluation must measure agreement between levels rather than the accuracy of each level separately. The direct test is a coarsening check: take the finest prediction for a region, aggregate it to the bin size of the next coarser level by summing contacts appropriately, and compare it with that level's own prediction, reporting the discrepancy across many regions; a genuinely consistent hierarchy should show small and unstructured discrepancies, while systematic disagreement in particular regions, for instance at compartment transitions or near boundaries, localises where the cascade breaks down. The same comparison should be made against the data, by coarsening the measured fine map and asking whether the model's coarse prediction agrees with the coarsened truth as well as the coarse-level data allow, which separates model inconsistency from reference noise. I would complement this with a feature-level consistency check, asking whether boundaries called at the fine scale coincide with insulation changes visible at the coarser scale and whether compartment assignments implied by the fine maps match those predicted coarsely. To test the conditioning itself, I would intervene on the coarse prediction, for instance by substituting the coarse map of a different region or by perturbing the compartment assignment, and measure how much the fine prediction changes, which quantifies how much the cascade actually uses the coarse context and, symmetrically, how severely a coarse error would propagate. Finally I would compare against an ablated model in which the levels are trained independently, since the consistency claim only has content if the cascade is measurably more consistent than that control.
 
 **Grading keywords:** coarsen fine predictions and compare with coarse predictions, reporting discrepancy and where it is structured (0.75); repeat against coarsened measured data to separate inconsistency from reference noise (0.5); feature-level checks on boundaries and compartment assignments across scales (0.5); intervene on the coarse prediction to quantify use of context and propagation of error (0.75); independently trained levels as the ablation control (0.25).
+
+</details>
+
+**Q10.** Name the scales of genome folding and say why they are different phenomena.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** At roughly ten to a hundred kilobases there are loops, meaning two specific points in contact, produced by cohesin-driven extrusion halted at convergently oriented CTCF sites. At roughly a hundred kilobases to a megabase there are topologically associating domains, self-interacting regions bounded by CTCF, which are the aggregate consequence of the same extrusion process. At roughly one to ten megabases there are sub-compartments reflecting chromatin state and replication timing. And from ten megabases to whole chromosomes there are A and B compartments, the segregation of active from inactive chromatin, driven by nuclear organisation and the tendency of like chromatin to associate with like. The crucial point is that these are not one structure viewed at different zoom levels but distinct phenomena with distinct mechanisms, loops and domains arising from loop extrusion while compartments arise from homotypic association. The decisive evidence is that the two mechanisms can oppose one another: depleting cohesin abolishes loops and domains while compartments become stronger, which could not happen if compartments were merely large domains. The consequence for modelling is that accuracy at one scale implies nothing about another, so a model validated on TADs has not been validated on compartments and a claim about one scale cannot be transferred to the other. It also means a multiscale model must be evaluated separately at each scale rather than by a single pooled correlation, and ideally also on consistency between scales, since a prediction can be individually plausible at each resolution while being mutually contradictory across them.
+
+**Grading keywords:** names the four scales with approximate sizes, loops, TADs, sub-compartments, A/B compartments (0.75); loops and TADs from cohesin extrusion stopped by convergent CTCF (0.75); compartments from homotypic association and nuclear organisation (0.5); the cohesin-depletion dissociation as decisive evidence they are distinct mechanisms (0.75); accuracy at one scale implies nothing about another, requiring per-scale and cross-scale evaluation (0.5).
+
+</details>
+
+**Q11.** Why can a single-scale model not just be widened?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Because at a fixed output matrix size the window length and the bin size are inversely coupled, so range can only be bought with resolution. A contact map is predicted as an N by N matrix covering a window, and the bin size is the window length divided by N. Covering thirty-two megabases at two hundred and fifty-six by two hundred and fifty-six means bins of roughly a hundred and twenty-five kilobases, which erases every loop and every domain, since those structures are smaller than one bin. Covering two megabases at four-kilobase bins resolves loops and domains but cannot represent a compartment at all, because a compartment is larger than the entire window, so no arrangement of the matrix could show it. Enlarging the matrix to get both does not work: the number of predicted contacts grows as the square of the number of bins, and so does the cost of attention over them, so covering a chromosome at loop resolution is quadratically out of reach rather than merely expensive. There is also a statistical reason beyond the computational one, namely that contact frequency decays steeply with genomic distance, so the vast majority of entries in a very large matrix are near-zero long-range contacts that would dominate any pixel-wise loss while carrying little information, meaning a naively widened model would spend its capacity predicting the distance decay. Orca's answer is a cascade: predict the coarsest scale first over the widest window, then condition the next finer and narrower prediction on that coarse output, and repeat. Each level is an individually tractable matrix, and fine-scale predictions are informed by large-scale context that a narrow window could never have seen.
+
+**Grading keywords:** window and bin size are inversely coupled at fixed matrix size (0.75); gives both concrete cases, coarse bins erasing loops and narrow windows unable to contain a compartment (0.75); contacts and attention cost grow quadratically in bins (0.75); the distance decay means most entries are near-zero and would dominate a pixel-wise loss (0.5); the cascade conditions each finer scale on the coarser one, keeping each matrix tractable (0.5).
+
+</details>
+
+**Q12.** Orca and C.Origami are often compared. What does each solve, and which would you use?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** They answer different deficiencies of Akita and neither dominates. Akita showed folding is predictable from sequence but had a roughly one-megabase window and one output head per cell type, which indexes cell types rather than representing them. Orca attacks scale, extending the window to around two hundred and fifty-six megabases with a cascading multiscale decoder producing resolutions from about one kilobase to one megabase, so compartments and domains come within one framework and chromosome-scale rearrangements become representable. It does nothing about cell-type specificity, and with only two training cell types it is arguably more restricted on that axis than Akita, not less. C.Origami attacks cell-type specificity, supplying CTCF ChIP-seq and ATAC-seq as measured cell-type-specific inputs so that a new cell type is a new input vector rather than a new output head, which enables de novo prediction in unseen cell types and in turn exhaustive in silico screening. It does nothing about scale, being confined to a two-megabase window. The decision rule is simply the distance involved and whether a new cell type is needed. A translocation or large inversion that moves a gene twenty megabases from its regulatory environment is Orca's problem and is entirely invisible to C.Origami, since the rearrangement partners never appear in the same window. Predicting folding in a patient's own tumour cells, or screening every element in a specific cell type, is C.Origami's problem and is impossible for Orca, which has no way to be told which cell is meant. The composition neither paper performs, a multiscale architecture taking measured cell-type tracks as input, is the obvious next model.
+
+**Grading keywords:** Akita's two deficiencies, ~1 Mb window and per-cell-type output heads (0.5); Orca solves scale with ~256 Mb and a cascading multiscale decoder, enabling chromosome-scale rearrangements (0.75); Orca does nothing for cell type and has only two training cell types (0.5); C.Origami solves cell type via measured inputs, enabling unseen cell types and screening, but is confined to 2 Mb (0.75); the decision rule by distance and cell-type need, with the composed model as the gap (0.75).
+
+</details>
+
+**Q13.** Two training cell types. How badly does that limit the conclusions?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** Severely for anything cell-type-specific, and only mildly for the paper's central claims, and separating the two is the point. Because the input is sequence alone and sequence is identical in every cell, the model cannot be told which cell type is meant except by selecting among its trained outputs, so with two cell types it can produce exactly two predictions per locus and has no mechanism whatever for a third. Any claim about folding in a disease state, a primary tissue or a patient sample is therefore outside its scope entirely, not merely uncertain. There is a further risk that the two cell types, an embryonic stem cell line and a fibroblast line, are not representative, so what the model has learned as general folding grammar may be partly specific to them, and nothing in the evaluation can detect this since there is no third cell type to test on. What survives is nonetheless substantial. The structures the model is mainly used for are relatively conserved: compartment organisation and many domain boundaries are shared across cell types because CTCF binding at strong boundaries is largely invariant, so a prediction of how a large rearrangement reorganises domain structure is plausibly transferable even though its cell-type-specific details are not. The honest formulation is therefore that Orca supports claims about sequence-determined, broadly conserved architecture and about the consequences of changing sequence, and does not support claims about differences between cell types. The way to test the limitation directly, were data available, is to evaluate on a third cell type and report how much accuracy is lost, stratified by whether a boundary is shared or cell-type-specific, since the loss should be concentrated entirely in the latter.
+
+**Grading keywords:** sequence-only input means cell type can only be selected among trained outputs, so a third is impossible not merely uncertain (0.75); claims about disease states, primary tissue or patient samples are out of scope (0.5); the two lines may be unrepresentative and nothing detects it without a third (0.5); what survives is conserved architecture, since compartments and strong CTCF boundaries are largely invariant (0.75); states the defensible claim boundary and the third-cell-type test stratified by boundary conservation (0.75).
 
 </details>

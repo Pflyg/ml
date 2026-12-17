@@ -28,6 +28,49 @@
 
 ---
 
+## 0b. The problem, in plain terms
+
+🧮 **Start with the clinical question, because the architecture follows from it.** A genome-wide association study points at a locus; the lead variant is almost always non-coding. You want to know what it *does*. "It is in an enhancer" is not an answer — it does not say in which cells, in which direction, or how much.
+
+🧮 **The first generation's answer, and why it was not enough.** DeepSEA's move was to predict, from sequence, a large panel of measured chromatin profiles, and then score a variant by the **difference between the prediction for the reference allele and for the alternative allele**. That gives a vector of changes, one per track. The trouble is what to do with thousands of numbers:
+
+| Problem with the raw difference vector | Consequence |
+|---|---|
+| **Thousands of correlated entries** | Tracks are heavily redundant — many profiles of the same mark in related biosamples — so a count of "how many tracks changed" measures assay redundancy, not biology |
+| **No direction of meaning** | A change in an H3K27ac track could mean enhancer gain or loss; the sign per track does not aggregate into a statement |
+| **Taking the maximum is fragile** | One noisy track drives the score |
+| **Not comparable across variants** | Two variants affecting different tissues produce incomparable vectors |
+
+⚖️ **Sei's answer is a change of coordinates.** Instead of reporting the difference in the 21,907-dimensional track space, define a **small set of interpretable directions** in that space — the **40 sequence classes**, learned by clustering sequences by their predicted chromatin profiles — and report the variant's effect as its **projection onto each class**. A variant then gets an answer of the form *"this shifts the sequence away from an enhancer-like class toward a quiescent one"*, which is a sentence a biologist can act on.
+
+> **🔑 INPUT → OUTPUT**
+>
+> | | Specification |
+> |---|---|
+> | **Input** | **4,096 bp** (~4 kb) of one-hot DNA sequence, centred on the position of interest |
+> | **Intermediate output** | Predictions for **~21,907 chromatin profiles** — transcription-factor binding, histone marks and accessibility across many biosamples |
+> | **Derived representation** | **40 sequence classes**, obtained by clustering genomic sequences in the predicted-profile space, each with a human-readable label (enhancer-like, promoter-like, CTCF-associated, heterochromatin, quiescent, …) |
+> | **Variant score** | Run the model on reference and alternative alleles, take the difference vector in profile space, and **project it onto each sequence-class direction** → 40 interpretable numbers |
+> | **Downstream use** | Prioritising non-coding variants; partitioning GWAS heritability by sequence class |
+> | **Hard limit** | Everything is computed within **4 kb**, so distal regulation is outside the model entirely |
+
+## 0c. The lineage: six steps in non-coding variant interpretation
+
+| Model | Input window | Output | What it added | What it still could not do |
+|---|---|---|---|---|
+| **DeepSEA** (2015) | ~1 kb | 919 chromatin profiles | Established the whole paradigm: sequence → chromatin, and **variant effect as a difference between two forward passes** | Interpretation of the difference vector; no long-range context |
+| **Basset / Beluga** | ~0.6–2 kb | Accessibility / ~2,002 profiles | More tracks, better architectures | Same two problems |
+| **Sei** (2022) | **4 kb** | 21,907 profiles **→ 40 sequence classes** | **Interpretability**: a change of coordinates turning a difference vector into a statement about regulatory category | Still local; classes are a clustering, not ground truth |
+| **[Enformer](papers/enformer.md)** (2021) | **~200 kb** | CAGE / chromatin tracks | **Range**: attention lets distal enhancers reach a promoter, so expression becomes predictable | No interpretable class layer; cell types indexed in output heads |
+| **[Borzoi](papers/borzoi.md)** | ~500 kb | RNA coverage | **RNA-level output**, so splicing and polyadenylation come within reach | Same indexing limitation |
+| **[AlphaGenome](papers/alphagenome.md) / [2](papers/alphagenome2.md)** | ~1 Mb | Many modalities, base resolution; condition as **input** in AG2 | **Range + resolution + modality breadth**, and finally cell state as a condition rather than an output index | Interpretability of the prediction is still unsolved |
+
+🧮 **The argument the table makes, and it is the examinable point.** The field moved along **two axes that are largely independent**: *range* (how far from the variant the model can look) and *interpretability* (what the output means). **Enformer and its successors pushed range hard and left interpretability where DeepSEA had it; Sei pushed interpretability and left range where DeepSEA had it.** Neither line solved the other's problem, and there is no model that has both a megabase of context and a 40-class readout.
+
+⚖️ **So the practical answer to "which should I use" is not that one supersedes the other.** Use an Enformer-class model when the question is *which gene does this variant affect*, because that requires range. Use Sei when the question is *what kind of regulatory element is being disturbed*, because that requires an interpretable coordinate system. **Reaching for Sei on a variant 100 kb from its target gene, or for Enformer to get a regulatory-category label, is using each for the thing it was explicitly not built to do.**
+
+---
+
 ## 1. Problem and context (Introduction)
 
 **DeepSEA (2015)** showed that a CNN could predict hundreds of chromatin features from a 1 kb window of sequence and could score a variant by the predicted difference between its two alleles. That established *predictability*. Two problems remained.
@@ -216,5 +259,49 @@ The sequence classes constitute a genome annotation comparable in form to ChromH
 **Model answer.** The concern is that the number and boundaries of the classes follow from the clustering procedure rather than from biology, so the test must vary the procedure and see what survives. I would rerun the community detection across a range of resolution parameters and with alternative algorithms and graph constructions, including different numbers of neighbours and similarity measures, and quantify which classes are recovered consistently, for instance by the overlap of their member sequences across runs, reporting a stability score per class; classes that persist across procedures are worth naming, while those that appear only at one resolution should be treated as subdivisions of convenience. I would repeat the construction on subsamples of the tiled sequences and with models trained under different random seeds, since a class that depends on one particular fit of the network is a property of that fit. External validation matters more than internal stability, so I would ask whether each class corresponds to something independently defined, for instance whether its members are enriched for the corresponding ChromHMM states, for ENCODE cCRE classes, for measured activity in reporter assays, or for conservation, since agreement with an annotation derived from measurement rather than from the model is evidence the class is real. I would then test whether the classes do work that a cruder vocabulary cannot, by comparing variant scoring and heritability partitioning under the forty classes against a deliberately coarser and a deliberately finer vocabulary, since the justification for forty is that it is useful. Finally, since the classes inherit the compendium, I would check which classes depend on heavily represented cell types by reconstructing them after down-weighting those assays, and report that dependence explicitly.
 
 **Grading keywords:** sweep resolution, algorithms and graph construction, scoring per-class stability by member overlap (0.75); repeat across subsamples and model seeds (0.5); external validation against ChromHMM, cCREs, reporter activity or conservation, as measurement-derived evidence (0.75); compare utility against coarser and finer vocabularies, since usefulness is the justification (0.5); test dependence on over-represented assays and report it (0.25).
+
+</details>
+
+**Q10.** What problem is Sei actually solving, and why was DeepSEA's output not enough?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The underlying task is non-coding variant interpretation: a genome-wide association study points at a locus whose lead variant is almost always non-coding, and one wants to know what that variant does, to which saying it falls in an enhancer is not an answer because it specifies neither the cell type, nor the direction of the effect, nor its magnitude. DeepSEA established the paradigm that solves half of this, predicting a large panel of measured chromatin profiles from sequence and scoring a variant by the difference between the prediction for the reference allele and for the alternative allele, which is two forward passes and a subtraction. What it left unsolved is what to do with the resulting vector of thousands of numbers. The entries are heavily correlated, because the track panel contains many profiles of the same mark across related biosamples, so counting how many tracks changed measures assay redundancy rather than biology. The entries carry no aggregate direction of meaning, since a change in an acetylation track could reflect enhancer gain or loss depending on context and the per-track signs do not combine into a statement. Taking the maximum across tracks is fragile because a single noisy track determines the score. And the vectors are not comparable between variants acting in different tissues. Sei's contribution is a change of coordinates: rather than reporting the difference in the roughly twenty-two-thousand-dimensional track space, it defines forty interpretable directions, the sequence classes, obtained by clustering genomic sequences in predicted-profile space, and reports the variant's effect as a projection onto each. The output is then a sentence a biologist can act on, such as that the variant shifts the sequence away from an enhancer-like class toward a quiescent one.
+
+**Grading keywords:** the task is non-coding variant interpretation, and "it is in an enhancer" specifies neither cell type, direction nor magnitude (0.75); DeepSEA's paradigm, two forward passes and a difference across predicted profiles (0.75); the four problems with the raw vector, correlation and redundancy, no aggregate direction, fragile maximum, incomparability (0.75); Sei's answer is a change of coordinates into 40 class directions obtained by clustering (0.75); the output becomes an actionable statement about regulatory category (0.5).
+
+</details>
+
+**Q11.** Place Sei against Enformer, Borzoi and AlphaGenome.
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The field advanced along two largely independent axes, range and interpretability, and these models sit at opposite corners. DeepSEA started with roughly a kilobase of context and an uninterpretable difference vector. Enformer pushed range to around two hundred kilobases using attention so that distal enhancers can reach a promoter, which made expression prediction feasible, but its output remains a set of indexed tracks with no interpretable class layer. Borzoi extended the output to RNA coverage over roughly half a megabase, bringing splicing and polyadenylation within reach, while keeping the same output-indexing design. AlphaGenome extended range to about a megabase with base-pair resolution across many modalities, and AlphaGenome 2 additionally supplies the cellular condition as a joint input rather than indexing contexts in the output, which is the key conceptual step, but interpretability of what a prediction means is still unsolved in that line. Sei went the other way: it kept the local four-kilobase window that DeepSEA-class models had and invested in interpretability, defining forty sequence classes as directions in profile space so that a variant's effect becomes a statement about regulatory category. The examinable conclusion is that neither line solved the other's problem and no model has both a megabase of context and a forty-class readout, so the choice is task-dependent rather than a matter of one superseding the other. If the question is which gene a variant affects, range is required and an Enformer-class model is appropriate, since the target may be far away. If the question is what kind of regulatory element is being disturbed, an interpretable coordinate system is required and Sei is appropriate. Using Sei on a variant a hundred kilobases from its target, or Enformer to obtain a category label, is using each for what it was explicitly not built to do.
+
+**Grading keywords:** identifies the two independent axes, range and interpretability (0.75); Enformer's ~200 kb attention range with no class layer; Borzoi's RNA-level output; AlphaGenome's megabase and base resolution with AG2's condition-as-input (0.75); Sei kept DeepSEA-era range and invested in interpretability via 40 class directions (0.75); no model has both, so the choice is task-dependent (0.5); gives the which-gene versus which-element decision rule (0.5).
+
+</details>
+
+**Q12.** How would you validate a Sei variant prediction experimentally, and what is the ascertainment trap?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** The prediction is that a specific allele change shifts a sequence's regulatory character, so the validation must measure regulatory activity for both alleles, and the appropriate assay is a massively parallel reporter assay in which the reference and alternative sequences are synthesised, cloned upstream of a reporter and assayed in the relevant cell type, giving a quantitative, allele-resolved activity difference. Saturation mutagenesis of the element extends this to every possible variant in the window, which is far more informative because it yields a complete map against which the model's predictions can be correlated across the whole sequence rather than at one position. The ascertainment trap is that variant sets assembled from the literature or from clinical databases consist of variants that were noticed, and they were noticed by rules or tools that resemble what is now being evaluated, typically proximity to a known regulatory element or a prior computational score. Evaluating on such a set therefore measures agreement with the procedure that selected it, inflates apparent performance because the easy cases dominate, and estimates performance on the interesting cases, those nobody flagged, from very few examples. There is a second confound in such sets: known regulatory variants cluster in well-studied genes and loci, so gene-level or locus-level features correlate with the label and a model can score well by recognising the locus rather than the variant's effect. The remedy in both cases is unbiased experimental measurement, since a reporter assay measures every variant in a window whether or not anyone suspected it. A further caution specific to reporter assays is that they test a sequence out of its genomic context, so a sequence active in a plasmid may be inert in chromatin, which is why the strongest validation combines a reporter result with an endogenous perturbation such as CRISPR interference at the element.
+
+**Grading keywords:** MPRA with both alleles in the relevant cell type as the direct test, and saturation mutagenesis for a complete map (0.75); ascertainment means variants were selected by rules resembling the model, so evaluation measures agreement with selection (0.75); easy cases dominate and hard-class estimates rest on few examples (0.5); locus-level confounding from well-studied genes (0.5); unbiased assays as the remedy, with the out-of-context caveat and endogenous CRISPRi as the complement (0.75).
+
+</details>
+
+**Q13.** Forty classes instead of ~21,907 tracks: what is lost, what is gained, and when is each right?
+
+<details>
+<summary>Show Model Answer & Grading Scheme</summary>
+
+**Model answer.** What is gained is interpretability and comparability. Forty labelled directions give an answer in words rather than a vector, make two variants comparable even when they act in different tissues because both are expressed in the same coordinate system, and reduce the influence of any single noisy track since a projection averages over the many tracks that define a class. The reduction also provides a natural unit for aggregate analyses such as partitioning heritability by regulatory category, which would be unwieldy over thousands of correlated tracks. What is lost is resolution in exactly the dimension that biology often cares about: a class is defined by a characteristic combination of marks across biosamples, so a variant whose effect is confined to one cell type is projected onto a class shared by many, and its tissue specificity is diluted or erased. Effects that are real but do not align with any class direction appear as small projections on several classes and may be missed, and the class set is fixed, so a regulatory category not represented in the clustering has no direction to be projected onto, which is the closed-vocabulary problem that recurs across the course. The decision rule follows. Use the class representation when the question is categorical and comparative, for instance which regulatory category a variant disturbs, whether a set of GWAS variants is enriched in a category, or when comparing variants across studies. Use the raw track predictions when the question is specific, for instance whether this variant affects accessibility in this particular cell type, because that is precisely the information the projection discards. In practice both should be reported, since a projection with no supporting track-level detail cannot be checked and a track vector with no projection cannot be interpreted.
+
+**Grading keywords:** gains, interpretability in words, cross-variant comparability in one coordinate system, noise averaging, a unit for heritability partitioning (0.75); loses tissue specificity, since classes span biosamples and dilute cell-type-confined effects (0.75); effects off the class directions are missed, and the fixed class set is a closed vocabulary (0.75); the decision rule, categorical and comparative questions versus specific cell-type questions (0.5); report both, since each is uncheckable or uninterpretable alone (0.25).
 
 </details>
