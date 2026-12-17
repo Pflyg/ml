@@ -163,6 +163,94 @@ This produces a genome-scale map of which elements the model considers important
 
 ---
 
+## 7b. The figures, panel by panel
+
+🧮 **Why walk the figures.** The paper's argument is carried almost entirely by its figures, and each one answers a different objection. Reading them in order is reading the argument in order: *does it work → is it cell-type-specific → can it handle rearranged genomes → what is it for.*
+
+### Figure 1 — the architecture
+
+| Panel | What is shown | What to take from it |
+|---|---|---|
+| **1a** | Schematic of the network: **two 1D convolutional encoders → a transformer → a 2D convolutional decoder** | The **dimensional change** is the whole design. Inputs are 1D tracks along the genome; the output is a 2D matrix of pairwise contacts. The transformer sits at the junction, mixing information along the sequence before the decoder turns positions into **pairs** of positions |
+| **1b** | The inputs (DNA sequence, CTCF ChIP-seq, ATAC-seq) and the predicted Hi-C matrix over **2 Mb windows** | This is the 🔑 I/O table in picture form. Note that the two assay tracks are drawn **alongside** the sequence — they are inputs, not conditioning labels, which is the point of the whole model |
+
+⚖️ **The thing to notice in 1a**: there are two 1D encoders, not one. Sequence and the cell-type tracks are encoded **separately** before fusion, so the model can learn sequence grammar independently of how it reads the measured tracks.
+
+### Figure 2 — does it work at all?
+
+| Panel | What is plotted | Why it is there |
+|---|---|---|
+| **2a** | **Validation loss** for models trained on **different input combinations**; lower is better | This is the **ablation**, and it is placed first because every later claim depends on it: it shows each input contributes |
+| **2b, 2c** | **Experimental vs predicted** IMR-90 Hi-C matrices on **chromosomes 2, 10, 15** | The qualitative "do they look alike" check. Held-out chromosomes, so this is not memorisation |
+| **2d** | CTCF and accessibility tracks | Lets you line up a predicted boundary against the CTCF peak that presumably causes it |
+| **2e** | **Insulation-score profiles**: experimental (solid) vs predicted (dotted) | **Insulation score is the key quantitative reduction** — it collapses the 2D map into a 1D track measuring how strongly each position separates its left and right neighbours, so TAD boundaries appear as minima |
+| **2f** | Correlation of predicted vs experimental **insulation scores** | The scalar version of 2e |
+| **2g** | **Distance-stratified correlation** against genomic distance | **The most honest panel in the figure.** Contact frequency decays steeply with distance, so a single correlation is dominated by short-range contacts that are easy. Stratifying by distance shows where performance actually holds and where it decays |
+| **2h** | **Violin plot** comparing **Akita, DeepC, Orca and C.Origami** on insulation correlation | The competitive claim, against the models on the lineage table (§0c) |
+
+🧮 **Why insulation score rather than the raw matrix.** Comparing two matrices directly is dominated by the distance-decay structure both share, so two maps can correlate at 0.9 while disagreeing about every boundary. Insulation **removes the shared structure and keeps the biology** — which is the same reasoning as evaluating perturbation models on the *delta* rather than the absolute profile ([Systema](papers/systema.md)).
+
+### Figure 3 — is it actually cell-type-specific?
+
+This is **the figure that matters most**, because cell-type specificity is the paper's central claim.
+
+| Panel | What is shown | The argument it makes |
+|---|---|---|
+| **3a, 3b** | Experimental and predicted matrices for **IMR-90 and GM12878**, plus **difference maps**, with **arrowheads marking cell-type-specific contacts** | A model could predict both cell types well by predicting the *average* of the two. The **difference map** forecloses that: it shows what changes between cell types, and the arrowheads say the model got those changes right |
+| **3c** | CTCF and ATAC tracks | The input differences that drive the output differences |
+| **3d** | Experimental and predicted insulation profiles overlaid | Quantitative version of 3a–b |
+| **3e** | **Matrix of correlations between predicted and experimental insulation across cell types** | **The single most important panel in the paper.** Rows are predicted cell types, columns experimental. If the model were cell-type-agnostic, every entry would be similar. The claim is that **the diagonal is highest** — each prediction matches its own cell type better than it matches others |
+| **3f–3h** | Sequence-only models vs C.Origami on insulation correlation, observed/expected correlation, distance-stratified correlation, in **GM12878** | Isolates the contribution of the measured tracks — the comparison the lineage argument rests on |
+
+⚖️ **How to read 3e sceptically.** A high diagonal is necessary but the **off-diagonal structure** is equally informative: if predictions for two similar cell types correlate highly with each other, the model may be distinguishing broad categories rather than fine cell identity. **The magnitude of the diagonal-minus-off-diagonal gap is the actual measure of cell-type specificity**, not the diagonal alone.
+
+### Figure 4 — rearranged genomes, and the circularity answer
+
+| Panel | What is shown | Why it matters |
+|---|---|---|
+| **4a** | Schematic of the **t(7;9) translocation** in **CUTLL1** cells | The test case: a real cancer rearrangement |
+| **4b** | Experimental Hi-C on a **custom translocated chromosome** | Ground truth for a genome that is not the reference |
+| **4c, 4d** | Predicted chromosome 7 and 9 matrices **centred on the breakpoints** | The normal structures that the translocation disrupts |
+| **4e** | Predicted matrix showing a **neo-TAD** and a **stripe** marking the translocation | **The payoff.** A neo-TAD is a domain that exists only in the rearranged genome — new DNA neighbours produce a new domain. **Predicting a structure that does not exist in any training genome is the strongest possible evidence that the model uses sequence**, not just the tracks |
+| **4f** | **Log-transformed fold change** between experimental and predicted matrices | Where the prediction is wrong, and by how much |
+| **4g–4i** | A **500 bp deletion at a MYC CTCF site**: matrices with and without deletion, their difference, and **virtual 4C** tracks | The in silico perturbation primitive that §7's screening is built from. **Virtual 4C** takes one row of the matrix — all contacts of one anchor point — which is how a 2D prediction is turned into something comparable to a 4C experiment |
+
+🧮 **Why Figure 4 answers the circularity concern** (§9). The worry is that the model reads its answer off the CTCF track. In 4g–4i the **sequence changes by 500 bp while the input tracks are held fixed**, and the prediction changes — so the model is demonstrably reading sequence. **This is the experiment to cite whenever the circularity objection is raised.**
+
+### Figure 5 — in silico genetic screening
+
+| Panel | What is shown | Reading |
+|---|---|---|
+| **5a** | Schematic of **impact-score calculation from in silico deletions** | Delete an element, re-predict, measure how much the map changed — that difference is the **impact score** |
+| **5b** | The screening framework | Doing 5a exhaustively along the genome |
+| **5c** | **GRAM, attention and impact score** tracks compared, highlighting TAD boundaries | **The interpretability comparison.** GRAM and attention are *attribution* methods — what the model looked at. Impact score is an *intervention* — what happens when you remove something. That all three highlight boundaries is reassuring, but **only the impact score is causal with respect to the model**, which is the attribution-is-not-function distinction |
+| **5d** | Distribution of **normalized impact scores** across the screen | Most elements do nothing; a tail matters. Shows the screen discriminates |
+| **5e** | **Heatmap, each row a 5 kb locus centred on a 1 kb impactful element**, ranked by impact | The screen's output as a ranked list |
+| **5f** | **Z-scored enrichment of ATAC and ChIP signals** across four element groups, in quantiles | What the impactful elements *are*, in terms of measured signal |
+| **5g** | **Genomic annotations** (TAD boundaries, promoters, enhancers) per group | What they are, in terms of annotation — the biological validation of the screen |
+
+⚖️ **The honest reading of 5f–5g.** Finding that high-impact elements are enriched for CTCF sites and TAD boundaries is **partly a sanity check and partly circular**: CTCF is an input, so the model was told where it is. The informative part is whatever is enriched **beyond** CTCF — the groups that are impactful without an obvious CTCF explanation.
+
+### Figure 6 — from screen to biology
+
+| Panel | What is shown |
+|---|---|
+| **6a** | **Volcano plots of a CRISPR screen** in CUTLL1 and Jurkat; x-axis is **log2 fold change in guide abundance, day 4 vs day 20** — i.e. which knockouts kill cells |
+| **6b** | **Overlap of hit genes** between the two cell lines |
+| **6c** | Genomic tracks around **CHD4**: impact scores, CTCF, ATAC, virtual 4C |
+| **6d** | Predicted matrices and their change after **in silico deletion of CHD4-insu** |
+| **6e** | **Experimental Hi-C** at CHD4 — the wet-lab check on 6d |
+| **6f** | **Violin plot of CHD4 expression** |
+| **6g** | **Heatmap of normalized enrichment odds ratios for trans-acting regulators across cell types** |
+| **6h, 6i** | **Elbow plots of regulator contribution** in CUTLL1 and Jurkat, with **CDK7 and NOTCH1** highlighted |
+| **6j, 6k** | **Volcano plots of per-TAD changes after CDK7 or NOTCH1 inhibition** in CUTLL1; each dot is one TAD (**n = 3,672**) |
+
+🧮 **The logic of Figure 6, which is the paper's strongest sequence.** 6a–6b identify genes that matter for leukaemia cell survival **experimentally**. 6c–6f connect one of them, CHD4, to a specific chromatin structure, with **6e supplying experimental Hi-C** rather than only prediction. 6g–6i move from *cis* elements to ***trans* regulators** — the proteins that collectively determine folding. 6j–6k then **inhibit those regulators in real cells and measure the consequence per TAD**.
+
+⚖️ **That last step is what distinguishes this paper from a purely computational one.** The model generated a hypothesis about trans-regulators; the hypothesis was tested by drug inhibition and measured by Hi-C. **The in silico screen is being used as a hypothesis generator feeding a wet-lab experiment, which is the appropriate role for a predictive model** and the same conclusion drawn on [DeepSCENIC](papers/deepscenic.md) and the [ABC/CRISPRi](papers/abc-crispri.md) evidence scale.
+
+---
+
 ## 8. Discussion — where this sits
 
 The contribution is practical as much as conceptual: it does not remove the need for experiments but moves the requirement from an expensive assay to two cheap ones, and in doing so makes exhaustive computational screening possible for the first time in this domain. Chiron3D takes a different position on the same trade-off, training per cell type from DNA alone so that the input stays purely genomic and nucleotide-level interpretation remains meaningful; UniversalEPI takes a third, using accessibility only and restricting predictions to pairs of accessible regions. The three form a trade-off triangle between the amount of cell-type data required, the breadth of what can be predicted, and how interpretable the result is as a statement about DNA.
@@ -336,5 +424,49 @@ CTCF ChIP-seq is an **input**, and CTCF-anchored loops and boundaries are a domi
 **Answer.** This is the sharpest pair in the area because the two differ in essentially one decision: whether CTCF occupancy is given to the model or inferred by it. C.Origami receives CTCF ChIP-seq directly as an input track, so it is told where the principal determinant of domain boundaries is actually bound in this cell, and its boundary predictions should therefore be better. The cost is twofold. There is a circularity concern, because CTCF binding is simultaneously the strongest determinant of the Hi-C target and a direct input, so part of the apparent prediction may be a re-description of the input rather than inference from sequence; the result that bears on this is the structural-variant experiment, where a rearranged sequence with unchanged tracks still changes the prediction, which shows the model is not purely reading the tracks. And there is an applicability cost, since a CTCF ChIP-seq requires enough material and a working antibody, which many cell types of interest, particularly rare primary populations, will never have. ChromaFold must infer occupancy from accessibility, so it is weaker precisely where that inference fails, for instance where a site is accessible but unbound or bound without being broadly accessible, but its claims are cleaner because no component of the target is handed to it as input, and its applicability is far wider because single-cell ATAC exists for populations that will never be ChIP-seq'd. Neither dominates. The decision rule is the availability of the assay: if the cell type can be ChIP-seq'd and boundary accuracy is what matters, use C.Origami; if the cell type is rare, or the question is comparative across many populations from a single scATAC experiment, use ChromaFold. A useful check for any claimed advantage is to run both on the same cell types and ask whether the gap is concentrated at CTCF-bound boundaries, since if it is, the gap measures the value of the extra assay rather than a better model.
 
 **Key points:** the pair differs in one decision, CTCF occupancy given versus inferred; C.Origami's advantage at boundaries, with the circularity concern since CTCF is both determinant and input; the SV result as the evidence bearing on circularity; ChromaFold's cleaner claims and wider applicability via scATAC, weak where occupancy inference fails; neither dominates, with assay availability as the decision rule and the boundary-localised gap as the diagnostic test.
+
+</details>
+
+**Q14.** Walk through what Figure 1 shows and why the architecture has that shape.
+
+<details>
+<summary>Show answer & key points</summary>
+
+**Answer.** Panel a is a schematic of the network, showing two one-dimensional convolutional encoders feeding a transformer which feeds a two-dimensional convolutional decoder, and panel b shows the inputs, namely DNA sequence, CTCF ChIP-seq and ATAC-seq, together with the predicted Hi-C matrix over two-megabase windows. The shape of the architecture follows from a dimensional change that the task requires: the inputs are one-dimensional tracks running along the genome, while the output is a two-dimensional matrix of contacts between pairs of positions, so something must convert positions into pairs of positions. The one-dimensional encoders compress the sequence and the assay tracks along the genomic axis, the transformer mixes information across positions so that each position's representation is informed by distant ones, which is necessary because whether two loci contact depends on what lies between them, and the two-dimensional decoder then produces the pairwise output. A detail worth noticing in panel a is that there are two separate one-dimensional encoders rather than one, so sequence and the cell-type-specific tracks are encoded independently before fusion, which lets the model learn sequence grammar separately from how it reads measured signal rather than forcing a single shared representation on two very different kinds of input. Panel b is effectively the input-output specification in picture form, and the important thing to observe there is that the two assay tracks are drawn alongside the sequence as inputs rather than appearing as labels or output heads, which is the design decision the entire paper rests on.
+
+**Key points:** panel a shows two 1D convolutional encoders, a transformer and a 2D convolutional decoder, panel b the three inputs and the 2 Mb predicted matrix; the architecture follows from converting 1D tracks into a 2D pairwise output; the transformer mixes across positions because contact depends on intervening sequence; two separate encoders let sequence grammar be learned independently of track reading; panel b shows the assay tracks as inputs rather than labels or heads, which is the paper's central design decision.
+
+</details>
+
+**Q15.** Why does the paper evaluate on insulation score rather than on the matrix directly, and what does the distance-stratified panel add?
+
+<details>
+<summary>Show answer & key points</summary>
+
+**Answer.** Because a direct correlation between two contact matrices is dominated by the structure they necessarily share, namely the steep decay of contact frequency with genomic distance, which is a physical property of polymers rather than anything cell-type-specific. Two maps can therefore correlate very highly while disagreeing about every domain boundary, so a high matrix correlation is close to uninformative. The insulation score collapses the two-dimensional map into a one-dimensional track measuring, at each position, how strongly that position separates contacts on its left from those on its right, so topologically associating domain boundaries appear as minima. Comparing insulation profiles removes the shared distance-decay structure and retains the biology, which is the same reasoning that leads perturbation benchmarks to evaluate on the change from control rather than on absolute profiles. The distance-stratified correlation panel adds the complementary information that a single scalar hides. Because short-range contacts are both the most frequent and the easiest to predict, any pooled correlation is dominated by them, so a model could score well while failing entirely at the longer ranges where domains and loops live. Plotting correlation against genomic distance shows where performance actually holds and where it decays, which is the honest presentation and allows a reader to see the effective range of the model rather than taking a single number on trust. Together the two panels convert an impressive-looking aggregate into a statement about what the model gets right and at what scale.
+
+**Key points:** matrix correlation is dominated by shared distance decay, a polymer property, so maps can correlate while disagreeing on every boundary; insulation collapses the map to a 1D track where boundaries are minima, removing shared structure and keeping biology, paralleling delta evaluation in perturbation benchmarks; distance stratification exposes what a pooled correlation hides, since short-range contacts are frequent and easy; it shows the model's effective range rather than a single trusted number.
+
+</details>
+
+**Q16.** Figure 3e is a cell-type-by-cell-type correlation matrix. Why is it the most important panel, and how would you read it sceptically?
+
+<details>
+<summary>Show answer & key points</summary>
+
+**Answer.** Because cell-type specificity is the paper's central claim and this panel is the only one that tests it directly rather than by example. Its rows are predicted cell types and its columns experimental ones, with each entry the correlation between a prediction and a measurement, so a model that was effectively cell-type-agnostic, predicting something like the average across cell types, would produce a matrix whose entries were all similar, since its single prediction would match every cell type about equally well. The claim is that the diagonal is highest, meaning each prediction matches its own cell type better than any other, which is exactly what agnosticism would fail to produce. This is the quantitative counterpart to the difference maps in panels a and b, where arrowheads mark contacts that differ between cell types and the model is shown to capture those differences rather than their average. Reading it sceptically means attending to the off-diagonal structure rather than the diagonal alone. If predictions for two similar cell types correlate highly with each other's measurements, the model may be distinguishing broad categories such as lymphoid versus fibroblast while being insensitive to finer distinctions, which would matter for any application comparing related cell states. The actual measure of specificity is therefore the gap between the diagonal and the off-diagonal entries, not the diagonal's absolute value, and that gap should be reported as a number rather than left to visual impression. A further question worth asking is how many and how similar the cell types are, since a panel containing only very different cell types makes the diagonal easy.
+
+**Key points:** it tests the central cell-type-specificity claim directly rather than by example; rows predicted, columns experimental, with an agnostic model giving uniformly similar entries since one prediction matches all equally; the claimed high diagonal is what agnosticism cannot produce; it quantifies what the difference maps and arrowheads show qualitatively; sceptical reading attends to off-diagonal structure, since high cross-correlation among similar types means only broad categories are distinguished; the diagonal-minus-off-diagonal gap is the real measure, and cell-type similarity determines difficulty.
+
+</details>
+
+**Q17.** How do Figures 4 and 5 together answer the circularity concern and set up the screen?
+
+<details>
+<summary>Show answer & key points</summary>
+
+**Answer.** The circularity concern is that CTCF binding is both the strongest determinant of domain boundaries and a direct input, so the model might be reading its answer off the CTCF track rather than learning anything from sequence. Figure 4 answers it with an intervention on the input the concern does not cover. In panels g to i a five-hundred-base-pair deletion is made at a CTCF site near MYC and the prediction changes, while in panel e a translocation produces a predicted neo-TAD, a domain existing only in the rearranged genome. In both cases the sequence changes while the measured tracks are what they are for the unmodified genome, so a model merely transcribing the CTCF track could not produce a changed or novel structure; predicting a domain that exists in no training genome is the strongest available evidence that sequence is genuinely being used. Panels g to i also introduce the primitive that Figure 5 scales up: delete something, re-predict, and compare. Figure 5 makes that exhaustive, with panel a showing how an impact score is computed from an in silico deletion and panel b the screening framework, so the screen is Figure 4's perturbation applied systematically along the genome. Panel c is conceptually important because it compares impact scores against attribution methods, gradient-based and attention; attributions report what the model attended to while the impact score reports what happens when an element is removed, so only the latter is causal with respect to the model, which is the attribution-is-not-function distinction. The honest caveat is that finding high-impact elements enriched for CTCF is partly circular since CTCF is an input, so the informative result is whatever is impactful without a CTCF explanation.
+
+**Key points:** the concern is that CTCF is both determinant and input; Figure 4 intervenes on sequence while tracks stay fixed, via a 500 bp deletion and a translocation producing a neo-TAD absent from any training genome; that is the strongest evidence sequence is used; panels g–i introduce delete-and-re-predict, which Figure 5 scales exhaustively into impact scores; panel c contrasts attribution methods with intervention, where only impact is causal with respect to the model; CTCF enrichment among high-impact elements is partly circular, so non-CTCF-explained elements are informative.
 
 </details>

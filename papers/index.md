@@ -2,7 +2,7 @@
 
 **Keywords:** paper list, overview, index, question bank, understanding questions, lectures, topics, after-lecture papers, key papers
 
-**137 paper pages · 1267 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**142 paper pages · 1316 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
@@ -50,7 +50,7 @@
 | L5 Folding | [Chiron3D: The DNA Code of CTCF-Mediated Chromatin Looping](papers/chiron3d.md) | 9 | chromatin loops, CTCF, cohesin, loop extrusion, HiChIP, DNA-only model |
 | L5 3D genome | [ChromaFold: 3D Contact Maps from Single-Cell Chromatin Accessibility Alone](papers/chromafold.md) | 9 | scATAC-seq, pseudobulk accessibility, co-accessibility, CTCF motif track, predicted CTCF, V-stripe |
 | L5 Folding | [CHROMATIX: Many-Body Chromatin Interactions from Deconvolved Single-Cell Structures](papers/chromatix.md) | 9 | polymer model, self-avoiding chain, fractal Monte Carlo, null model, specific contacts, Bayesian inference |
-| L5 Folding | [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) | 13 | Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, modality encoders |
+| L5 Folding | [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) | 17 | Hi-C, TAD, CTCF ChIP-seq, ATAC-seq, multimodal input, modality encoders |
 | L5 Folding | [DeepC: Predicting 3D Genome Folding with Megabase-Scale Transfer Learning](papers/deepc.md) | 9 | transfer learning, megabase-scale, Hi-C, 5 kb bins, skewed vector encoding, dilated convolutional module |
 | L5 3D genome (assay) | [Droplet Hi-C: Scalable Single-Cell Chromatin Architecture](papers/droplet-hi-c.md) | 9 | single-cell Hi-C, droplet microfluidics, 10x Genomics, in situ 3C, Tn5 transposition, throughput |
 | L5 3D genome | [HiCDiffusion: Diffusion-Enhanced Prediction of Hi-C Maps from Sequence](papers/hicdiffusion.md) | 9 | diffusion model, denoising diffusion, generative model, residual prediction, encoder-decoder, transformer encoder |
@@ -129,17 +129,22 @@
 | Extra | [SurvBoard: Standardised Benchmarking for Multi-omics Cancer Survival Models](papers/survboard.md) | 13 | survival analysis, right censoring, Cox proportional hazards, multi-omics, clinical variables, pan-cancer |
 | Extra | [TACTiCS: Matching Cell Types Across Species with Protein Language Models](papers/tactics.md) | 9 |  |
 | Generative / virtual cohorts | [Virtual Populations for Tumour Microenvironment Modelling](papers/virtual-tme.md) | 9 | virtual population, synthetic cohort, tumour microenvironment, multimodal generation, in silico trial, data augmentation |
+| GNNs (foundational) | [Graph Neural Networks in Computational Biology: A Primer](papers/gnn-primer.md) | 9 | graph neural network, message passing, GCN, GAT, GraphSAGE, graph transformer |
 | GRN × sequence-to-function | [DeepSCENIC: Transfer Learning from Sequence-to-Function Models for Causal GRN Inference](papers/deepscenic.md) | 9 | gene regulatory network, sequence-to-function, transfer learning, fine-tuning, TF-region binding potential, enhancer activity |
 | Histology → proteomics | [CellPlex: Benchmarking Single-Cell Spatial Proteomics Prediction from H&E](papers/cellplex.md) | 9 | virtual staining, H&E to protein, single-cell resolution, benchmark, marker-level evaluation, morphology-molecular mapping |
+| Integration / GNNs | [GAMMI: Graph-Guided Adversarial Mosaic Multi-Omics Integration](papers/gammi.md) | 9 | mosaic integration, heterogeneous modalities, graph learning, contrastive learning, adversarial training, batch correction |
+| Integration / GNNs | [Garfield: Graph Contrastive Learning for Integration and Niche Transfer](papers/garfield.md) | 9 | graph contrastive learning, variational graph autoencoder, VGAE, geometric deep learning, single-cell and spatial integration, shared embedding space |
 | Pathology benchmark | [CellPath-Bench: Benchmarking Whole-Slide Cellular Representations](papers/cellpath-bench.md) | 9 | pathology foundation model, whole-slide image, cellular representation, benchmark, multiple instance learning, tile aggregation |
 | Protein design | [Genie 3: Atomistic SE(3)-Equivariant Diffusion for Protein Design](papers/genie3.md) | 9 | protein design, diffusion model, SE(3)-equivariance, branched polymer, Frenet-Serret frames, Invariant Point Attention |
 | Protein design | [PIDiff: Joint Discrete and SE(3) Diffusion for Protein Interface Design](papers/pidiff.md) | 9 | protein-protein complex design, binder co-design, sequence and structure jointly, discrete diffusion, SE(3) diffusion, multimodal diffusion |
 | Protein design | [SeedProteo: All-Atom De Novo Binder Design from a Folding Architecture](papers/seedproteo.md) | 9 | protein binder design, all-atom diffusion, folding architecture repurposing, self-conditioning, unconditional generation, length generalisation |
 | Segmentation (foundational) | [The Challenge of Cell Segmentation in Spatially Resolved Transcriptomics](papers/cell-segmentation.md) | 9 | cell segmentation, imaging-based spatial transcriptomics, transcript assignment, nuclear expansion, segmentation-free, FICTURE |
 | Segmentation | [SPInfer: Fixing the Segmentation Bottleneck in Brain Tissue](papers/spinfer.md) | 9 | cell segmentation, Cellpose-SAM, Segment Anything, foundation model fine-tuning, domain adaptation, human prefrontal cortex |
+| Spatial / GNNs | [NicheCompass: Interpretable Niche Embeddings from Communication Programs](papers/nichecompass.md) | 9 | graph variational autoencoder, cell niche, cell-cell communication, ligand-receptor, spatial gene program, interpretable latent space |
 | Spatial × histology | [STORM: A Multimodal Foundation Model of Spatial Transcriptomics and Histology](papers/storm.md) | 9 | multimodal foundation model, spatial transcriptomics, H&E histology, spot encoder, spatial encoder, paired modalities |
 | Spatial proteomics benchmark | [spora: A Unified Dataset and Benchmark for Spatial Proteomics](papers/spora.md) | 9 | benchmark, spatial proteomics, IMC, CODEX, Orion, MIBI |
 | Spatial proteomics | [VirTues: A Foundation Model for Spatial Proteomics Across Scales](papers/virtues.md) | 9 | spatial proteomics, multiplexed imaging, IMC, CODEX, MIBI, heterogeneous marker panels |
+| Spatial reconstruction / GNNs | [GraphPathology: Geometry-Aware Reconstruction of Spatial Transcriptomics](papers/graphpathology.md) | 9 | spatial transcriptomics reconstruction, sparse measurements, geometry-aware, graph neural network, imputation, tissue geometry |
 | Spatial transcriptomics | [Laminar: Tissue Embedding Fields for Spatial Transcriptomics at Any Scale](papers/laminar.md) | 9 | imaging-based spatial transcriptomics, tissue embedding field, per-transcript embedding, segmentation-free, scale-free querying, quadtree |
 | Spatial transcriptomics | [NexuST: Hierarchical Gene-and-Cell Modelling for Spatial Transcriptomics](papers/nexust.md) | 9 | hierarchical foundation model, gene-level modelling, cell-level modelling, interleaving, end-to-end pretraining, HumanST-46M |
 | Spatial transcriptomics | [spaGFM: A Scalable Graph Foundation Model for Spatial Transcriptomics](papers/spagfm.md) | 9 | graph foundation model, spatial transcriptomics, random walk serialisation, neighbourhood reconstruction, message passing, over-smoothing |
@@ -538,7 +543,7 @@
 8. Compare CIBERSORTx and BayesPrism as solutions to the same problem.
 9. Design a validation of imputed cell-type expression.
 
-### [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) · 13 questions
+### [C.Origami: Cell-Type-Specific Prediction of 3D Chromatin Organisation](papers/corigami.md) · 17 questions
 
 1. Why can't sequence-only models predict folding in a new cell type?
 2. What does each of C.Origami's three inputs contribute?
@@ -553,6 +558,10 @@
 11. Why does 2,097,152 divided by 8,192 equal 256, and why does that matter?
 12. Place C.Origami in the lineage of contact-map predictors and say what each step responded to.
 13. C.Origami or ChromaFold? Argue it properly.
+14. Walk through what Figure 1 shows and why the architecture has that shape.
+15. Why does the paper evaluate on insulation score rather than on the matrix directly, and what does the distance-stratified panel add?
+16. Figure 3e is a cell-type-by-cell-type correlation matrix. Why is it the most important panel, and how would you read it sceptically?
+17. How do Figures 4 and 5 together answer the circularity concern and set up the screen?
 
 ### [Decima: Cell-Type-Specific Expression from Sequence, Trained on Single Cells](papers/decima.md) · 9 questions
 
@@ -828,6 +837,30 @@
 6. (a) Why does the review score scalability, consistency, stability and usability alongside accuracy, and how are they weighted? (b) Accuracy is itself a composite of four metrics. Name them and explain why two correlation metrics are needed rather than one. (c) What is the headline conclusion about which methods win, and what explanation do the authors give?
 7. Name two shortcomings of this review and propose an improvement for each.
 
+### [GAMMI: Graph-Guided Adversarial Mosaic Multi-Omics Integration](papers/gammi.md) · 9 questions
+
+1. Define mosaic integration and say why it is harder than the alternatives.
+2. What does adversarial training do here, and what is its characteristic failure?
+3. Why must conservation and correction metrics be reported together?
+4. Why is spatial information a constraint rather than a modality?
+5. Why do transitive alignment errors matter, and how would you detect them?
+6. How are mosaic benchmarks usually constructed, and what does that miss?
+7. Contrastive and adversarial objectives pull opposite ways. Is combining them coherent?
+8. How does adversarial batch removal here compare with the site's other adversarial uses?
+9. What should an integration paper report?
+
+### [Garfield: Graph Contrastive Learning for Integration and Niche Transfer](papers/garfield.md) · 9 questions
+
+1. Why does contrastive learning suit integration?
+2. Why is the flexible graph definition the enabling trick, and what does it assume?
+3. What is niche transfer and what are its failure modes?
+4. Why does the homophily assumption damage interfaces?
+5. How does this compare with other integration methods on the site?
+6. What does "unified integration and niche transfer" claim, and why are they one problem?
+7. What baselines must this report?
+8. Why does calibration matter more than accuracy for transferred labels?
+9. Design the evaluation that would establish niche transfer.
+
 ### [GEARS: Predicting Transcriptional Outcomes of Novel Multigene Perturbations](papers/gears.md) · 9 questions
 
 1. Why is perturbation prediction necessary rather than merely convenient?
@@ -923,6 +956,30 @@
 7. Define FOSCTTM and explain how it can be computed for an unpaired method.
 8. A cell type is present in the ATAC data but absent from the RNA data. What does GLUE do and why is this dangerous?
 9. Design an experiment to show whether GLUE's alignment depends on the guidance graph being correct.
+
+### [Graph Neural Networks in Computational Biology: A Primer](papers/gnn-primer.md) · 9 questions
+
+1. Write the message-passing update and say what each component does.
+2. Explain over-smoothing, including why it is intrinsic.
+3. Distinguish over-smoothing from over-squashing.
+4. State the Weisfeiler-Leman bound and what it rules out.
+5. Why is graph construction the most consequential step?
+6. What does inductive versus transductive mean, and why does it matter here?
+7. Graph transformers were adopted to avoid deep message passing. Did that work?
+8. How would you decide whether a graph is helping at all?
+9. Which failure mode explains which design choice across the site's graph papers?
+
+### [GraphPathology: Geometry-Aware Reconstruction of Spatial Transcriptomics](papers/graphpathology.md) · 9 questions
+
+1. Distinguish the two kinds of sparsity and say why they need different justification.
+2. State the circularity precisely and why it is worse than ordinary imputation circularity.
+3. What should "geometry-aware" buy over plain smoothing, and how would you test it?
+4. Why are rare and localised signals lost first?
+5. Design the evaluation that avoids rewarding smoothing.
+6. How does this relate to expression imputation methods like MAGIC?
+7. When is reconstruction legitimate?
+8. Why does graph construction matter especially here?
+9. What is the general lesson across the site's imputation methods?
 
 ### [GraphReg: Chromatin-Interaction-Aware Gene Regulation with Graph Attention](papers/graphreg.md) · 9 questions
 
@@ -1117,6 +1174,18 @@
 7. NexuST uses cells; Laminar uses transcripts. Which commitment is right?
 8. What should a reader demand before believing a spatial foundation model?
 9. Does spatial context add anything, and how would the field settle it?
+
+### [NicheCompass: Interpretable Niche Embeddings from Communication Programs](papers/nichecompass.md) · 9 questions
+
+1. What is a niche, and why is clustering an insufficient way to find one?
+2. Describe the architecture and say what each decoder contributes.
+3. Explain the ligand/receptor asymmetry and why it matters.
+4. What does prior-knowledge programme definition buy and foreclose?
+5. Why are pruning and sparsity regularisation necessary?
+6. Why does the graph decoder matter?
+7. Compare interpretability-by-construction with post-hoc attribution.
+8. What would you check before believing a niche characterisation?
+9. Where does NicheCompass sit among the site's spatial methods?
 
 ### [Nicheformer: A Foundation Model for Single-Cell and Spatial Omics](papers/nicheformer.md) · 9 questions
 
