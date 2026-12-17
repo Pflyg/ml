@@ -475,6 +475,52 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
     }
 
+    /* ------------------------------------------------------------------
+       Keep the full-text search index in memory, not in localStorage.
+
+       The search plugin caches its index under 'docsify.search.index/<ns>'.
+       This site's pages now total over 5 MB of text, which exceeds the ~5 MB
+       localStorage quota, so that write throws QuotaExceededError. The plugin
+       writes its 'expires' marker first, so the failed write leaves a valid
+       expiry with NO index behind it: every later page load then trusts the
+       marker, reads null, and throws 'Cannot read properties of null', which
+       kills site search completely (0 results for every query).
+
+       Routing just the plugin's own keys to an in-memory store fixes it: the
+       index is rebuilt once per page load and lives for the whole visit, since
+       docsify is a single-page app and navigation never reloads. The only cost
+       is a rebuild on hard refresh. Stale keys left in a visitor's browser by
+       the broken version are ignored, and cleared below.
+       ------------------------------------------------------------------ */
+    (function () {
+      var mem = Object.create(null);
+      var proto = window.Storage && window.Storage.prototype;
+      if (!proto) return;
+      var _set = proto.setItem, _get = proto.getItem, _remove = proto.removeItem;
+      var isSearchKey = function (k) {
+        return typeof k === 'string' && k.indexOf('docsify.search.') === 0;
+      };
+      proto.setItem = function (k, v) {
+        if (isSearchKey(k)) { mem[k] = String(v); return; }
+        return _set.call(this, k, v);
+      };
+      proto.getItem = function (k) {
+        if (isSearchKey(k)) { return k in mem ? mem[k] : null; }
+        return _get.call(this, k);
+      };
+      proto.removeItem = function (k) {
+        if (isSearchKey(k)) { delete mem[k]; return; }
+        return _remove.call(this, k);
+      };
+      /* Reclaim the space the broken version may already be holding. */
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i--) {
+          var k = localStorage.key(i);
+          if (isSearchKey(k)) _remove.call(localStorage, k);
+        }
+      } catch (e) { /* private mode or storage disabled: nothing to reclaim */ }
+    })();
+
     window.$docsify = {
       name: 'ML4G Paper Notes',
       repo: '',
