@@ -1,12 +1,12 @@
 # All Papers and Question Index
 
-**Keywords:** paper list, overview, index, question bank, exam questions, lectures, topics, after-lecture papers, exam candidates
+**Keywords:** paper list, overview, index, question bank, understanding questions, lectures, topics, after-lecture papers, key papers
 
-**110 paper pages · 1042 exam questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
+**110 paper pages · 1042 understanding questions.** The sidebar lists papers **A–Z** with a filter box; the search box below it searches the full text of every page. Each question below links to its paper — open the page and use its **Find on page** box to jump to the question number.
 
 ## Papers by lecture
 
-| Lecture | Paper | Questions | Exam-relevant concepts |
+| Lecture | Paper | Questions | Key concepts |
 |---|---|---|---|
 | L2–L4 | [ASAP: High-Resolution Chromatin Accessibility Prediction with ConvNeXt V2](papers/asap.md) | 9 | ATAC-seq, 4 bp resolution, ConvNeXt V2, feature extractor, input stem, CNN |
 | L2 DNA | [BPNet: Base-Resolution Models of TF Binding Reveal Motif Syntax](papers/bpnet.md) | 9 | ChIP-nexus, ChIP-exo, base resolution, footprint, profile head, count head |
@@ -185,19 +185,19 @@
 
 ### [AlphaGenome: One Megabase In, Base-Pair Biology Out](papers/alphagenome.md) · 13 questions
 
-1. Context vs resolution (3 points)
-2. Inputs, shapes and architecture (4 points)
-3. Training and distillation (4 points)
-4. Variant scoring computation (4 points)
-5. Metrics and where they mislead (4 points)
-6. Limitations and improvements (3 points)
-7. Knowledge distillation in depth (4 points)
-8. Reading the benchmark table (4 points)
-9. Designing the missing experiment (4 points)
-10. The lineage (4 points)
-11. What the lineage table does not show (3 points)
-12. Generalist versus specialist (3 points)
-13. Where AlphaGenome sits now (3 points)
+1. Context vs resolution
+2. Inputs, shapes and architecture
+3. Training and distillation
+4. Variant scoring computation
+5. Metrics and where they mislead
+6. Limitations and improvements
+7. Knowledge distillation in depth
+8. Reading the benchmark table
+9. Designing the missing experiment
+10. The lineage
+11. What the lineage table does not show
+12. Generalist versus specialist
+13. Where AlphaGenome sits now
 
 ### [ASAP: High-Resolution Chromatin Accessibility Prediction with ConvNeXt V2](papers/asap.md) · 9 questions
 
@@ -903,12 +903,12 @@
 
 ### [MrVI: Sample-Level Heterogeneity at Single-Cell Resolution](papers/mrvi.md) · 9 questions
 
-1. (a) What does a sci-Plex experiment measure, and how are many drug and dose conditions profiled in a single experiment? (1 pt) (b) When MrVI is applied to sci-Plex, what counts as a "sample"? How is this different from a patient cohort, and what can the authors check here that a patient cohort wouldn't let them check? (2 pts)
-2. (a) Which metrics do the authors use to evaluate the sample–sample distances on sci-Plex? Name them and explain how each is calculated and what it aims to evaluate. (1.5 pts) (b) Do the absolute values of these metrics carry a specific interpretation? (1 pt) (c) Are these metrics equally appropriate for every drug, for example a drug that has no effect on a given cell line? (1 pt)
-3. (a) What do u and z represent? (1 pt) (b) Why would a single latent space, as in scVI, not be enough for comparing samples? (1 pt) (c) Which latent space is used for differential abundance, and which for sample distances and differential expression? Explain why. (1 pt)
-4. (a) Which methods was MrVI compared against? List all of them, sort them into two main groups, and explain how their parameters were chosen. (2 pts) (b) Give one reason the comparison is fair and one reason it isn't. (1 pt) (c) Propose an experiment that would make the comparison fairer, and say which shortcoming it addresses. (1.5 pts)
-5. (a) How does the sample enter the model? Explain it intuitively first. Then write the mathematical form of the two mappings that bring in the target covariate *s* and the nuisance covariate *b*: where each one sits in the model and what it takes as input. (1.5 pts) (b) In the COVID-19 analysis, how strongly do the different cell types stratify the patients, and what does the stratification correspond to clinically? (1.5 pts) (c) Name a possible confounder of this stratification, and discuss whether and how the authors address it. (1 pt)
-6. (a) What data is the model trained on, and what loss does it optimise? Describe the components first mathematically, then intuitively. (2 pts) (b) Did the authors test how much the design choices (the mixture-of-Gaussians prior, the attention-based mappings) contribute to performance? If yes, describe how. If not, propose a test. (1.5 pts)
+1. (a) What does a sci-Plex experiment measure, and how are many drug and dose conditions profiled in a single experiment? (b) When MrVI is applied to sci-Plex, what counts as a "sample"? How is this different from a patient cohort, and what can the authors check here that a patient cohort wouldn't let them check?
+2. (a) Which metrics do the authors use to evaluate the sample–sample distances on sci-Plex? Name them and explain how each is calculated and what it aims to evaluate. (b) Do the absolute values of these metrics carry a specific interpretation? (c) Are these metrics equally appropriate for every drug, for example a drug that has no effect on a given cell line?
+3. (a) What do u and z represent? (b) Why would a single latent space, as in scVI, not be enough for comparing samples? (c) Which latent space is used for differential abundance, and which for sample distances and differential expression? Explain why.
+4. (a) Which methods was MrVI compared against? List all of them, sort them into two main groups, and explain how their parameters were chosen. (b) Give one reason the comparison is fair and one reason it isn't. (c) Propose an experiment that would make the comparison fairer, and say which shortcoming it addresses.
+5. (a) How does the sample enter the model? Explain it intuitively first. Then write the mathematical form of the two mappings that bring in the target covariate *s* and the nuisance covariate *b*: where each one sits in the model and what it takes as input. (b) In the COVID-19 analysis, how strongly do the different cell types stratify the patients, and what does the stratification correspond to clinically? (c) Name a possible confounder of this stratification, and discuss whether and how the authors address it.
+6. (a) What data is the model trained on, and what loss does it optimise? Describe the components first mathematically, then intuitively. (b) Did the authors test how much the design choices (the mixture-of-Gaussians prior, the attention-based mappings) contribute to performance? If yes, describe how. If not, propose a test.
 7. Why does the counterfactual construction require two latent spaces, and what would go wrong with one?
 8. Explain the Monte Carlo z-scoring of distances and the admissibility filter, and why each is needed.
 9. How does MrVI differ from scVI, and why can a single latent space not serve both purposes?
@@ -1327,15 +1327,15 @@
 
 ### [TACTiCS: Matching Cell Types Across Species with Protein Language Models](papers/tactics.md) · 9 questions
 
-1. Motivation and gene matching (4 points)
-2. Shared feature space computation (3 points)
-3. Model and loss design (4 points)
-4. Matching and metrics (5 points)
-5. Evaluation critique and improvements (4 points)
-6. ProtBERT versus BLAST (3 points)
-7. Reading the results table (3 points)
-8. The rejection problem (3 points)
-9. Circular ground truth (3 points)
+1. Motivation and gene matching
+2. Shared feature space computation
+3. Model and loss design
+4. Matching and metrics
+5. Evaluation critique and improvements
+6. ProtBERT versus BLAST
+7. Reading the results table
+8. The rejection problem
+9. Circular ground truth
 
 ### [Tahoe-x1: A 3-Billion-Parameter Single-Cell Model Trained on Perturbations](papers/tahoe-x1.md) · 9 questions
 
@@ -1383,7 +1383,7 @@
 6. Why is distal enhancer prediction still unsolved after five architectural generations?
 7. How does the blurring problem connect the 1D and 3D branches?
 8. A new model claims a longer context. What do you ask?
-9. Write the three-sentence summary of this field you would give in an exam.
+9. Write the three-sentence summary of this field you would give.
 
 ### [The Virtual Cell Challenge and the Delta Gap](papers/virtual-cell-challenge.md) · 9 questions
 

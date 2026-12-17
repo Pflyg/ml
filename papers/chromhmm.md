@@ -38,7 +38,7 @@ Individual histone modifications are suggestive rather than decisive: H3K4me3 ma
 
 ## 4. Choosing the number of states
 
-$K$ is a modelling choice, not an estimate. More states fit better in likelihood but fragment interpretable biology into near-duplicates. The paper's practical procedure is to train models over a range of $K$, measure how much each model's states can be recovered from a larger model's states (and the gain in likelihood on held-out data), and choose the smallest $K$ that captures the biologically distinguishable patterns — in the canonical Roadmap application this gave a core 15-state model, with larger models used for finer questions. The standard exam point is that **$K$ is selected for interpretability, so the resulting states are a convenient vocabulary rather than discovered biological truth.**
+$K$ is a modelling choice, not an estimate. More states fit better in likelihood but fragment interpretable biology into near-duplicates. The paper's practical procedure is to train models over a range of $K$, measure how much each model's states can be recovered from a larger model's states (and the gain in likelihood on held-out data), and choose the smallest $K$ that captures the biologically distinguishable patterns — in the canonical Roadmap application this gave a core 15-state model, with larger models used for finer questions. The standard point is that **$K$ is selected for interpretability, so the resulting states are a convenient vocabulary rather than discovered biological truth.**
 
 ## 5. Validation: what makes a state believable
 
@@ -54,103 +54,103 @@ Because learning is unsupervised, states are validated by **external enrichment*
 - Missing marks are a practical problem; this is what motivated the imputation step in [EpiMap](papers/epimap.md).
 - Results depend on peak-calling and background modelling choices upstream.
 
-## 7. Exam-style questions
+## 7. Understanding questions
 
 **Q1.** What are the hidden states, the observations, and the two parameter sets of a ChromHMM model?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The hidden states are chromatin states, that is unobserved categories such as active promoter, enhancer, transcribed region, Polycomb-repressed region or heterochromatin, assigned one per genomic bin. The observations are, for each two-hundred-base-pair bin, a binary vector recording for every profiled histone mark whether that mark is present or absent in that bin. The two parameter sets are the emission probabilities, one per state and mark, giving the probability that the mark is observed when the bin is in that state, and the transition probabilities, giving for each pair of states the probability that a bin in the first state is followed by a bin in the second.
+**Answer.** The hidden states are chromatin states, that is unobserved categories such as active promoter, enhancer, transcribed region, Polycomb-repressed region or heterochromatin, assigned one per genomic bin. The observations are, for each two-hundred-base-pair bin, a binary vector recording for every profiled histone mark whether that mark is present or absent in that bin. The two parameter sets are the emission probabilities, one per state and mark, giving the probability that the mark is observed when the bin is in that state, and the transition probabilities, giving for each pair of states the probability that a bin in the first state is followed by a bin in the second.
 
-**Grading keywords:** hidden states are chromatin states per bin (0.5); observations are binary mark vectors per 200 bp bin (0.5); emissions per state and mark, transitions between adjacent bins (0.5).
+**Key points:** hidden states are chromatin states per bin; observations are binary mark vectors per 200 bp bin; emissions per state and mark, transitions between adjacent bins.
 
 </details>
 
 **Q2.** Why is an HMM used rather than simply clustering the mark vectors of each bin?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Clustering treats every bin as an independent observation, whereas chromatin state is strongly correlated along the genome: real elements span many consecutive bins, and the state of a bin is highly predictive of the state of its neighbour. A hidden Markov model captures this through its transition probabilities, which both smooths the segmentation, so that a single noisy bin does not break an element in two, and captures regulatory grammar, for example that an active promoter state is typically followed by a transcribed state downstream. The result is a segmentation into contiguous elements rather than a noisy per-bin label assignment.
+**Answer.** Clustering treats every bin as an independent observation, whereas chromatin state is strongly correlated along the genome: real elements span many consecutive bins, and the state of a bin is highly predictive of the state of its neighbour. A hidden Markov model captures this through its transition probabilities, which both smooths the segmentation, so that a single noisy bin does not break an element in two, and captures regulatory grammar, for example that an active promoter state is typically followed by a transcribed state downstream. The result is a segmentation into contiguous elements rather than a noisy per-bin label assignment.
 
-**Grading keywords:** clustering assumes independent bins (0.5); spatial correlation and element length (0.5); transitions give smoothing and grammar (0.5).
+**Key points:** clustering assumes independent bins; spatial correlation and element length; transitions give smoothing and grammar.
 
 </details>
 
 **Q3.** State the emission likelihood of one bin given a state and name the assumption it makes.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Given that a bin is in state k, the probability of the observed binary mark vector is the product over marks of the emission probability raised to the power of the indicator that the mark is present, times one minus that probability raised to the power of the indicator that it is absent, that is a product of independent Bernoulli terms. The assumption is conditional independence of the marks given the state, the naive Bayes assumption, which is biologically false because marks co-occur for reasons beyond the state they define, but which keeps the number of parameters linear rather than exponential in the number of marks and makes the emission matrix directly interpretable as one probability per mark per state.
+**Answer.** Given that a bin is in state k, the probability of the observed binary mark vector is the product over marks of the emission probability raised to the power of the indicator that the mark is present, times one minus that probability raised to the power of the indicator that it is absent, that is a product of independent Bernoulli terms. The assumption is conditional independence of the marks given the state, the naive Bayes assumption, which is biologically false because marks co-occur for reasons beyond the state they define, but which keeps the number of parameters linear rather than exponential in the number of marks and makes the emission matrix directly interpretable as one probability per mark per state.
 
-**Grading keywords:** product of Bernoulli terms over marks (0.75); conditional independence / naive Bayes (0.5); false but keeps parameters linear and interpretable (0.25).
+**Key points:** product of Bernoulli terms over marks; conditional independence / naive Bayes; false but keeps parameters linear and interpretable.
 
 </details>
 
 **Q4.** Explain the role of Baum-Welch, forward-backward and Viterbi in a ChromHMM analysis.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Baum-Welch is the expectation-maximisation procedure that fits the model's parameters without labels: in the expectation step it uses the forward-backward algorithm to compute, for every bin, the posterior probability of each state and of each state-to-state transition given the whole observed sequence, and in the maximisation step it re-estimates the emission and transition parameters as the corresponding weighted frequencies, iterating until convergence. Forward-backward is therefore the inference engine inside learning, and it is also used afterwards for posterior decoding when per-bin state probabilities and their uncertainty are wanted. Viterbi is used at annotation time to compute the single most likely state path through the genome, which is what produces the contiguous browser segmentation.
+**Answer.** Baum-Welch is the expectation-maximisation procedure that fits the model's parameters without labels: in the expectation step it uses the forward-backward algorithm to compute, for every bin, the posterior probability of each state and of each state-to-state transition given the whole observed sequence, and in the maximisation step it re-estimates the emission and transition parameters as the corresponding weighted frequencies, iterating until convergence. Forward-backward is therefore the inference engine inside learning, and it is also used afterwards for posterior decoding when per-bin state probabilities and their uncertainty are wanted. Viterbi is used at annotation time to compute the single most likely state path through the genome, which is what produces the contiguous browser segmentation.
 
-**Grading keywords:** Baum-Welch is EM for HMMs, iterates to fit emissions and transitions (0.5); forward-backward computes posteriors in the E-step and for posterior decoding (0.5); Viterbi gives the single best path for the segmentation (0.5).
+**Key points:** Baum-Welch is EM for HMMs, iterates to fit emissions and transitions; forward-backward computes posteriors in the E-step and for posterior decoding; Viterbi gives the single best path for the segmentation.
 
 </details>
 
 **Q5.** Binarisation is a central choice. Give the cost, the benefit, and one situation where the cost bites.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The cost is loss of quantitative information: reducing each mark in each bin to present or absent discards how strong the signal is, so a weak and a strong enhancer carrying the same marks receive the same state label. The benefit is robustness and comparability, because thresholding against a Poisson background removes the need to model each experiment's sequencing depth, dynamic range and noise distribution, and makes states transferable across datasets and laboratories, while keeping the emission model to a single parameter per mark per state. The cost bites whenever the question is about magnitude rather than category, for example comparing enhancer activity between two conditions, ranking candidate enhancers for follow-up, or detecting a quantitative loss of H3K27ac in disease, all of which require the underlying signal or a counts-based emission model rather than a categorical state label.
+**Answer.** The cost is loss of quantitative information: reducing each mark in each bin to present or absent discards how strong the signal is, so a weak and a strong enhancer carrying the same marks receive the same state label. The benefit is robustness and comparability, because thresholding against a Poisson background removes the need to model each experiment's sequencing depth, dynamic range and noise distribution, and makes states transferable across datasets and laboratories, while keeping the emission model to a single parameter per mark per state. The cost bites whenever the question is about magnitude rather than category, for example comparing enhancer activity between two conditions, ranking candidate enhancers for follow-up, or detecting a quantitative loss of H3K27ac in disease, all of which require the underlying signal or a counts-based emission model rather than a categorical state label.
 
-**Grading keywords:** loses strength, weak and strong elements share a label (0.75); robustness, cross-experiment comparability, few parameters (0.5); concrete failure case requiring magnitude (0.5).
+**Key points:** loses strength, weak and strong elements share a label; robustness, cross-experiment comparability, few parameters; concrete failure case requiring magnitude.
 
 </details>
 
 **Q6.** How is the number of states chosen, and what follows for how a 15-state annotation should be interpreted?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The number of states is not estimated from the data as a true quantity but chosen by the analyst: models are trained across a range of state numbers, the gain in held-out likelihood and the extent to which the states of a smaller model can be recovered from those of a larger one are examined, and the smallest number that still separates the biologically distinguishable mark combinations is selected, with larger models retained for finer questions. It follows that a fifteen-state annotation is a deliberately coarse, interpretable vocabulary rather than a discovery that the genome contains exactly fifteen kinds of chromatin: the states are reproducible and useful summaries, but their number and boundaries would change with a different choice, and comparisons across studies are only meaningful if the same published model is applied.
+**Answer.** The number of states is not estimated from the data as a true quantity but chosen by the analyst: models are trained across a range of state numbers, the gain in held-out likelihood and the extent to which the states of a smaller model can be recovered from those of a larger one are examined, and the smallest number that still separates the biologically distinguishable mark combinations is selected, with larger models retained for finer questions. It follows that a fifteen-state annotation is a deliberately coarse, interpretable vocabulary rather than a discovery that the genome contains exactly fifteen kinds of chromatin: the states are reproducible and useful summaries, but their number and boundaries would change with a different choice, and comparisons across studies are only meaningful if the same published model is applied.
 
-**Grading keywords:** trained over a range, chosen for interpretability using likelihood and recoverability (0.75); states are a vocabulary, not a count of biological kinds (0.75).
+**Key points:** trained over a range, chosen for interpretability using likelihood and recoverability; states are a vocabulary, not a count of biological kinds.
 
 </details>
 
 **Q7.** Compare ChromHMM's chromatin states with Sei's sequence classes: what is each derived from, and what can each do that the other cannot?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** ChromHMM states are learned from measured histone-mark data in a specific cell type, so they describe what is actually happening at a locus in that sample and require those experiments to have been performed, whereas Sei's sequence classes are learned by clustering the predictions of a sequence-based neural network across tens of millions of genomic windows, so they describe what the sequence encodes and are available for any sequence, including mutated or synthetic sequence. ChromHMM can therefore reflect the cell's current state including influences that are not sequence-encoded, such as signalling-dependent marks, which Sei cannot, while Sei can be queried counterfactually with an alternative allele to predict how a variant shifts regulatory programmes, which ChromHMM cannot because it has no model of sequence at all and can only report the annotation of the reference locus as measured.
+**Answer.** ChromHMM states are learned from measured histone-mark data in a specific cell type, so they describe what is actually happening at a locus in that sample and require those experiments to have been performed, whereas Sei's sequence classes are learned by clustering the predictions of a sequence-based neural network across tens of millions of genomic windows, so they describe what the sequence encodes and are available for any sequence, including mutated or synthetic sequence. ChromHMM can therefore reflect the cell's current state including influences that are not sequence-encoded, such as signalling-dependent marks, which Sei cannot, while Sei can be queried counterfactually with an alternative allele to predict how a variant shifts regulatory programmes, which ChromHMM cannot because it has no model of sequence at all and can only report the annotation of the reference locus as measured.
 
-**Grading keywords:** states from measured marks in a sample versus classes from predicted profiles of sequence (0.75); ChromHMM captures non-sequence-encoded state, needs experiments (0.5); Sei supports counterfactual variant queries (0.5).
+**Key points:** states from measured marks in a sample versus classes from predicted profiles of sequence; ChromHMM captures non-sequence-encoded state, needs experiments; Sei supports counterfactual variant queries.
 
 </details>
 
 **Q8.** A first-order HMM over fixed 200 bp bins imposes a particular distribution on element lengths. State which, why, and what it means in practice.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** In a first-order Markov chain the probability of remaining in a state is constant at each step and independent of how long the state has already persisted, so the number of consecutive bins spent in a state follows a geometric distribution and the implied element length is a geometric number of two-hundred-base-pair bins. This is a poor description of real chromatin, where narrow features such as active promoters are tightly constrained in length while broad domains such as heterochromatin or H3K27me3 blocks extend over tens or hundreds of kilobases, so a single self-transition probability cannot match both. In practice the model compensates by splitting broad features across several similar states or by fragmenting long domains, which is one reason annotations of broad marks look noisier than annotations of narrow ones, and why models with explicit duration distributions or multi-resolution segmentations were later proposed.
+**Answer.** In a first-order Markov chain the probability of remaining in a state is constant at each step and independent of how long the state has already persisted, so the number of consecutive bins spent in a state follows a geometric distribution and the implied element length is a geometric number of two-hundred-base-pair bins. This is a poor description of real chromatin, where narrow features such as active promoters are tightly constrained in length while broad domains such as heterochromatin or H3K27me3 blocks extend over tens or hundreds of kilobases, so a single self-transition probability cannot match both. In practice the model compensates by splitting broad features across several similar states or by fragmenting long domains, which is one reason annotations of broad marks look noisier than annotations of narrow ones, and why models with explicit duration distributions or multi-resolution segmentations were later proposed.
 
-**Grading keywords:** memoryless self-transition gives geometric lengths (0.75); mismatch between narrow peaks and broad domains (0.5); consequence: state splitting or fragmentation of domains (0.5).
+**Key points:** memoryless self-transition gives geometric lengths; mismatch between narrow peaks and broad domains; consequence: state splitting or fragmentation of domains.
 
 </details>
 
 **Q9.** Your collaborator segments a new cancer sample with a published 15-state model and reports that a gene is in an "active enhancer" state, concluding that the gene is driven by that enhancer. Give three separate objections and the experiment that resolves each.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The first objection is that a state label is a summary of correlated histone marks and is not evidence of regulation at all, so the element may be marked yet inactive; this is resolved by a reporter assay testing the element's ability to drive expression, or by CRISPR interference at the element with a measurement of the candidate gene's expression. The second objection is that chromatin states carry no information about which gene an element regulates, since enhancers frequently skip the nearest promoter and act over hundreds of kilobases within a domain; this is resolved by contact data such as HiChIP or Capture-C in the same sample, ideally combined with a CRISPR interference screen that links the element to its target by perturbation. The third objection concerns the segmentation itself: a published model trained on reference cell types may not transfer to a tumour with altered mark distributions, missing marks or poor data quality, and binarisation hides whether the signal is weak or strong; this is resolved by checking the input data quality and depth, verifying that the required marks were measured, and re-examining the quantitative signal at the locus rather than the categorical label, with posterior state probabilities rather than the Viterbi call to expose uncertainty.
+**Answer.** The first objection is that a state label is a summary of correlated histone marks and is not evidence of regulation at all, so the element may be marked yet inactive; this is resolved by a reporter assay testing the element's ability to drive expression, or by CRISPR interference at the element with a measurement of the candidate gene's expression. The second objection is that chromatin states carry no information about which gene an element regulates, since enhancers frequently skip the nearest promoter and act over hundreds of kilobases within a domain; this is resolved by contact data such as HiChIP or Capture-C in the same sample, ideally combined with a CRISPR interference screen that links the element to its target by perturbation. The third objection concerns the segmentation itself: a published model trained on reference cell types may not transfer to a tumour with altered mark distributions, missing marks or poor data quality, and binarisation hides whether the signal is weak or strong; this is resolved by checking the input data quality and depth, verifying that the required marks were measured, and re-examining the quantitative signal at the locus rather than the categorical label, with posterior state probabilities rather than the Viterbi call to expose uncertainty.
 
-**Grading keywords:** marks are not function, test by reporter or CRISPRi (0.75); no target-gene assignment, test by contacts plus perturbation (0.75); transfer, missing marks, binarisation and decoding uncertainty, test by data quality and posterior probabilities (0.75).
+**Key points:** marks are not function, test by reporter or CRISPRi; no target-gene assignment, test by contacts plus perturbation; transfer, missing marks, binarisation and decoding uncertainty, test by data quality and posterior probabilities.
 
 </details>

@@ -1,6 +1,6 @@
 - [Home](/)
 - [All papers + question index](papers/index.md)
-- [Exam playbook](exam-playbook.md)
+- [Playbook: reading a paper critically](playbook.md)
 
 - **Papers A–Z**
   - [Akita: Predicting 3D Genome Folding from DNA Sequence](papers/akita.md)

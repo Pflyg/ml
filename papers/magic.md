@@ -7,7 +7,7 @@
 **Recent (2025–26):** [single-cell epigenome foundation models](papers/scatac-foundation-models.md).
 
 
-> **🧭 EXAM USE.** MAGIC is the canonical "smoothing" imputation method. Know the four computational steps, the role of $t$, and above all **why you must never run differential expression on MAGIC output** — that is the standard exam question.
+> **🧭 HOW TO USE THIS.** MAGIC is the canonical "smoothing" imputation method. Know the four computational steps, the role of $t$, and above all **why you must never run differential expression on MAGIC output** — that is the standard question.
 
 ---
 
@@ -92,103 +92,103 @@ This deserves its own statement because it is the question most likely to be ask
 - Does not distinguish technical from biological zeros, so it imputes both.
 - The number of diffusion steps is chosen by a convergence heuristic rather than by any external criterion.
 
-## 6. Exam-style questions
+## 6. Understanding questions
 
 **Q1.** Distinguish technical from biological zeros and say why it matters for imputation.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** A technical zero, or dropout, arises when a transcript was present in the cell but was not captured, reverse transcribed or sequenced, which is common because capture efficiency in droplet protocols is only on the order of ten to thirty per cent; the true value is non-zero and recovering it is legitimate. A biological zero arises because the gene is genuinely not transcribed in that cell, so the measured value is correct and filling it in invents expression that does not exist. The distinction matters because no information in a single matrix entry reveals which kind of zero it is, so any imputation method necessarily fills in both, which means that imputed values for genes that are truly off in a population are fabricated and can create the appearance of expression where there is none.
+**Answer.** A technical zero, or dropout, arises when a transcript was present in the cell but was not captured, reverse transcribed or sequenced, which is common because capture efficiency in droplet protocols is only on the order of ten to thirty per cent; the true value is non-zero and recovering it is legitimate. A biological zero arises because the gene is genuinely not transcribed in that cell, so the measured value is correct and filling it in invents expression that does not exist. The distinction matters because no information in a single matrix entry reveals which kind of zero it is, so any imputation method necessarily fills in both, which means that imputed values for genes that are truly off in a population are fabricated and can create the appearance of expression where there is none.
 
-**Grading keywords:** technical zero defined with capture efficiency (0.5); biological zero defined as genuinely unexpressed (0.5); indistinguishable per entry, so imputation fills both and can fabricate expression (0.5).
+**Key points:** technical zero defined with capture efficiency; biological zero defined as genuinely unexpressed; indistinguishable per entry, so imputation fills both and can fabricate expression.
 
 </details>
 
 **Q2.** Describe the four steps of MAGIC.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** First, the data are library-size normalised and transformed, reduced to around one hundred principal components, and Euclidean distances between cells are computed in that reduced space, because distances in the raw sparse space are dominated by noise. Second, distances are converted into affinities with a Gaussian kernel whose bandwidth for each cell is set by the distance to that cell's k-a-th nearest neighbour, making the kernel adaptive to local density, and the resulting matrix is symmetrised. Third, the affinity matrix is row-normalised so that each row sums to one, turning it into a Markov transition matrix whose entries give the probability that a random walker on one cell steps to another. Fourth, the data matrix is multiplied by the t-th power of that operator, so each cell's imputed expression becomes a diffusion-weighted average over the neighbourhood reachable in t random-walk steps; an optional final step rescales the output to the percentiles of the original distribution.
+**Answer.** First, the data are library-size normalised and transformed, reduced to around one hundred principal components, and Euclidean distances between cells are computed in that reduced space, because distances in the raw sparse space are dominated by noise. Second, distances are converted into affinities with a Gaussian kernel whose bandwidth for each cell is set by the distance to that cell's k-a-th nearest neighbour, making the kernel adaptive to local density, and the resulting matrix is symmetrised. Third, the affinity matrix is row-normalised so that each row sums to one, turning it into a Markov transition matrix whose entries give the probability that a random walker on one cell steps to another. Fourth, the data matrix is multiplied by the t-th power of that operator, so each cell's imputed expression becomes a diffusion-weighted average over the neighbourhood reachable in t random-walk steps; an optional final step rescales the output to the percentiles of the original distribution.
 
-**Grading keywords:** PCA distances (0.25); adaptive Gaussian kernel with k-a-th neighbour bandwidth, symmetrised (0.5); row normalisation to a Markov matrix with the random-walk interpretation (0.5); multiplication by M to the power t (0.5); optional rescaling (0.25).
+**Key points:** PCA distances; adaptive Gaussian kernel with k-a-th neighbour bandwidth, symmetrised; row normalisation to a Markov matrix with the random-walk interpretation; multiplication by M to the power t; optional rescaling.
 
 </details>
 
 **Q3.** What is the role of t and what happens if it is too large?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The parameter t is the number of random-walk steps taken over the cell graph, and it therefore sets the radius of the neighbourhood over which each cell's expression is averaged: a small t borrows only from immediate neighbours and barely reduces noise, while a larger t pools information from a progressively wider region of the manifold and recovers smooth trends. If t is too large the walk spreads across the entire graph, so every cell's imputed profile converges toward the global mean, the matrix becomes nearly rank one and all biological structure is destroyed; intermediate structure such as rare populations disappears well before that limit. The authors select t by increasing it until successive imputed matrices stop changing appreciably, which in practice gives values of roughly three to six.
+**Answer.** The parameter t is the number of random-walk steps taken over the cell graph, and it therefore sets the radius of the neighbourhood over which each cell's expression is averaged: a small t borrows only from immediate neighbours and barely reduces noise, while a larger t pools information from a progressively wider region of the manifold and recovers smooth trends. If t is too large the walk spreads across the entire graph, so every cell's imputed profile converges toward the global mean, the matrix becomes nearly rank one and all biological structure is destroyed; intermediate structure such as rare populations disappears well before that limit. The authors select t by increasing it until successive imputed matrices stop changing appreciably, which in practice gives values of roughly three to six.
 
-**Grading keywords:** t is the number of diffusion steps setting the averaging radius (0.75); too large converges to the global mean, destroying structure, rare populations first (0.5); selection by convergence of successive imputations, typically 3 to 6 (0.5).
+**Key points:** t is the number of diffusion steps setting the averaging radius; too large converges to the global mean, destroying structure, rare populations first; selection by convergence of successive imputations, typically 3 to 6.
 
 </details>
 
 **Q4.** Why is the kernel bandwidth made adaptive?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Cell density varies enormously across a single-cell dataset, because abundant cell types occupy dense regions of the manifold while rare types and transitional states occupy sparse ones. A single fixed bandwidth would therefore give each cell in a dense region a very large effective neighbourhood, over-smoothing it, while giving a cell in a sparse region almost no neighbours at all, leaving it essentially un-imputed, which is the opposite of what is wanted since sparse regions are exactly where the data are weakest. Setting each cell's bandwidth from the distance to its own k-a-th nearest neighbour equalises the effective number of contributing neighbours across the dataset, so imputation strength is comparable everywhere; the published implementation additionally truncates the kernel tails with an alpha-decay so that very distant cells contribute essentially nothing.
+**Answer.** Cell density varies enormously across a single-cell dataset, because abundant cell types occupy dense regions of the manifold while rare types and transitional states occupy sparse ones. A single fixed bandwidth would therefore give each cell in a dense region a very large effective neighbourhood, over-smoothing it, while giving a cell in a sparse region almost no neighbours at all, leaving it essentially un-imputed, which is the opposite of what is wanted since sparse regions are exactly where the data are weakest. Setting each cell's bandwidth from the distance to its own k-a-th nearest neighbour equalises the effective number of contributing neighbours across the dataset, so imputation strength is comparable everywhere; the published implementation additionally truncates the kernel tails with an alpha-decay so that very distant cells contribute essentially nothing.
 
-**Grading keywords:** density varies across the manifold (0.5); fixed bandwidth over-smooths dense and under-smooths sparse regions (0.75); per-cell bandwidth from the k-a-th neighbour equalises neighbourhood size, plus alpha-decay truncation (0.5).
+**Key points:** density varies across the manifold; fixed bandwidth over-smooths dense and under-smooths sparse regions; per-cell bandwidth from the k-a-th neighbour equalises neighbourhood size, plus alpha-decay truncation.
 
 </details>
 
 **Q5.** Explain in full why differential expression must not be run on MAGIC output.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** There are three distinct reasons and all of them are fatal. First, each imputed value is an average over many cells, and averaging reduces variance roughly in inverse proportion to the number of cells pooled, so the within-group variability that forms the denominator of any test statistic is far smaller than the true biological variability and the statistic is correspondingly inflated. Second, statistical tests assume that observations within a group are independent, but after diffusion neighbouring cells are weighted averages over overlapping neighbourhoods and are therefore strongly dependent, so the effective sample size is much smaller than the number of cells and the degrees of freedom used by the test are wrong. Third, smoothing with a shared operator induces correlation between genes that were not correlated beforehand, so apparent co-expression and apparent group differences can be artefacts of the procedure itself. The combined effect is that p-values computed on imputed data are meaningless and almost everything appears significant; differential expression must instead be performed on raw counts with an appropriate count model, with imputed values reserved for visualisation and qualitative inspection of gene-gene relationships.
+**Answer.** There are three distinct reasons and all of them are fatal. First, each imputed value is an average over many cells, and averaging reduces variance roughly in inverse proportion to the number of cells pooled, so the within-group variability that forms the denominator of any test statistic is far smaller than the true biological variability and the statistic is correspondingly inflated. Second, statistical tests assume that observations within a group are independent, but after diffusion neighbouring cells are weighted averages over overlapping neighbourhoods and are therefore strongly dependent, so the effective sample size is much smaller than the number of cells and the degrees of freedom used by the test are wrong. Third, smoothing with a shared operator induces correlation between genes that were not correlated beforehand, so apparent co-expression and apparent group differences can be artefacts of the procedure itself. The combined effect is that p-values computed on imputed data are meaningless and almost everything appears significant; differential expression must instead be performed on raw counts with an appropriate count model, with imputed values reserved for visualisation and qualitative inspection of gene-gene relationships.
 
-**Grading keywords:** variance shrinkage from averaging inflates the statistic (0.75); loss of independence, wrong effective sample size and degrees of freedom (0.75); induced correlations from shared smoothing (0.5); conclusion: use raw counts with a count model, imputation for visualisation (0.5).
+**Key points:** variance shrinkage from averaging inflates the statistic; loss of independence, wrong effective sample size and degrees of freedom; induced correlations from shared smoothing; conclusion: use raw counts with a count model, imputation for visualisation.
 
 </details>
 
 **Q6.** How does MAGIC's treatment of dropout differ from scVI's?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** MAGIC treats dropout as a problem to be repaired in the data: it constructs a graph of cells, builds a Markov diffusion operator from it and replaces each cell's expression by a weighted average over its manifold neighbourhood, producing a dense, smoothed matrix in which the original counts have been overwritten. scVI treats dropout as part of the measurement process to be modelled rather than repaired: it keeps the raw counts as the observed data and specifies a zero-inflated negative binomial likelihood in which the negative binomial accounts for overdispersed sampling and the zero-inflation term gives an additional probability of an unobserved transcript, with a latent library size absorbing depth, so denoised expression is obtained as a posterior expectation rather than by editing the matrix. The practical difference is that scVI retains the raw data and the uncertainty, which permits principled differential expression through posterior comparisons, whereas MAGIC's output is a point estimate with artificially reduced variance and induced dependence between cells, and therefore cannot support inference.
+**Answer.** MAGIC treats dropout as a problem to be repaired in the data: it constructs a graph of cells, builds a Markov diffusion operator from it and replaces each cell's expression by a weighted average over its manifold neighbourhood, producing a dense, smoothed matrix in which the original counts have been overwritten. scVI treats dropout as part of the measurement process to be modelled rather than repaired: it keeps the raw counts as the observed data and specifies a zero-inflated negative binomial likelihood in which the negative binomial accounts for overdispersed sampling and the zero-inflation term gives an additional probability of an unobserved transcript, with a latent library size absorbing depth, so denoised expression is obtained as a posterior expectation rather than by editing the matrix. The practical difference is that scVI retains the raw data and the uncertainty, which permits principled differential expression through posterior comparisons, whereas MAGIC's output is a point estimate with artificially reduced variance and induced dependence between cells, and therefore cannot support inference.
 
-**Grading keywords:** MAGIC repairs the data by neighbourhood averaging, overwriting counts (0.75); scVI models counts with ZINB plus latent library size, denoising as a posterior expectation (0.75); consequence for valid inference (0.5).
+**Key points:** MAGIC repairs the data by neighbourhood averaging, overwriting counts; scVI models counts with ZINB plus latent library size, denoising as a posterior expectation; consequence for valid inference.
 
 </details>
 
 **Q7.** A collaborator runs MAGIC before clustering and finds that a rare cell type has vanished. Explain and propose a remedy.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Diffusion averages each cell with the cells reachable from it in t steps on the graph, and a rare population consists of few cells that are necessarily surrounded by the abundant populations nearest to them in the embedding, so most of the averaging mass for those cells comes from outside the population; after a few steps their distinctive expression has been diluted toward that of their neighbours and they no longer separate in clustering. The problem is worsened if the graph was built with a large number of neighbours, if t was set high, or if the principal component space used for distances was itself dominated by the abundant populations so that the rare cells were not well separated to begin with. The remedy is to identify populations before smoothing rather than after: cluster on the unsmoothed data, or at least verify the clustering there, reduce t and the neighbour count, check the number of principal components so that rare structure is retained, and in general use MAGIC only to visualise and examine gene relationships within an already-established clustering rather than as a preprocessing step for identifying populations.
+**Answer.** Diffusion averages each cell with the cells reachable from it in t steps on the graph, and a rare population consists of few cells that are necessarily surrounded by the abundant populations nearest to them in the embedding, so most of the averaging mass for those cells comes from outside the population; after a few steps their distinctive expression has been diluted toward that of their neighbours and they no longer separate in clustering. The problem is worsened if the graph was built with a large number of neighbours, if t was set high, or if the principal component space used for distances was itself dominated by the abundant populations so that the rare cells were not well separated to begin with. The remedy is to identify populations before smoothing rather than after: cluster on the unsmoothed data, or at least verify the clustering there, reduce t and the neighbour count, check the number of principal components so that rare structure is retained, and in general use MAGIC only to visualise and examine gene relationships within an already-established clustering rather than as a preprocessing step for identifying populations.
 
-**Grading keywords:** averaging mass comes mainly from surrounding abundant cells, diluting the rare profile (0.75); aggravated by large k, large t and a PCA space dominated by abundant cells (0.5); cluster on unsmoothed data, reduce t and k, use MAGIC downstream of clustering (0.75).
+**Key points:** averaging mass comes mainly from surrounding abundant cells, diluting the rare profile; aggravated by large k, large t and a PCA space dominated by abundant cells; cluster on unsmoothed data, reduce t and k, use MAGIC downstream of clustering.
 
 </details>
 
 **Q8.** How do batch effects interact with MAGIC, and what should be done about it?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** MAGIC propagates whatever the graph connects, so its behaviour depends entirely on whether the cell graph bridges batches. If cells from different batches are intermixed in the embedding, each cell is averaged with cells from other batches and batch-specific expression is spread across them, which blurs the batch effect in a way that resembles correction but is uncontrolled and also mixes genuine biological differences between samples. If batches are separated in the embedding, which is the usual situation without correction, each batch is smoothed within itself, so the within-batch noise that previously masked the between-batch difference is removed and the batch effect is reinforced and made to look highly consistent. In either case the result is misleading, so batch correction must be performed before building the graph, for instance by running Harmony or scVI and computing distances in the corrected embedding, after which MAGIC can be applied with a graph that reflects biology rather than provenance; the imputed output still must not be used for any statistical comparison between batches or conditions.
+**Answer.** MAGIC propagates whatever the graph connects, so its behaviour depends entirely on whether the cell graph bridges batches. If cells from different batches are intermixed in the embedding, each cell is averaged with cells from other batches and batch-specific expression is spread across them, which blurs the batch effect in a way that resembles correction but is uncontrolled and also mixes genuine biological differences between samples. If batches are separated in the embedding, which is the usual situation without correction, each batch is smoothed within itself, so the within-batch noise that previously masked the between-batch difference is removed and the batch effect is reinforced and made to look highly consistent. In either case the result is misleading, so batch correction must be performed before building the graph, for instance by running Harmony or scVI and computing distances in the corrected embedding, after which MAGIC can be applied with a graph that reflects biology rather than provenance; the imputed output still must not be used for any statistical comparison between batches or conditions.
 
-**Grading keywords:** diffusion propagates whatever the graph connects (0.5); intermixed batches get uncontrolled blending of batch and biology (0.5); separated batches get within-batch smoothing that reinforces the batch effect (0.5); correct batch first, build the graph on the corrected embedding, still no inference (0.5).
+**Key points:** diffusion propagates whatever the graph connects; intermixed batches get uncontrolled blending of batch and biology; separated batches get within-batch smoothing that reinforces the batch effect; correct batch first, build the graph on the corrected embedding, still no inference.
 
 </details>
 
 **Q9.** Design an evaluation that would establish whether MAGIC recovers real gene–gene relationships rather than creating them.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The evaluation needs a ground truth for the relationship that is independent of the smoothing. I would start from data where the true correlation structure is known, for instance deeply sequenced cells or matched bulk measurements of the same population, simulate dropout by downsampling to realistic capture efficiency, run MAGIC, and ask whether the recovered gene-gene correlations match those of the original deep data rather than merely being high; the key quantity is agreement with the truth, since a method that inflates all correlations would score well on magnitude alone. The decisive control is a negative one: permute the expression of one gene across cells, destroying any real relationship while preserving its marginal distribution, then run the identical pipeline and measure the correlation MAGIC produces between that permuted gene and others, which quantifies how much correlation the diffusion operator manufactures by itself and provides the null against which real recoveries must be judged. I would complement this with an orthogonal experimental measurement of co-expression in the same system, such as single-molecule FISH for a handful of gene pairs or protein-level measurement, since those are unaffected by the computational procedure, and I would repeat the whole analysis across values of t to show where recovered correlation stops tracking the truth and starts tracking the smoothing.
+**Answer.** The evaluation needs a ground truth for the relationship that is independent of the smoothing. I would start from data where the true correlation structure is known, for instance deeply sequenced cells or matched bulk measurements of the same population, simulate dropout by downsampling to realistic capture efficiency, run MAGIC, and ask whether the recovered gene-gene correlations match those of the original deep data rather than merely being high; the key quantity is agreement with the truth, since a method that inflates all correlations would score well on magnitude alone. The decisive control is a negative one: permute the expression of one gene across cells, destroying any real relationship while preserving its marginal distribution, then run the identical pipeline and measure the correlation MAGIC produces between that permuted gene and others, which quantifies how much correlation the diffusion operator manufactures by itself and provides the null against which real recoveries must be judged. I would complement this with an orthogonal experimental measurement of co-expression in the same system, such as single-molecule FISH for a handful of gene pairs or protein-level measurement, since those are unaffected by the computational procedure, and I would repeat the whole analysis across values of t to show where recovered correlation stops tracking the truth and starts tracking the smoothing.
 
-**Grading keywords:** downsample deeply sequenced or bulk-matched data and compare with the known correlation structure, not with magnitude alone (0.75); permutation negative control to quantify manufactured correlation as a null (0.75); orthogonal experimental validation such as smFISH (0.5); sweep t to locate where recovery becomes artefact (0.5).
+**Key points:** downsample deeply sequenced or bulk-matched data and compare with the known correlation structure, not with magnitude alone; permutation negative control to quantify manufactured correlation as a null; orthogonal experimental validation such as smFISH; sweep t to locate where recovery becomes artefact.
 
 </details>

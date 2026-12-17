@@ -1,12 +1,15 @@
-# Exam Playbook: How ML4G Paper Questions Work
+# Playbook: How to Read a Method Paper Critically
 
-**Keywords:** exam format, grading scheme, open internet exam, closed book, past paper, SpatialGlue, question types, metrics glossary
+**Keywords:** how to read a paper, critical reading, question types, metrics glossary, benchmark fairness, evaluation checklist, answer template, methods appraisal
 
-> **Format (from the 2024 SpatialGlue past paper):** one paper; **6 questions, 21.5 points**; each question has 2–3 sub-parts worth 0.5–2 points. Answers are graded by **keywords**. The 2026 exam is **open internet, 180 min**. The old exam was closed book, but the question style carries over. The skill being tested is fast, precise reading.
+> **What this page is.** A reusable checklist for interrogating any computational-biology method paper: the six questions worth asking of every one, a metrics glossary, and a fairness checklist for benchmarks. It is framed as questions rather than answers because the questions transfer; the specifics of each paper do not.
 
-## The six recurring question types
+## The six questions worth asking of any method paper
 
-| # | Type | Typical wording | What earns the points | Where to look in the paper |
+🧮 **Why these six.** They correspond to the six places a method paper can be wrong or oversold: what the data actually measures, whether the metrics mean anything, what preprocessing threw away, whether the comparison was fair, what the model internally does, and what it was trained on. Working through them is a reliable way to form your own judgement rather than inheriting the abstract's.
+
+
+| # | Type | Typical wording | What a complete answer contains | Where to look in the paper |
 |---|---|---|---|---|
 | 1 | **Technology / biology** | "Which molecular features does assay X profile? Are they related?" | Name both features; state the causal link (e.g. open chromatin → promoters/enhancers → expression) | Intro, first Results figure, Methods "Data" |
 | 2 | **Metrics** | "Which (unsupervised) metrics are used? How are they computed? Do absolute values mean anything? Are they appropriate for tissue X?" | Name + 2–3-sentence computation + range/interpretation + a context where the metric misleads | Methods "Evaluation", figure captions, Supplement |
@@ -15,24 +18,24 @@
 | 5 | **Model internals with math** | "What do the attention weights represent? Intuition, then formal definition. Trends? Confounders?" | Intuition first; equations (score → softmax → weighted sum); figure references; a confounder plus whether the authors addressed it | Methods equations, main figures, Extended Data |
 | 6 | **Training & loss** | "What data is the model trained on? Which loss? Components mathematically and intuitively? Did they ablate them?" | Training set (often *the same dataset*, unsupervised); each loss term written out; role of each; the ablation figure, with a critique and a better ablation | Methods "Loss", Extended Data ablation |
 
-## Model answers on this site
+## How the answers on this site are structured
 
-Every answer under **Show Model Answer & Grading Scheme** starts with `**Model answer.**` and is written in complete sentences, so it can be copied into an exam as it stands. The `**Grading keywords**` line below it lists the points a grader looks for, with their values.
+Every answer under **Show answer & key points** starts with `**Answer.**` and is written in complete sentences, so it stands on its own as an explanation rather than as notes. The `**Key points:**` line below it lists the specific claims the answer is making, so you can check your own account against it point by point.
 
-## Answer template that maps to the grading keywords
+## A template for structuring an answer
 
-1. **One-line direct answer** (the keyword the grader looks for).
+1. **One-line direct answer** — the claim itself, before any supporting detail.
 2. **Mechanism / computation** in 2–3 sentences, or an equation.
 3. **Evidence**: "Fig. 3e–i / Extended Data Fig. 5g–h / Methods eq. 11–17".
 4. **Critique or nuance**: when it fails, a confounder, what's missing.
 5. **Proposal** (if asked): a concrete experiment, what it controls for, and the metric you'd report.
 
-## Open-internet workflow (180 min)
+## A workflow for reading a paper you have not seen before
 
-- **0–20 min:** Read the abstract, all figure titles, the Methods headings and the Discussion. Build a one-page map: *task → inputs → model → loss → data → baselines → metrics → claims → limitations.*
-- **Per question:** use Ctrl+F in the PDF for the metric or method name, then read the Methods and Supplementary paragraphs. Copy exact names (all baselines, all datasets).
-- **Use this site:** the site search (left sidebar) jumps to concepts across papers. The **Find on page** box at the top of each page highlights every hit; Enter jumps to the next one.
-- **Never leave a sub-part blank.** Partial keywords score.
+- **First pass:** read the abstract, every figure title, the Methods headings and the Discussion. Build a one-page map: *task → inputs → model → loss → data → baselines → metrics → claims → limitations.* Most of what you need to judge a paper is in that map.
+- **Second pass, per question:** search the PDF for the metric or method name, then read the corresponding Methods and Supplementary paragraphs. Record exact names — all baselines, all datasets — because vagueness here is where unfair comparisons hide.
+- **Using this site:** the search box in the sidebar finds concepts across every page. The **Find on page** box at the top of each page highlights every hit, and Enter jumps to the next.
+- **Write down what you could not determine.** The things a paper does not let you check are usually the most informative thing about it.
 
 ## Metrics glossary
 
@@ -58,7 +61,7 @@ Every answer under **Show Model Answer & Grading Scheme** starts with `**Model a
 | **GDT_TS / lDDT** | % residues under distance cut-offs (global / local, superposition-free for lDDT) | 0–100 | Multi-domain hinge motion penalises GDT |
 | **ADS / reciprocal recall** | Mean diagonal of a cross-species match matrix / row- **and** column-max | 0–1 | No margin; excluded species-specific types |
 
-## Generic fairness checklist (Q4-type answers)
+## Generic fairness checklist for any benchmark
 
 - Same **inputs and preprocessing** for all methods? (HVGs, PCA dims, normalisation)
 - **Default vs tuned** hyperparameters? Did only the new method get tuned?

@@ -52,103 +52,103 @@ The practical motivation is variant interpretation: a non-coding variant that ch
 - Cell-type coverage is uneven and dominated by cell lines; tasks are correlated, so the effective number of independent tasks is far below 164.
 - Accessibility is a proxy: a predicted change in openness is not a measured change in transcription.
 
-## 6. Exam-style questions
+## 6. Understanding questions
 
 **Q1.** What is the input and output of Basset, and what biological question does that framing answer?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The input is a six-hundred-base-pair one-hot encoded DNA sequence taken around the midpoint of a DNase hypersensitive site, and the output is one hundred and sixty-four probabilities, one for each profiled cell type, giving the model's estimate that the site is accessible in that cell type. Because the example set consists of the union of hypersensitive sites across experiments, the framing does not ask whether a piece of sequence is regulatory at all, but rather, given that it is a regulatory site in some cell type, in which cell types it is open, which is the question of cell-type-specific regulatory activity.
+**Answer.** The input is a six-hundred-base-pair one-hot encoded DNA sequence taken around the midpoint of a DNase hypersensitive site, and the output is one hundred and sixty-four probabilities, one for each profiled cell type, giving the model's estimate that the site is accessible in that cell type. Because the example set consists of the union of hypersensitive sites across experiments, the framing does not ask whether a piece of sequence is regulatory at all, but rather, given that it is a regulatory site in some cell type, in which cell types it is open, which is the question of cell-type-specific regulatory activity.
 
-**Grading keywords:** 600 bp around DHS midpoint (0.5); 164 per-cell-type accessibility probabilities (0.5); framing is where a known site is active, not whether sequence is regulatory (0.5).
+**Key points:** 600 bp around DHS midpoint; 164 per-cell-type accessibility probabilities; framing is where a known site is active, not whether sequence is regulatory.
 
 </details>
 
 **Q2.** How are first-layer filters converted into interpretable motifs?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** For each first-layer filter the authors collect the sequence windows across the data whose activation of that filter exceeds a threshold, align them by the position of maximal activation, and compute the position frequency matrix of the aligned windows, which yields a position weight matrix and hence a sequence logo representing what the filter detects. These matrices are then compared against curated motif databases with a motif-similarity tool, so filters can be annotated with the transcription factors whose motifs they match, while filters without a database match are inspected directly and often correspond to composite or low-complexity patterns.
+**Answer.** For each first-layer filter the authors collect the sequence windows across the data whose activation of that filter exceeds a threshold, align them by the position of maximal activation, and compute the position frequency matrix of the aligned windows, which yields a position weight matrix and hence a sequence logo representing what the filter detects. These matrices are then compared against curated motif databases with a motif-similarity tool, so filters can be annotated with the transcription factors whose motifs they match, while filters without a database match are inspected directly and often correspond to composite or low-complexity patterns.
 
-**Grading keywords:** collect high-activation windows (0.5); build PFM/PWM and logo from them (0.5); compare to motif database, unmatched filters inspected (0.5).
+**Key points:** collect high-activation windows; build PFM/PWM and logo from them; compare to motif database, unmatched filters inspected.
 
 </details>
 
 **Q3.** Define "latent potential" as Basset uses it.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Because the model predicts accessibility simultaneously in all one hundred and sixty-four cell types for any input sequence, it can be queried about cell types in which the site in question is currently closed. Latent potential refers to a variant's predicted effect on accessibility in those cell types: a mutation may leave the site unchanged in the cell type where it is already open, yet be predicted to create or destroy accessibility in another lineage, revealing a potential regulatory consequence that would only become manifest in that cellular context.
+**Answer.** Because the model predicts accessibility simultaneously in all one hundred and sixty-four cell types for any input sequence, it can be queried about cell types in which the site in question is currently closed. Latent potential refers to a variant's predicted effect on accessibility in those cell types: a mutation may leave the site unchanged in the cell type where it is already open, yet be predicted to create or destroy accessibility in another lineage, revealing a potential regulatory consequence that would only become manifest in that cellular context.
 
-**Grading keywords:** model covers all cell types including closed ones (0.5); effect in cell types where the site is not currently open (0.5); interpretation as context-dependent potential consequence (0.5).
+**Key points:** model covers all cell types including closed ones; effect in cell types where the site is not currently open; interpretation as context-dependent potential consequence.
 
 </details>
 
 **Q4.** Why did the authors compare predicted effects of likely causal GWAS SNPs against SNPs in linkage disequilibrium with them, rather than against random SNPs?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Trait-associated loci are not a random sample of the genome: they are enriched for regulatory regions, for accessible chromatin and for particular sequence composition, so comparing associated variants with random genomic variants would mostly measure that enrichment rather than the model's ability to pinpoint the causal base. Variants in strong linkage disequilibrium with the lead variant sit in the same locus and share essentially all of these locus-level properties while differing in whether they are themselves causal, so comparing within the linkage-disequilibrium block holds the confounders fixed and tests precisely the claim of interest, namely that the model ranks the causal base above its equally associated neighbours.
+**Answer.** Trait-associated loci are not a random sample of the genome: they are enriched for regulatory regions, for accessible chromatin and for particular sequence composition, so comparing associated variants with random genomic variants would mostly measure that enrichment rather than the model's ability to pinpoint the causal base. Variants in strong linkage disequilibrium with the lead variant sit in the same locus and share essentially all of these locus-level properties while differing in whether they are themselves causal, so comparing within the linkage-disequilibrium block holds the confounders fixed and tests precisely the claim of interest, namely that the model ranks the causal base above its equally associated neighbours.
 
-**Grading keywords:** associated loci differ from the genome in many ways (0.75); LD partners share locus-level properties, isolating causality (0.75).
+**Key points:** associated loci differ from the genome in many ways; LD partners share locus-level properties, isolating causality.
 
 </details>
 
 **Q5.** Basset centres examples on DHS midpoints. Explain the consequence for applying the model genome-wide.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Because every training example is a regulatory site in at least one cell type, the model has never seen the vast majority of the genome, which is inert, and so it has not learned the distinction between regulatory and non-regulatory sequence. Applied to an arbitrary genomic window it is therefore operating out of distribution and will tend to assign non-trivial accessibility probabilities to sequences that merely resemble regulatory elements in composition. Any genome-wide scan with such a model needs either retraining with genomic background negatives or a separate first-stage classifier that decides whether a window is regulatory at all, and reported performance from the DHS-centred evaluation should not be quoted as genome-wide performance.
+**Answer.** Because every training example is a regulatory site in at least one cell type, the model has never seen the vast majority of the genome, which is inert, and so it has not learned the distinction between regulatory and non-regulatory sequence. Applied to an arbitrary genomic window it is therefore operating out of distribution and will tend to assign non-trivial accessibility probabilities to sequences that merely resemble regulatory elements in composition. Any genome-wide scan with such a model needs either retraining with genomic background negatives or a separate first-stage classifier that decides whether a window is regulatory at all, and reported performance from the DHS-centred evaluation should not be quoted as genome-wide performance.
 
-**Grading keywords:** no inert sequence in training, no regulatory-versus-not distinction learned (0.75); out-of-distribution genome-wide, false positives (0.5); remedy: background negatives or a first-stage model (0.25).
+**Key points:** no inert sequence in training, no regulatory-versus-not distinction learned; out-of-distribution genome-wide, false positives; remedy: background negatives or a first-stage model.
 
 </details>
 
 **Q6.** Basset uses Bayesian hyperparameter optimisation. What is it, and what evaluation hazard does it create here?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Bayesian hyperparameter optimisation fits a probabilistic surrogate model, typically a Gaussian process, to the mapping from hyperparameter configuration to validation performance, and uses it to propose the next configuration to try by balancing exploration of untested regions against exploitation of promising ones, so good settings are found with far fewer training runs than a grid or random search would need. The hazard is selection bias: the best validation score across many proposed configurations is an optimistically biased estimate of true performance, and in genomics the bias is amplified because sequences in the validation set are often related to training sequences through repeats, paralogues or overlapping regions. The control is to run the entire search on training and validation chromosomes only and to evaluate the single chosen configuration once on held-out test chromosomes, with baselines given a comparable search budget.
+**Answer.** Bayesian hyperparameter optimisation fits a probabilistic surrogate model, typically a Gaussian process, to the mapping from hyperparameter configuration to validation performance, and uses it to propose the next configuration to try by balancing exploration of untested regions against exploitation of promising ones, so good settings are found with far fewer training runs than a grid or random search would need. The hazard is selection bias: the best validation score across many proposed configurations is an optimistically biased estimate of true performance, and in genomics the bias is amplified because sequences in the validation set are often related to training sequences through repeats, paralogues or overlapping regions. The control is to run the entire search on training and validation chromosomes only and to evaluate the single chosen configuration once on held-out test chromosomes, with baselines given a comparable search budget.
 
-**Grading keywords:** surrogate model proposing configurations, sample-efficient (0.75); best-of-many validation score is biased, dependent sequences worsen it (0.5); untouched test chromosomes and equal budget for baselines (0.25).
+**Key points:** surrogate model proposing configurations, sample-efficient; best-of-many validation score is biased, dependent sequences worsen it; untouched test chromosomes and equal budget for baselines.
 
 </details>
 
 **Q7.** Both Basset and DeepSEA appeared in 2015–2016 with multi-task CNNs. State the substantive difference in what they predict and why it matters for variant interpretation.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** DeepSEA predicts nine hundred and nineteen chromatin features spanning transcription-factor binding, histone marks and DNase hypersensitivity across cell types from a one-kilobase window, whereas Basset predicts a single kind of read-out, DNase accessibility, across one hundred and sixty-four cell types from a six-hundred-base-pair window centred on hypersensitive sites. For variant interpretation the difference is one of breadth against focus: DeepSEA tells you which molecular feature a variant perturbs, including which specific factor's binding may be affected, but leaves the analyst to combine hundreds of correlated changes, whereas Basset gives a cleaner, directly comparable cell-type profile of a single interpretable quantity, which makes it straightforward to ask in which tissue a variant acts but silent about the mechanism, since many different factors can open the same site.
+**Answer.** DeepSEA predicts nine hundred and nineteen chromatin features spanning transcription-factor binding, histone marks and DNase hypersensitivity across cell types from a one-kilobase window, whereas Basset predicts a single kind of read-out, DNase accessibility, across one hundred and sixty-four cell types from a six-hundred-base-pair window centred on hypersensitive sites. For variant interpretation the difference is one of breadth against focus: DeepSEA tells you which molecular feature a variant perturbs, including which specific factor's binding may be affected, but leaves the analyst to combine hundreds of correlated changes, whereas Basset gives a cleaner, directly comparable cell-type profile of a single interpretable quantity, which makes it straightforward to ask in which tissue a variant acts but silent about the mechanism, since many different factors can open the same site.
 
-**Grading keywords:** many feature types versus one feature across cell types (0.75); interpretation trade-off, mechanism versus clean cell-type profile (0.75).
+**Key points:** many feature types versus one feature across cell types; interpretation trade-off, mechanism versus clean cell-type profile.
 
 </details>
 
 **Q8.** Basset's learned filters are claimed to recover transcription-factor motifs. Give two reasons such filters can be misleading as biology.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** First, the model is trained on DNase data whose cleavage has a sequence preference of its own, and because Basset contains no explicit bias model, filters can capture the enzyme's preferred cut context rather than a transcription-factor binding site; this is precisely the artefact that ChromBPNet later removes by fitting a frozen bias model on non-peak background. Second, a motif logo recovered from a filter shows what activates a unit, not what the network relies on for its prediction: a filter can match a well-known motif yet contribute little, while important sequence features can be distributed across several filters and deeper layers and therefore never appear as a clean first-layer logo, which is why later work uses contribution-based methods such as DeepLIFT with TF-MoDISco instead. A further caveat is that paralogous factors share motifs, so a matched logo identifies a motif family rather than the specific factor acting in that cell type.
+**Answer.** First, the model is trained on DNase data whose cleavage has a sequence preference of its own, and because Basset contains no explicit bias model, filters can capture the enzyme's preferred cut context rather than a transcription-factor binding site; this is precisely the artefact that ChromBPNet later removes by fitting a frozen bias model on non-peak background. Second, a motif logo recovered from a filter shows what activates a unit, not what the network relies on for its prediction: a filter can match a well-known motif yet contribute little, while important sequence features can be distributed across several filters and deeper layers and therefore never appear as a clean first-layer logo, which is why later work uses contribution-based methods such as DeepLIFT with TF-MoDISco instead. A further caveat is that paralogous factors share motifs, so a matched logo identifies a motif family rather than the specific factor acting in that cell type.
 
-**Grading keywords:** uncorrected enzyme cleavage bias (0.75); activation is not contribution, distributed representations, contribution-based alternatives (0.75); motif families rather than specific factors (0.25).
+**Key points:** uncorrected enzyme cleavage bias; activation is not contribution, distributed representations, contribution-based alternatives; motif families rather than specific factors.
 
 </details>
 
 **Q9.** You must predict, for a new primary cell type with only ATAC-seq available, which of a set of candidate variants will change accessibility. Explain how you would proceed with the models on this site and what you would trust.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Basset itself cannot be applied directly, because it has a fixed set of output cell types and no mechanism for conditioning on a new one, so I would use it only if the new cell type is well represented by one of its existing tasks. The better approach is a model that takes the new cell type's own accessibility as input or that can be fitted to it: ChromBPNet can be trained directly on the new ATAC data and scores variants at base resolution with its bias model removed, which is the most defensible route for local accessibility changes, while EPCOT or UniversalEPI can take the ATAC track as input if a question about downstream expression or contacts is also needed. In interpreting results I would trust the relative ranking of variants within a locus more than absolute effect sizes, I would require that the predicted effect be concentrated on a recognisable motif of a factor expressed in that cell type, and I would check read depth, since ChromBPNet's performance degrades substantially at shallow coverage. Validation would come from allele-specific accessibility in heterozygotes and, for top candidates, a reporter assay or base editing.
+**Answer.** Basset itself cannot be applied directly, because it has a fixed set of output cell types and no mechanism for conditioning on a new one, so I would use it only if the new cell type is well represented by one of its existing tasks. The better approach is a model that takes the new cell type's own accessibility as input or that can be fitted to it: ChromBPNet can be trained directly on the new ATAC data and scores variants at base resolution with its bias model removed, which is the most defensible route for local accessibility changes, while EPCOT or UniversalEPI can take the ATAC track as input if a question about downstream expression or contacts is also needed. In interpreting results I would trust the relative ranking of variants within a locus more than absolute effect sizes, I would require that the predicted effect be concentrated on a recognisable motif of a factor expressed in that cell type, and I would check read depth, since ChromBPNet's performance degrades substantially at shallow coverage. Validation would come from allele-specific accessibility in heterozygotes and, for top candidates, a reporter assay or base editing.
 
-**Grading keywords:** Basset has fixed cell-type outputs, cannot condition on a new one (0.5); train ChromBPNet on the new ATAC, or use ATAC-conditioned models for other questions (0.75); trust within-locus ranking, require motif and expression consistency, check depth, validate allele-specifically (0.75).
+**Key points:** Basset has fixed cell-type outputs, cannot condition on a new one; train ChromBPNet on the new ATAC, or use ATAC-conditioned models for other questions; trust within-locus ranking, require motif and expression consistency, check depth, validate allele-specifically.
 
 </details>

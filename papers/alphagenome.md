@@ -58,7 +58,7 @@
 
 **(2) The output modality determines what the model can be asked.** Basenji and Enformer predict coverage-like chromatin tracks and CAGE, so they can be asked about accessibility and transcription initiation. Borzoi predicts RNA-seq coverage, and that single change makes **splicing and polyadenylation** askable, because those are visible as the shape of coverage along a transcript. AlphaGenome adds splice-site classification and contact maps explicitly. **The lesson generalises: what a model can answer is set by what it was trained to emit, not by how large it is.**
 
-**(3) Architectural changes track one constraint each.** Dilated convolutions, attention, U-Net skips and state-space blocks ([Cerberus](papers/cerberus.md)'s Hydra, [Caduceus](papers/dna-language-models.md)'s Mamba) are four answers to the same question — how to relate distant positions affordably — and each was adopted when the previous answer hit its ceiling. **Being able to name the constraint each one solves is worth more in an exam than remembering which year each appeared.**
+**(3) Architectural changes track one constraint each.** Dilated convolutions, attention, U-Net skips and state-space blocks ([Cerberus](papers/cerberus.md)'s Hydra, [Caduceus](papers/dna-language-models.md)'s Mamba) are four answers to the same question — how to relate distant positions affordably — and each was adopted when the previous answer hit its ceiling. **Being able to name the constraint each one solves matters more than remembering which year each appeared.**
 
 ⚠️ **And the one thing the table does not show: whether the context is used.** Nominal receptive field is a capacity claim. [Karollus and colleagues](papers/karollus-enhancers.md) showed that Enformer's explained variance came largely from promoter-proximal sequence, with no systematic distance decay for distal eQTLs — so a model can have 1 Mb of nominal context and behave like a 10 kb model. **Every row of the "input" column should be read as an upper bound, not a description of behaviour**, and this is the single most useful critical point to make about the whole line.
 
@@ -298,7 +298,7 @@ The same "%" means very different things depending on the metric's floor and cei
 
 **8.7 Ablations — the part that carries the architectural claim.** The paper ablates **sequence length**, **output resolution** and **distillation**. These matter more than the headline bars, because they are what separate "this architecture works" from "this model had more data". Shortening the input tests whether the 1 Mb context is used; coarsening the output tests whether base resolution contributes beyond the binned prediction; removing distillation tests whether the student's robustness on variant scoring comes from the ensemble rather than from scale.
 
-⚖️ **What to ask of the length ablation specifically.** Karollus and colleagues showed for Enformer that a model's *nominal* receptive field is not the context it actually uses — most of its explained variance came from the promoter-proximal region, with no systematic distance decay for distal eQTLs. Any claim that 1 Mb of context is being exploited therefore needs a distance-resolved ablation (replace sequence at increasing distances with dinucleotide-preserving shuffles and measure the response profile), not merely a comparison of two window sizes. This is the single most useful critical question to put to AlphaGenome in an exam.
+⚖️ **What to ask of the length ablation specifically.** Karollus and colleagues showed for Enformer that a model's *nominal* receptive field is not the context it actually uses — most of its explained variance came from the promoter-proximal region, with no systematic distance decay for distal eQTLs. Any claim that 1 Mb of context is being exploited therefore needs a distance-resolved ablation (replace sequence at increasing distances with dinucleotide-preserving shuffles and measure the response profile), not merely a comparison of two window sizes. This is the single most useful critical question to put to AlphaGenome.
 
 ---
 
@@ -336,40 +336,40 @@ The same "%" means very different things depending on the metric's floor and cei
 
 ---
 
-## Part 3: Practice Exam (22 points)
+## Part 3: Self-test questions
 
 *Suggested time: 60 minutes. Show calculations.*
 
-### Question 1: Context vs resolution (3 points)
+### Question 1: Context vs resolution
 
-(a) Explain the context-vs-resolution trade-off faced by Enformer and Borzoi. Give each model's input length and output bin size. **(1.5 pts)**
-(b) How does AlphaGenome escape this trade-off architecturally? Name the two components responsible. **(1.5 pts)**
+(a) Explain the context-vs-resolution trade-off faced by Enformer and Borzoi. Give each model's input length and output bin size.
+(b) How does AlphaGenome escape this trade-off architecturally? Name the two components responsible.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Attention cost grows as $O(N^2)$ in tokens, so long inputs must be binned. Coarse bins blur base-level features such as splice sites and TF footprints. Enformer uses about 196 kb input with 128 bp output bins. Borzoi uses about 524 kb input with 32 bp bins. Local models (SpliceAI, ChromBPNet) reach 1 bp but see only about 10 kb.
+**Answer.** **(a)** Attention cost grows as $O(N^2)$ in tokens, so long inputs must be binned. Coarse bins blur base-level features such as splice sites and TF footprints. Enformer uses about 196 kb input with 128 bp output bins. Borzoi uses about 524 kb input with 32 bp bins. Local models (SpliceAI, ChromBPNet) reach 1 bp but see only about 10 kb.
 
 **(b)** Attention runs only at 128 bp (8,192 tokens). A **convolutional decoder with U-Net skip connections** upsamples back to 1 bp and reinjects the encoder's high-resolution features. A pairwise branch at 2,048 bp handles contacts.
 
-**Grading**
+**Key points**
 
-- (a) 0.5: identifies quadratic cost / binning as the cause. 0.5: names a consequence (blurred fine-scale features). 0.5: gives both lengths and bin sizes (lose 0.25 per wrong number).
-- (b) 0.75: attention at a coarse level. 0.75: decoder with skip connections restores 1 bp. "Bigger GPU" alone = 0.
+- (a) identifies quadratic cost / binning as the cause. names a consequence (blurred fine-scale features). gives both lengths and bin sizes.
+- (b) attention at a coarse level. decoder with skip connections restores 1 bp. A bigger GPU alone is not an answer.
 
 </details>
 
-### Question 2: Inputs, shapes and architecture (4 points)
+### Question 2: Inputs, shapes and architecture
 
-(a) State the input tensor shape and why $L = 1{,}048{,}576$ is a convenient length. **(1 pt)**
-(b) Compute the number of tokens entering the Transformer and the size of the contact map. **(1 pt)**
-(c) By what factor does attending at 128 bp reduce the number of attention pairs compared with 1 bp? **(1 pt)**
-(d) Why use separate modality- and organism-specific heads on a shared trunk? Give one advantage and one drawback. **(1 pt)**
+(a) State the input tensor shape and why $L = 1{,}048{,}576$ is a convenient length.
+(b) Compute the number of tokens entering the Transformer and the size of the contact map.
+(c) By what factor does attending at 128 bp reduce the number of attention pairs compared with 1 bp?
+(d) Why use separate modality- and organism-specific heads on a shared trunk? Give one advantage and one drawback.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** $X\in\{0,1\}^{1{,}048{,}576\times4}$ (one-hot A/C/G/T) plus organism ID. $L=2^{20}$ divides cleanly through 7 halvings (128 bp) and further pooling (2,048 bp).
+**Answer.** **(a)** $X\in\{0,1\}^{1{,}048{,}576\times4}$ (one-hot A/C/G/T) plus organism ID. $L=2^{20}$ divides cleanly through 7 halvings (128 bp) and further pooling (2,048 bp).
 
 **(b)** $2^{20}/128 = 8{,}192$ tokens. $2^{20}/2{,}048 = 512$, so the contact map is $512\times512 = 262{,}144$ entries.
 
@@ -377,46 +377,46 @@ The same "%" means very different things depending on the metric's floor and cei
 
 **(d)** The advantage is multi-task learning: a single shared trunk is trained on all modalities and both species at once, so the modalities act as mutual regularisers and the trunk learns representations that generalise, while each head can keep the scale and noise model appropriate to its own assay. The drawback is that the set of output tracks is fixed by the heads, so a new assay or a new cell type requires training or fine-tuning an additional head, and it is also possible for modalities to interfere with one another through negative transfer.
 
-**Grading:** 1 point each. (a) 0.5 shape, 0.5 reason. (b) 0.5 each number. (c) full marks for 16,384 or $128^2$; 0.5 for correct setup with an arithmetic slip. (d) 0.5 advantage, 0.5 drawback.
+**Key points:** 1 point each. (a) 0.5 shape, 0.5 reason. (b) 0.5 each number. (c) full marks for 16,384 or $128^2$; 0.5 for correct setup with an arithmetic slip. (d) 0.5 advantage, 0.5 drawback.
 
 </details>
 
-### Question 3: Training and distillation (4 points)
+### Question 3: Training and distillation
 
-(a) Describe the two training stages. **(1 pt)**
-(b) Explain why distillation particularly benefits *variant-effect* prediction. Use the expression $\Delta = f(x_\text{alt}) - f(x_\text{ref})$. **(2 pts)**
-(c) Give one risk or limitation of distillation. **(1 pt)**
+(a) Describe the two training stages.
+(b) Explain why distillation particularly benefits *variant-effect* prediction. Use the expression $\Delta = f(x_\text{alt}) - f(x_\text{ref})$.
+(c) Give one risk or limitation of distillation.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** (1) Pre-training: fold-specific "teacher" models are trained on experimental tracks from human and mouse, with all modalities jointly. (2) Distillation: one student learns to reproduce the teacher ensemble's predictions, including on augmented and mutated sequences that have no experimental labels.
+**Answer.** **(a)** (1) Pre-training: fold-specific "teacher" models are trained on experimental tracks from human and mouse, with all modalities jointly. (2) Distillation: one student learns to reproduce the teacher ensemble's predictions, including on augmented and mutated sequences that have no experimental labels.
 
 **(b)** $\Delta$ is a small difference between two near-identical inputs, so model noise is a large fraction of it. Ensembling averages out independent model noise (variance ≈ $1/K$). The student gives ensemble quality in **one** pass ($K\times$ cheaper). Because it is trained on perturbed sequences, it learns smooth, consistent behaviour in the neighbourhood of reference sequences, which is exactly where $x_\text{alt}$ lies.
 
 **(c)** The student can only reproduce what the ensemble already represents, so it inherits the teachers' systematic biases and cannot exceed their knowledge. Because distillation makes the student agree with the ensemble everywhere, including where the ensemble is confidently wrong, errors become smooth and consistent rather than visibly noisy, which can make them harder to detect. Distillation also adds a second training stage and its own compute cost, and agreement among teachers is not evidence of correctness.
 
-**Grading**
+**Key points**
 
-- (a) 0.5 per stage.
-- (b) 1.0: noise in small differences / variance reduction. 0.5: single-pass efficiency. 0.5: mutated-sequence training matches the inference distribution.
-- (c) 1.0 for any valid, explained risk.
+- (a) names each stage of the pipeline.
+- (b) noise in small differences / variance reduction. single-pass efficiency. mutated-sequence training matches the inference distribution.
+- (c) any valid, explained risk.
 
 </details>
 
-### Question 4: Variant scoring computation (4 points)
+### Question 4: Variant scoring computation
 
 A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's exons is 320 (ref) and 80 (alt). Use pseudocount $\epsilon = 0$.
 
-(a) Compute the log2 fold change and interpret it. **(1.5 pts)**
-(b) For a *causality* benchmark (is this eQTL causal?) versus a *direction* benchmark, which form of the score would you use, and why? **(1 pt)**
-(c) Why is a pseudocount usually added, and what bias does it introduce? **(1 pt)**
-(d) Why is quantile normalisation of scores across tracks useful? **(0.5 pts)**
+(a) Compute the log2 fold change and interpret it.
+(b) For a *causality* benchmark (is this eQTL causal?) versus a *direction* benchmark, which form of the score would you use, and why?
+(c) Why is a pseudocount usually added, and what bias does it introduce?
+(d) Why is quantile normalisation of scores across tracks useful?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** $\text{LFC}=\log_2(80/320)=\log_2(0.25) = -2$. The alt allele is predicted to reduce G's expression 4-fold (a strong down-regulating effect).
+**Answer.** **(a)** $\text{LFC}=\log_2(80/320)=\log_2(0.25) = -2$. The alt allele is predicted to reduce G's expression 4-fold (a strong down-regulating effect).
 
 **(b)** Causality uses the unsigned score $\lvert\text{LFC}\rvert$ (any functional effect counts). Direction uses the signed LFC, compared against the sign of the observed eQTL effect.
 
@@ -424,115 +424,115 @@ A variant lies in an exon of gene G. Summed predicted RNA-seq coverage over G's 
 
 **(d)** Raw $\Delta$s have different scales per assay and track. Converting each to a quantile against a background of (for example common) variants makes scores comparable and interpretable ("top 1% effect").
 
-**Grading:** (a) 1.0 correct value, 0.5 interpretation (fold and direction). (b) 0.5 per correct pairing with reason. (c) 0.5 purpose, 0.5 bias. (d) 0.5.
+**Key points:** (a) 1.0 correct value, 0.5 interpretation (fold and direction). (b) 0.5 per correct pairing with reason. (c) 0.5 purpose, 0.5 bias. (d) 0.5.
 
 </details>
 
-### Question 5: Metrics and where they mislead (4 points)
+### Question 5: Metrics and where they mislead
 
-(a) A causal-eQTL benchmark has 0.5% positives. Model A has AUROC 0.88 and AUPRC 0.06. Is Model A good? Discuss. **(1.5 pts)**
-(b) Define *recall at sign accuracy* and explain why it can be more useful than plain sign accuracy. **(1 pt)**
-(c) Model X improves Pearson from 0.90 to 0.92 (+2.2%), while Model Y improves AUROC from 0.55 to 0.60 (+9.1%). Which improvement is larger? Argue with an appropriate reformulation. **(1.5 pts)**
+(a) A causal-eQTL benchmark has 0.5% positives. Model A has AUROC 0.88 and AUPRC 0.06. Is Model A good? Discuss.
+(b) Define *recall at sign accuracy* and explain why it can be more useful than plain sign accuracy.
+(c) Model X improves Pearson from 0.90 to 0.92 (+2.2%), while Model Y improves AUROC from 0.55 to 0.60 (+9.1%). Which improvement is larger? Argue with an appropriate reformulation.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** The AUPRC random baseline equals prevalence (0.005), so 0.06 is about 12× random. That is a real signal, but it still means about 94% false positives at typical operating points. AUROC 0.88 looks excellent only because the huge negative set makes FPR small. Conclusion: useful for *ranking or prioritisation*, not for confident individual calls. Report both metrics and the prevalence.
+**Answer.** **(a)** The AUPRC random baseline equals prevalence (0.005), so 0.06 is about 12× random. That is a real signal, but it still means about 94% false positives at typical operating points. AUROC 0.88 looks excellent only because the huge negative set makes FPR small. Conclusion: useful for *ranking or prioritisation*, not for confident individual calls. Report both metrics and the prevalence.
 
 **(b)** Sort variants by $\lvert\hat\Delta\rvert$. Recall at sign accuracy is the largest fraction of variants you can call while keeping sign accuracy ≥ a target (for example 80%). It is better because plain sign accuracy over *all* variants is dragged to about 50% by tiny effects. This metric captures the useful operating point: how many direction calls you can trust.
 
 **(c)** In relative-error terms, X's error $1-r$ falls 0.10 → 0.08 (−20%). Y's above-chance AUROC goes 0.05 → 0.10 (+100%), from a weak base. Neither "%" is directly comparable. The better answer reformulates (error reduction or improvement above chance), adds CIs, and notes that each metric's floor and ceiling distorts relative improvement.
 
-**Grading**
+**Key points**
 
-- (a) 0.5: prevalence baseline. 0.5: AUROC inflation with imbalance. 0.5: nuanced conclusion.
-- (b) 0.5 definition, 0.5 why better.
-- (c) 1.0 for a valid reformulation with numbers. 0.5 for noting relative % is misleading.
+- (a) prevalence baseline. AUROC inflation with imbalance. nuanced conclusion.
+- (b) defines the metric and explains why it is preferable.
+- (c) a valid reformulation with numbers. noting relative % is misleading.
 
 </details>
 
-### Question 6: Limitations and improvements (3 points)
+### Question 6: Limitations and improvements
 
-(a) Name two limitations of AlphaGenome and propose a concrete fix for each. **(2 pts)**
-(b) Propose one change that would make the benchmark comparison against Borzoi and Enformer fairer. **(1 pt)**
+(a) Name two limitations of AlphaGenome and propose a concrete fix for each.
+(b) Propose one change that would make the benchmark comparison against Borzoi and Enformer fairer.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** One limitation is that the model is trained only on observational data, so its predictions describe statistical associations between sequence and molecular measurements rather than causal effects; this could be addressed by evaluating and fine-tuning the model on interventional data such as CRISPRi enhancer screens and massively parallel reporter assays, which change sequence while holding the rest of the context fixed. A second limitation is that the model can only predict cell types for which training tracks exist and has no native single-cell conditioning, so rare or disease-specific states are inaccessible; this could be addressed by conditioning the model on a cell-state embedding in the manner of scooby and training on single-cell atlases, then evaluating on single-cell eQTLs. Other acceptable pairs include the 1 Mb window and weak effects beyond 100 kb, addressed by longer context through sparse attention or state-space layers together with distal-enhancer CRISPRi benchmarks; poor calibration, addressed by isotonic or temperature calibration on held-out QTLs and by reporting uncertainty; compute cost, addressed by quantisation and caching reference activations; and the lack of validation on personal genomes, addressed by training and testing on individuals with matched genotype and expression data.
+**Answer.** **(a)** One limitation is that the model is trained only on observational data, so its predictions describe statistical associations between sequence and molecular measurements rather than causal effects; this could be addressed by evaluating and fine-tuning the model on interventional data such as CRISPRi enhancer screens and massively parallel reporter assays, which change sequence while holding the rest of the context fixed. A second limitation is that the model can only predict cell types for which training tracks exist and has no native single-cell conditioning, so rare or disease-specific states are inaccessible; this could be addressed by conditioning the model on a cell-state embedding in the manner of scooby and training on single-cell atlases, then evaluating on single-cell eQTLs. Other acceptable pairs include the 1 Mb window and weak effects beyond 100 kb, addressed by longer context through sparse attention or state-space layers together with distal-enhancer CRISPRi benchmarks; poor calibration, addressed by isotonic or temperature calibration on held-out QTLs and by reporting uncertainty; compute cost, addressed by quantisation and caching reference activations; and the lack of validation on personal genomes, addressed by training and testing on individuals with matched genotype and expression data.
 
 **(b)** The comparison would be fairer if every model were evaluated on identical held-out chromosomes or folds, with the baselines retrained on the same data and splits rather than used as published, so that differences in training data cannot be mistaken for differences in method. Further improvements would be to remove leakage by excluding variants that fall inside any model's training intervals and by accounting for shared GTEx samples, to evaluate all models at a matched resolution and context length, to deduplicate variant sets by linkage disequilibrium and by gene so that correlated variants do not inflate apparent performance, to report bootstrap confidence intervals with paired statistical tests, and to compare against a single fixed baseline rather than the best-performing model per task, since the latter changes the reference point from row to row.
 
-**Grading:** (a) 0.5 per limitation, 0.5 per matching concrete fix (vague fixes like "more data" = 0.25). (b) 1.0 for a specific, justified change.
+**Key points:** (a) 0.5 per limitation, 0.5 per matching concrete fix (vague fixes like "more data" = 0.25). (b) 1.0 for a specific, justified change.
 
 </details>
 
-### Question 7: Knowledge distillation in depth (4 points)
+### Question 7: Knowledge distillation in depth
 
-(a) Explain why the student can be trained on sequences that have no experimental measurement. **(1.5 pts)**
-(b) Why does training on mutated sequences specifically help variant-effect prediction? **(1.5 pts)**
-(c) Give one way distillation could make the model confidently wrong. **(1 pt)**
+(a) Explain why the student can be trained on sequences that have no experimental measurement.
+(b) Why does training on mutated sequences specifically help variant-effect prediction?
+(c) Give one way distillation could make the model confidently wrong.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** During distillation the training targets are no longer experimental measurements but the predictions of the teacher ensemble, and a teacher can be evaluated on any sequence whatsoever. The supply of labelled training data is therefore no longer limited to genomic regions where assays were performed, and the student can be trained on shifted, reverse-complemented, perturbed and otherwise synthetic sequences for which no measurement exists or could exist.
+**Answer.** **(a)** During distillation the training targets are no longer experimental measurements but the predictions of the teacher ensemble, and a teacher can be evaluated on any sequence whatsoever. The supply of labelled training data is therefore no longer limited to genomic regions where assays were performed, and the student can be trained on shifted, reverse-complemented, perturbed and otherwise synthetic sequences for which no measurement exists or could exist.
 
 **(b)** Variant-effect prediction asks for the difference between the predictions for two sequences that differ at a single position, so what matters is the model's behaviour in the immediate neighbourhood of a reference sequence rather than its accuracy at the reference itself. Training on deliberately mutated sequences places training examples exactly in that neighbourhood, so the student learns a smooth and consistent response to small sequence changes instead of extrapolating there, and the inference distribution matches the training distribution.
 
 **(c)** Because the student is trained to agree with the ensemble everywhere, including wherever the ensemble is systematically mistaken, its errors become smooth, confident and consistent rather than noisy and visibly uncertain, so disagreement between replicates can no longer be used as a warning signal and a shared bias of the teachers is reproduced faithfully.
 
-**Grading**
+**Key points**
 
-- (a) 1.0: targets come from teachers, not measurements. 0.5: therefore any sequence can be labelled.
-- (b) 1.0: effects are local differences, so the neighbourhood of the reference is what matters. 0.5: training and inference distributions match.
-- (c) 1.0 for identifying the loss of ensemble disagreement as a warning signal, or an equivalent explanation of confident shared bias.
+- (a) targets come from teachers, not measurements. therefore any sequence can be labelled.
+- (b) effects are local differences, so the neighbourhood of the reference is what matters. training and inference distributions match.
+- (c) identifying the loss of ensemble disagreement as a warning signal, or an equivalent explanation of confident shared bias.
 
 </details>
 
-### Question 8: Reading the benchmark table (4 points)
+### Question 8: Reading the benchmark table
 
 The model card reports eQTL direction with Spearman r = 0.49 for AlphaGenome against Borzoi, stated as +25.5%.
 
-(a) What was Borzoi's value, and show the calculation. **(1 pt)**
-(b) A different row reports CAGE at 128 bp as slightly *negative* against Enformer. How should that be interpreted? **(1.5 pts)**
-(c) Each row compares against a different "best external model". What problem does that create, and what would you report instead? **(1.5 pts)**
+(a) What was Borzoi's value, and show the calculation.
+(b) A different row reports CAGE at 128 bp as slightly *negative* against Enformer. How should that be interpreted?
+(c) Each row compares against a different "best external model". What problem does that create, and what would you report instead?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Relative improvement is the new value minus the baseline, divided by the baseline. Writing the baseline as b, we have (0.49 − b)/b = 0.255, so b = 0.49/1.255 ≈ 0.39. Borzoi's Spearman correlation was therefore about 0.39.
+**Answer.** **(a)** Relative improvement is the new value minus the baseline, divided by the baseline. Writing the baseline as b, we have (0.49 − b)/b = 0.255, so b = 0.49/1.255 ≈ 0.39. Borzoi's Spearman correlation was therefore about 0.39.
 
 **(b)** It means that on that specific task and resolution the specialist predecessor remains slightly better, and the honest reading is that a generalist trained across eleven modalities pays a small tax on individual tasks that a predecessor was optimised for. It should not be hidden: a model claiming to unify modalities is credible precisely because it reports where unification costs something, and a reader should check whether the deficit is larger than the variation between training replicates before treating it as meaningful.
 
 **(c)** Comparing each row against whichever external model happens to be best for that task means the reference point changes from row to row, so the percentages are not commensurable and cannot be averaged, and the comparison is also biased because the best-of-several baselines is itself an optimistic selection. I would instead report absolute metric values for every model on every task in a full matrix, with confidence intervals from bootstrapping and paired tests on the same evaluation examples, and additionally report improvement relative to one fixed, pre-specified baseline so that the numbers can be compared across rows.
 
-**Grading**
+**Key points**
 
-- (a) 0.5 for the correct formula, 0.5 for ≈0.39.
-- (b) 0.75: generalist tax on a specialist's task. 0.75: should be reported, and compared against replicate variation.
-- (c) 0.75: shifting reference point, non-commensurable and optimistically selected. 0.75: full matrix of absolute values with CIs, paired tests and one fixed baseline.
+- (a) gives the correct formula and the value ≈0.39.
+- (b) generalist tax on a specialist's task. should be reported, and compared against replicate variation.
+- (c) shifting reference point, non-commensurable and optimistically selected. full matrix of absolute values with CIs, paired tests and one fixed baseline.
 
 </details>
 
-### Question 9: Designing the missing experiment (4 points)
+### Question 9: Designing the missing experiment
 
 AlphaGenome lists lack of single-cell conditioning and difficulty with effects beyond 100 kb among its limitations.
 
-(a) Describe concretely how you would add single-cell conditioning, naming an existing model that does this. **(2 pts)**
-(b) Design an evaluation that would reveal whether a longer-context model genuinely uses distal sequence. **(2 pts)**
+(a) Describe concretely how you would add single-cell conditioning, naming an existing model that does this.
+(b) Design an evaluation that would reveal whether a longer-context model genuinely uses distal sequence.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** I would add a conditioning input that places each prediction in a cell state, following scooby: take a precomputed single-cell embedding of the target dataset, pass a cell's coordinates in that embedding to a decoder that sits on top of the shared sequence trunk, and fine-tune the trunk with low-rank adapters so that the pretrained bulk representation is retained while being adapted to sparse single-cell targets. Training targets would be single-cell RNA coverage and ATAC insertions rather than bulk tracks, and the genomic splits would be inherited from pretraining so that no region leaks. Conditioning on a continuous embedding rather than on discrete cell-type labels is important because it allows queries for intermediate states and for cells whose type was never annotated.
+**Answer.** **(a)** I would add a conditioning input that places each prediction in a cell state, following scooby: take a precomputed single-cell embedding of the target dataset, pass a cell's coordinates in that embedding to a decoder that sits on top of the shared sequence trunk, and fine-tune the trunk with low-rank adapters so that the pretrained bulk representation is retained while being adapted to sparse single-cell targets. Training targets would be single-cell RNA coverage and ATAC insertions rather than bulk tracks, and the genomic splits would be inherited from pretraining so that no region leaks. Conditioning on a continuous embedding rather than on discrete cell-type labels is important because it allows queries for intermediate states and for cells whose type was never annotated.
 
 **(b)** The evaluation must distinguish nominal receptive field from effective use, which means intervening at distance rather than correlating. I would take enhancer–gene pairs validated by CRISPR interference, stratify them by genomic distance, and compare the model's predicted effect of deleting or shuffling each enhancer in silico against the measured effect, computing the correlation within each distance stratum rather than pooling, since pooling lets proximal pairs carry the result. In parallel I would measure how much of the prediction's variance survives when the distal portion of the input is replaced by shuffled sequence, as Karollus and colleagues did, and I would include a promoter-only control model, so that any claimed benefit of long context must exceed what a promoter-only model achieves. The decisive outcome is whether, for pairs beyond one hundred kilobases, predicted and measured effects correlate at all once the proximal contribution is removed.
 
-**Grading**
+**Key points**
 
-- (a) 1.0: cell embedding conditioning on a decoder, scooby named. 0.5: parameter-efficient fine-tuning and single-cell targets. 0.5: continuous embedding rather than labels, splits preserved.
-- (b) 0.75: distance-stratified comparison with perturbation data, within-stratum correlation. 0.75: shuffling the distal input to measure variance contribution. 0.5: promoter-only control and the explicit decisive outcome.
+- (a) cell embedding conditioning on a decoder, scooby named. parameter-efficient fine-tuning and single-cell targets. continuous embedding rather than labels, splits preserved.
+- (b) distance-stratified comparison with perturbation data, within-stratum correlation. shuffling the distal input to measure variance contribution. promoter-only control and the explicit decisive outcome.
 
 </details>
 
@@ -540,79 +540,79 @@ AlphaGenome lists lack of single-cell conditioning and difficulty with effects b
 
 ---
 
-### Question 10: The lineage (4 points)
+### Question 10: The lineage
 
-(a) Name the four architectural answers to the "relate distant positions affordably" problem and the model that introduced each. **(1.5 pts)**
-(b) Why is AlphaGenome described as *escaping* the context-resolution trade-off rather than winning it? **(1.5 pts)**
-(c) Borzoi's key change was its output, not its architecture. Explain what that bought. **(1 pt)**
+(a) Name the four architectural answers to the "relate distant positions affordably" problem and the model that introduced each.
+(b) Why is AlphaGenome described as *escaping* the context-resolution trade-off rather than winning it?
+(c) Borzoi's key change was its output, not its architecture. Explain what that bought.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Dilated convolutions, introduced by Basenji in 2018, which make the receptive field grow exponentially with depth so that long context becomes affordable; attention, introduced by Enformer in 2021, which relates distant positions directly rather than through a chain of convolutions; U-Net skip connections, used by Borzoi and made central by AlphaGenome, which carry fine-scale encoder features past the coarse pathway; and state-space or structured-convolution blocks, namely the Hydra blocks of Cerberus and the Mamba layers of Caduceus, which restore linear rather than quadratic scaling in sequence length. Each was adopted when the previous answer reached its ceiling.
+**Answer.** **(a)** Dilated convolutions, introduced by Basenji in 2018, which make the receptive field grow exponentially with depth so that long context becomes affordable; attention, introduced by Enformer in 2021, which relates distant positions directly rather than through a chain of convolutions; U-Net skip connections, used by Borzoi and made central by AlphaGenome, which carry fine-scale encoder features past the coarse pathway; and state-space or structured-convolution blocks, namely the Hydra blocks of Cerberus and the Mamba layers of Caduceus, which restore linear rather than quadratic scaling in sequence length. Each was adopted when the previous answer reached its ceiling.
 
 **(b)** Because the two requirements are met at different places in the network rather than being balanced against each other. Every model from Basenji to Borzoi bought context by coarsening its output, since attention cost and memory scale with the number of tokens, so longer inputs forced larger bins. AlphaGenome instead runs attention at 128 bp, which is 8,192 tokens over a megabase and therefore affordable, and then uses a convolutional decoder with skip connections to upsample back to 1 bp, reinjecting the high-resolution features that the coarse pathway discarded. Nothing is traded away: attention gets its coarse tokens and the output gets its base resolution, because they happen in different components.
 
 **(c)** Predicting RNA-seq coverage rather than chromatin tracks or CAGE makes splicing and polyadenylation askable, because those processes are visible as the shape of coverage along a transcript — exon-level steps for splicing, three-prime-end position for polyadenylation — whereas an accessibility or initiation track contains no information about them. The general lesson is that what a model can be asked is set by what it was trained to emit rather than by how large it is.
 
-**Grading**
-- (a) 0.375 each for dilated convolutions/Basenji, attention/Enformer, U-Net skips/Borzoi–AlphaGenome, SSM blocks/Cerberus–Caduceus.
-- (b) 0.75: identifies that attention runs coarse and the decoder restores resolution, so the requirements are met in different components. 0.75: explains why earlier models had to trade, namely that cost scales with token count.
-- (c) 0.5: RNA-seq coverage makes splicing and polyadenylation visible as coverage shape. 0.5: states the general lesson about output modality determining answerable questions.
+**Key points**
+- (a) dilated convolutions/Basenji, attention/Enformer, U-Net skips/Borzoi–AlphaGenome, SSM blocks/Cerberus–Caduceus.
+- (b) identifies that attention runs coarse and the decoder restores resolution, so the requirements are met in different components. explains why earlier models had to trade, namely that cost scales with token count.
+- (c) RNA-seq coverage makes splicing and polyadenylation visible as coverage shape. states the general lesson about output modality determining answerable questions.
 
 </details>
 
-### Question 11: What the lineage table does not show (3 points)
+### Question 11: What the lineage table does not show
 
-(a) Why should the "input length" column be read as an upper bound? **(1.5 pts)**
-(b) Design the experiment that would test whether AlphaGenome uses its megabase. **(1.5 pts)**
+(a) Why should the "input length" column be read as an upper bound?
+(b) Design the experiment that would test whether AlphaGenome uses its megabase.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Because nominal receptive field is a statement about what the architecture *can* see, not about what the trained model actually uses. Karollus and colleagues demonstrated for Enformer that most of its explained variance came from promoter-proximal sequence and that there was no systematic distance decay for distal expression quantitative trait loci, which is the signature of a model that is not exploiting its long range. A model can therefore possess a megabase of nominal context and behave substantially like a ten-kilobase model, so every entry in the input column is an upper bound on behaviour rather than a description of it.
+**Answer.** **(a)** Because nominal receptive field is a statement about what the architecture *can* see, not about what the trained model actually uses. Karollus and colleagues demonstrated for Enformer that most of its explained variance came from promoter-proximal sequence and that there was no systematic distance decay for distal expression quantitative trait loci, which is the signature of a model that is not exploiting its long range. A model can therefore possess a megabase of nominal context and behave substantially like a ten-kilobase model, so every entry in the input column is an upper bound on behaviour rather than a description of it.
 
 **(b)** A distance-resolved ablation. Take a set of loci with measured read-outs, and replace the input sequence at increasing distances from the transcription start site with dinucleotide-preserving shuffles, which destroy motif content while leaving base composition and local statistics intact so that the perturbation is not detectable as a composition shift. Measure how much the prediction changes as a function of the distance of the shuffled window, producing a response profile rather than a single number. A model genuinely using distal sequence will show a response that decays gradually over hundreds of kilobases; a model that is not will show a response confined to the first few kilobases regardless of its nominal window. Report the profile for several modalities separately, since splicing predictions should be local while enhancer-driven expression should not, and compare against an interventional anchor such as CRISPR interference effect sizes stratified by distance, since the question is ultimately whether distal regulation is captured.
 
-**Grading**
-- (a) 0.75: distinguishes nominal capacity from used context. 0.75: cites the Karollus finding, promoter-proximal variance and no distance decay for distal eQTLs.
-- (b) 0.5: shuffle sequence at increasing distances, dinucleotide-preserving. 0.5: measure a response profile, not a single comparison, and state the expected contrast. 0.5: stratify by modality and anchor against distance-stratified CRISPRi.
+**Key points**
+- (a) distinguishes nominal capacity from used context. cites the Karollus finding, promoter-proximal variance and no distance decay for distal eQTLs.
+- (b) shuffle sequence at increasing distances, dinucleotide-preserving. measure a response profile, not a single comparison, and state the expected contrast. stratify by modality and anchor against distance-stratified CRISPRi.
 
 </details>
 
-### Question 12: Generalist versus specialist (3 points)
+### Question 12: Generalist versus specialist
 
-(a) AlphaGenome is benchmarked against a *different* baseline for each modality. Why is that the right design, and what does it prevent you from doing? **(1.5 pts)**
-(b) A few comparisons are slightly negative. Why is that the expected signature of a generalist rather than a failure? **(1.5 pts)**
+(a) AlphaGenome is benchmarked against a *different* baseline for each modality. Why is that the right design, and what does it prevent you from doing?
+(b) A few comparisons are slightly negative. Why is that the expected signature of a generalist rather than a failure?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** It is right because the question a unified model must answer is whether it matches the best available specialist on each task, not whether it beats some single global competitor, so each modality is compared against the strongest model for that modality: Borzoi for RNA-seq coverage, Enformer for CAGE, ChromBPNet for base-resolution accessibility profiles, DeltaSplice or Pangolin for splicing, and Orca for contacts. What it prevents is aggregation: because every bar has a different baseline, the reported percentages are not on a common scale and cannot be averaged into a single headline figure, and any summary statistic across modalities would be meaningless. The honest presentation is therefore a count, namely that AlphaGenome matched or beat the best external model in twenty-two of twenty-four track evaluations and twenty-five of twenty-six variant-effect evaluations.
+**Answer.** **(a)** It is right because the question a unified model must answer is whether it matches the best available specialist on each task, not whether it beats some single global competitor, so each modality is compared against the strongest model for that modality: Borzoi for RNA-seq coverage, Enformer for CAGE, ChromBPNet for base-resolution accessibility profiles, DeltaSplice or Pangolin for splicing, and Orca for contacts. What it prevents is aggregation: because every bar has a different baseline, the reported percentages are not on a common scale and cannot be averaged into a single headline figure, and any summary statistic across modalities would be meaningless. The honest presentation is therefore a count, namely that AlphaGenome matched or beat the best external model in twenty-two of twenty-four track evaluations and twenty-five of twenty-six variant-effect evaluations.
 
 **(b)** Because a specialist is tuned for one read-out and can exploit assumptions specific to it, whereas a generalist shares capacity and representations across eleven modalities, so small losses in individual niches are the price of breadth. The reported negatives, CAGE at 128 bp against Enformer and MFASS against Pangolin, are exactly that pattern: parity almost everywhere with occasional small deficits where a dedicated model is optimised. Reporting them is a mark of honesty rather than weakness, and the correct reading is that the generalist's value lies in answering many questions with one model and one set of variant scores, which a collection of specialists cannot do coherently because their scores are not comparable to one another.
 
-**Grading**
-- (a) 0.75: the right question for a unified model is per-task parity with the best specialist, naming at least three baselines. 0.75: percentages are not on a common scale and cannot be averaged, so a count is the honest summary.
-- (b) 0.75: specialists are tuned and can exploit task-specific assumptions while a generalist shares capacity. 0.75: names the specific negatives and reads them as the expected signature, with the coherence argument for a single model.
+**Key points**
+- (a) the right question for a unified model is per-task parity with the best specialist, naming at least three baselines. percentages are not on a common scale and cannot be averaged, so a count is the honest summary.
+- (b) specialists are tuned and can exploit task-specific assumptions while a generalist shares capacity. names the specific negatives and reads them as the expected signature, with the coherence argument for a single model.
 
 </details>
 
-### Question 13: Where AlphaGenome sits now (3 points)
+### Question 13: Where AlphaGenome sits now
 
-(a) What limitation of AlphaGenome does AlphaGenome 2 address, and how? **(1.5 pts)**
-(b) Name two 2026 results that bear on whether this line has solved distal regulation. **(1.5 pts)**
+(a) What limitation of AlphaGenome does AlphaGenome 2 address, and how?
+(b) Name two 2026 results that bear on whether this line has solved distal regulation.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** The fixed output vocabulary. AlphaGenome has a set of output heads corresponding to the cell types and assays present in its training data, so a cell type absent from training has no output unit and cannot be predicted at all, and the resolution of the question that can be asked is bounded by the output index. AlphaGenome 2 addresses this by supplying the condition as a joint input at every layer, with one condition per call, so that a new condition is a new input vector rather than a new parameter and the model can in principle be queried for a context it never saw, provided that context can be described in the same representation. This is the same design principle that separates Decima, which indexes about eight thousand eight hundred and fifty pseudobulk contexts in its output, from DeepSpot-M, which supplies the gene as a query, and from ChromFound's genome-aware tokenisation as against EpiAgent's fixed element vocabulary.
+**Answer.** **(a)** The fixed output vocabulary. AlphaGenome has a set of output heads corresponding to the cell types and assays present in its training data, so a cell type absent from training has no output unit and cannot be predicted at all, and the resolution of the question that can be asked is bounded by the output index. AlphaGenome 2 addresses this by supplying the condition as a joint input at every layer, with one condition per call, so that a new condition is a new input vector rather than a new parameter and the model can in principle be queried for a context it never saw, provided that context can be described in the same representation. This is the same design principle that separates Decima, which indexes about eight thousand eight hundred and fifty pseudobulk contexts in its output, from DeepSpot-M, which supplies the gene as a query, and from ChromFound's genome-aware tokenisation as against EpiAgent's fixed element vocabulary.
 
 **(b)** First, the CRISPR interference evidence: AlphaGenome 2 leads on the Gasperini screen with a correlation of about zero point five four against zero point four five but is tied with Cerberus and AlphaGenome 1 on the Fulco screen at around zero point seven, and reports no gain beyond roughly one hundred kilobases, while an independent benchmark found Cerberus gave no improvement on distal enhancers despite improving on expression quantitative trait loci. Second, the activity-by-contact model, a formula with no machine learning at all whose activity term is the geometric mean of accessibility and H3K27ac and whose contact term can be a distance power law, remains competitive with these models on distal enhancer–gene assignment. Together these indicate that the line has substantially solved promoter-proximal prediction while distal regulation remains open, and that the consistency of this across attention, state-space and diffusion architectures suggests the limitation is not architectural.
 
-**Grading**
-- (a) 0.75: the fixed output vocabulary, so unseen cell types have no output unit. 0.75: condition-as-input at every layer makes a new condition a new input vector, with at least one parallel such as Decima versus DeepSpot-M.
-- (b) 0.75: the CRISPRi picture with at least two specific figures and the no-gain-beyond-100 kb point. 0.75: ABC's continued competitiveness, and the architecture-independence argument.
+**Key points**
+- (a) the fixed output vocabulary, so unseen cell types have no output unit. condition-as-input at every layer makes a new condition a new input vector, with at least one parallel such as Decima versus DeepSpot-M.
+- (b) the CRISPRi picture with at least two specific figures and the no-gain-beyond-100 kb point. ABC's continued competitiveness, and the architecture-independence argument.
 
 </details>
 
@@ -623,4 +623,4 @@ AlphaGenome lists lack of single-cell conditioning and difficulty with effects b
 - Official model card: [google/alphagenome on Hugging Face](https://huggingface.co/google/alphagenome-fold-3/blob/main/README.md)
 - Background: Avsec *et al.* 2021 (Enformer, *Nat. Methods*); Linder *et al.* 2025 (Borzoi, *Nat. Genet.*); Hingerl *et al.* (scooby, single-cell seq2func).
 
-*Architecture channel widths and per-modality loss details are summarised from secondary write-ups of the paper's Methods. Check the Methods and Extended Data before quoting them in an exam.*
+*Architecture channel widths and per-modality loss details are summarised from secondary write-ups of the paper's Methods. Check the Methods and Extended Data before quoting them.*
