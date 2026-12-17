@@ -1,6 +1,6 @@
 - [Home](/)
 - [All papers + question index](papers/index.md)
-- [Exam playbook](exam-playbook.md)
+- [Playbook: reading a paper critically](playbook.md)
 - [Glossary: biology, assays, methods, metrics](glossary.md)
 
 - **Papers A–Z**

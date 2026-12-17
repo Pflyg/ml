@@ -4,7 +4,7 @@
 **Lecture link:** L9 (multi-omic integration). The **paired / vertical** counterpart to [GLUE](papers/glue.md) (unpaired / diagonal). Anchor-based integration from Seurat v3 is the horizontal case.
 **Keywords:** CITE-seq, paired multimodal, vertical integration, weighted nearest neighbour, WNN, modality weights, cross-modality prediction, within-modality prediction, bandwidth kernel, affinity ratio, WNN graph, reference mapping, azimuth, supervised PCA, ADT, protein markers, 228-antibody panel, naive versus memory CD8
 
-> **🧭 EXAM USE.** WNN is the one method that computes a **per-cell** weight for each modality instead of a global one. The exam question is the prediction-based derivation of those weights — know the three steps and why the ratio of cross- to within-modality prediction error is the right quantity.
+> **🧭 HOW TO USE THIS.** WNN is the one method that computes a **per-cell** weight for each modality instead of a global one. The key question is the prediction-based derivation of those weights — know the three steps and why the ratio of cross- to within-modality prediction error is the right quantity.
 
 ---
 
@@ -22,7 +22,7 @@
 | **Discussion** | Multimodal analysis as the default for paired assays, with panel design as the binding constraint | §5 |
 | **Methods** | Per-modality preprocessing and reduction, prediction construction, bandwidth and kernel, graph combination, reference-mapping procedure | §2 |
 
-**How the Results work as an argument.** (1) The algorithm is motivated by a problem no global weight can solve; (2) a deep enough dataset is needed before the problem is even visible, which is why the 228-antibody panel comes before the biology; (3) the biology — subsets that neither modality resolves alone — is the proof that the weighting does work; (4) the weights themselves are shown to be interpretable, which converts a hyperparameter into a read-out; and (5)–(6) generalise the method beyond the assay and turn it into infrastructure. Step (4) is the one worth dwelling on in an exam, because a learned weight that can be plotted and read biologically is rare and is what distinguishes WNN from a tuning knob.
+**How the Results work as an argument.** (1) The algorithm is motivated by a problem no global weight can solve; (2) a deep enough dataset is needed before the problem is even visible, which is why the 228-antibody panel comes before the biology; (3) the biology — subsets that neither modality resolves alone — is the proof that the weighting does work; (4) the weights themselves are shown to be interpretable, which converts a hyperparameter into a read-out; and (5)–(6) generalise the method beyond the assay and turn it into infrastructure. Step (4) is the one worth dwelling on, because a learned weight that can be plotted and read biologically is rare and is what distinguishes WNN from a tuning knob.
 
 ---
 
@@ -87,103 +87,103 @@ Once a well-annotated multimodal reference exists, a new query dataset — often
 - Background and spillover in ADT counts (ambient antibody) can inflate the protein modality's apparent informativeness; CLR normalisation mitigates but does not remove this.
 - Weights are computed once from the initial per-modality embeddings, which are themselves affected by batch; batch correction should precede WNN.
 
-## 6. Exam-style questions
+## 6. Understanding questions
 
 **Q1.** Why can't you simply concatenate RNA and protein features?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The two blocks are on incomparable scales and of wildly different dimensionality: the RNA block contributes on the order of twenty thousand noisy features while the protein block contributes a few tens to a few hundred, so Euclidean distance over the concatenation is dominated almost entirely by RNA and the protein information is effectively discarded. Rescaling the blocks does not fix the problem, because it merely replaces one arbitrary global weighting with another, whereas the informativeness of each modality genuinely differs between cell types within the same dataset. Concatenation also conflates two different noise structures, since protein counts carry antibody background and spillover while RNA counts are overdispersed with dropout, so a single distance metric is wrong for both.
+**Answer.** The two blocks are on incomparable scales and of wildly different dimensionality: the RNA block contributes on the order of twenty thousand noisy features while the protein block contributes a few tens to a few hundred, so Euclidean distance over the concatenation is dominated almost entirely by RNA and the protein information is effectively discarded. Rescaling the blocks does not fix the problem, because it merely replaces one arbitrary global weighting with another, whereas the informativeness of each modality genuinely differs between cell types within the same dataset. Concatenation also conflates two different noise structures, since protein counts carry antibody background and spillover while RNA counts are overdispersed with dropout, so a single distance metric is wrong for both.
 
-**Grading keywords:** dimensionality and scale mismatch, RNA swamps protein (0.75); rescaling only substitutes another arbitrary global weight, and informativeness is cell-type dependent (0.5); differing noise structures (0.25).
+**Key points:** dimensionality and scale mismatch, RNA swamps protein; rescaling only substitutes another arbitrary global weight, and informativeness is cell-type dependent; differing noise structures.
 
 </details>
 
 **Q2.** Describe the three steps that produce WNN's modality weights.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** First, for each cell and each modality, the within-modality prediction is formed by taking that cell's k nearest neighbours in that modality's own reduced space and averaging their profiles in the same modality, which asks how well neighbours found by a modality reproduce the cell's own measurement in that modality. Second, the cross-modality prediction is formed by taking the cell's k nearest neighbours in the other modality's space and averaging their profiles in the first modality, which asks how well neighbours found by the other modality reproduce the same measurement. Third, the accuracies of these two predictions are compared as a ratio, which is passed through an exponential kernel with a per-cell bandwidth and normalised across modalities so that the weights for a cell sum to one; these per-cell weights then combine the modality-specific affinities into a single weighted nearest-neighbour graph used for clustering and visualisation.
+**Answer.** First, for each cell and each modality, the within-modality prediction is formed by taking that cell's k nearest neighbours in that modality's own reduced space and averaging their profiles in the same modality, which asks how well neighbours found by a modality reproduce the cell's own measurement in that modality. Second, the cross-modality prediction is formed by taking the cell's k nearest neighbours in the other modality's space and averaging their profiles in the first modality, which asks how well neighbours found by the other modality reproduce the same measurement. Third, the accuracies of these two predictions are compared as a ratio, which is passed through an exponential kernel with a per-cell bandwidth and normalised across modalities so that the weights for a cell sum to one; these per-cell weights then combine the modality-specific affinities into a single weighted nearest-neighbour graph used for clustering and visualisation.
 
-**Grading keywords:** within-modality prediction from own-modality neighbours (0.5); cross-modality prediction from the other modality's neighbours (0.5); ratio through an exponential kernel with per-cell bandwidth, normalised to sum to one (0.5); combination into the WNN graph (0.25).
+**Key points:** within-modality prediction from own-modality neighbours; cross-modality prediction from the other modality's neighbours; ratio through an exponential kernel with per-cell bandwidth, normalised to sum to one; combination into the WNN graph.
 
 </details>
 
 **Q3.** Why must the modality weights be per cell rather than global?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Because the informativeness of a modality depends on which cell type is being examined, so no single weight is correct across a dataset. Naive and memory CD8 T cells are separated almost perfectly by a handful of surface proteins such as CD45RA, CD45RO and CCR7 while being nearly indistinguishable transcriptionally, so protein should dominate there; a plasmablast, by contrast, is immediately obvious from its transcriptome because immunoglobulin transcripts dominate its library, while the antibody panel may contain no marker for it at all, so RNA should dominate there. A global weight chosen to favour protein would therefore blur plasmablasts into their neighbours, and one chosen to favour RNA would merge the CD8 subsets; both errors occur simultaneously in the same dataset, which is exactly why the weight has to be estimated locally, for each cell, from how well each modality's neighbours predict that cell.
+**Answer.** Because the informativeness of a modality depends on which cell type is being examined, so no single weight is correct across a dataset. Naive and memory CD8 T cells are separated almost perfectly by a handful of surface proteins such as CD45RA, CD45RO and CCR7 while being nearly indistinguishable transcriptionally, so protein should dominate there; a plasmablast, by contrast, is immediately obvious from its transcriptome because immunoglobulin transcripts dominate its library, while the antibody panel may contain no marker for it at all, so RNA should dominate there. A global weight chosen to favour protein would therefore blur plasmablasts into their neighbours, and one chosen to favour RNA would merge the CD8 subsets; both errors occur simultaneously in the same dataset, which is exactly why the weight has to be estimated locally, for each cell, from how well each modality's neighbours predict that cell.
 
-**Grading keywords:** informativeness is cell-type dependent (0.5); concrete contrast such as CD8 naive-versus-memory needing protein and plasmablasts needing RNA (0.75); a global weight necessarily fails in one compartment or the other (0.5).
+**Key points:** informativeness is cell-type dependent; concrete contrast such as CD8 naive-versus-memory needing protein and plasmablasts needing RNA; a global weight necessarily fails in one compartment or the other.
 
 </details>
 
 **Q4.** Interpret a high protein weight for a given cell.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** A high protein weight means that, for this cell, neighbours found in protein space predict the cell's own profiles better relative to the alternative than neighbours found in RNA space do, so the protein measurement is carrying structure that the transcriptome does not capture as well. Biologically this typically indicates a cell whose identity is defined by surface markers that are present on the antibody panel while its transcriptome is similar to that of related cells, the classic case being memory versus naive lymphocyte states. It does not mean that the protein data are of higher quality in an absolute sense, because the weight is comparative rather than a measure of noise: it would also be high if the RNA data for that cell happened to be unusually shallow or uninformative. Plotting the weight across the dataset is therefore useful both as biology, showing which compartments depend on which modality, and as a diagnostic, since unexpected weight patterns can reveal panel gaps or technical problems.
+**Answer.** A high protein weight means that, for this cell, neighbours found in protein space predict the cell's own profiles better relative to the alternative than neighbours found in RNA space do, so the protein measurement is carrying structure that the transcriptome does not capture as well. Biologically this typically indicates a cell whose identity is defined by surface markers that are present on the antibody panel while its transcriptome is similar to that of related cells, the classic case being memory versus naive lymphocyte states. It does not mean that the protein data are of higher quality in an absolute sense, because the weight is comparative rather than a measure of noise: it would also be high if the RNA data for that cell happened to be unusually shallow or uninformative. Plotting the weight across the dataset is therefore useful both as biology, showing which compartments depend on which modality, and as a diagnostic, since unexpected weight patterns can reveal panel gaps or technical problems.
 
-**Grading keywords:** comparative statement about relative predictive value of neighbours (0.75); biological reading, markers present on the panel where transcriptomes are similar (0.5); not an absolute quality measure, also raised by poor RNA (0.5); diagnostic value of plotting the weights (0.25).
+**Key points:** comparative statement about relative predictive value of neighbours; biological reading, markers present on the panel where transcriptomes are similar; not an absolute quality measure, also raised by poor RNA; diagnostic value of plotting the weights.
 
 </details>
 
 **Q5.** Compare WNN and GLUE in terms of what each assumes and what each needs.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** WNN addresses vertical integration, in which both modalities are measured in the same cell, so the correspondence between modalities is known exactly and no assumption about it is required; what WNN must determine is only how much each modality should contribute to defining neighbourhoods, which it estimates per cell from relative predictive accuracy. GLUE addresses diagonal integration, in which neither cells nor features are shared, so the correspondence does not exist in the data at all and must be supplied as prior knowledge in the form of a guidance graph linking features across modalities, accompanied by an adversarial term that forces the modalities to overlap in a shared latent space. The practical consequence is that WNN needs an expensive paired assay but makes almost no biological assumptions, while GLUE works on the far more abundant unpaired data but its results are only as good as the prior graph; the two therefore answer different questions and neither substitutes for the other.
+**Answer.** WNN addresses vertical integration, in which both modalities are measured in the same cell, so the correspondence between modalities is known exactly and no assumption about it is required; what WNN must determine is only how much each modality should contribute to defining neighbourhoods, which it estimates per cell from relative predictive accuracy. GLUE addresses diagonal integration, in which neither cells nor features are shared, so the correspondence does not exist in the data at all and must be supplied as prior knowledge in the form of a guidance graph linking features across modalities, accompanied by an adversarial term that forces the modalities to overlap in a shared latent space. The practical consequence is that WNN needs an expensive paired assay but makes almost no biological assumptions, while GLUE works on the far more abundant unpaired data but its results are only as good as the prior graph; the two therefore answer different questions and neither substitutes for the other.
 
-**Grading keywords:** WNN vertical, correspondence known, learns weights per cell (0.75); GLUE diagonal, correspondence absent, supplied by the guidance graph plus adversary (0.75); trade-off of expensive paired data versus dependence on the prior (0.5).
+**Key points:** WNN vertical, correspondence known, learns weights per cell; GLUE diagonal, correspondence absent, supplied by the guidance graph plus adversary; trade-off of expensive paired data versus dependence on the prior.
 
 </details>
 
 **Q6.** How does the choice of k affect the weights, particularly for rare populations?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Both predictions average over k neighbours, so k sets the smoothing scale of the entire weighting procedure: a very small k makes both predictions noisy and the resulting ratio unstable, while a large k averages over a region broader than the cell's own state, which makes both predictions worse but not necessarily in the same proportion. The problem is acute for a population containing fewer than k cells, because then most of a cell's nearest neighbours in at least one modality must be drawn from other populations; the within-modality prediction is degraded by foreign neighbours and the cross-modality prediction may be degraded differently, so the ratio no longer reflects the relative informativeness of the modalities for that cell type but instead reflects how the two embeddings happen to place the surrounding populations. In practice one should check that k is small relative to the size of the smallest population of interest, inspect the weight distribution for rare clusters rather than trusting it, and verify that conclusions about those clusters are stable across several values of k.
+**Answer.** Both predictions average over k neighbours, so k sets the smoothing scale of the entire weighting procedure: a very small k makes both predictions noisy and the resulting ratio unstable, while a large k averages over a region broader than the cell's own state, which makes both predictions worse but not necessarily in the same proportion. The problem is acute for a population containing fewer than k cells, because then most of a cell's nearest neighbours in at least one modality must be drawn from other populations; the within-modality prediction is degraded by foreign neighbours and the cross-modality prediction may be degraded differently, so the ratio no longer reflects the relative informativeness of the modalities for that cell type but instead reflects how the two embeddings happen to place the surrounding populations. In practice one should check that k is small relative to the size of the smallest population of interest, inspect the weight distribution for rare clusters rather than trusting it, and verify that conclusions about those clusters are stable across several values of k.
 
-**Grading keywords:** k is the smoothing scale, small k noisy and large k over-smoothed (0.5); populations smaller than k draw foreign neighbours, corrupting both predictions unequally (0.75); check k against the smallest population and verify stability across k (0.5).
+**Key points:** k is the smoothing scale, small k noisy and large k over-smoothed; populations smaller than k draw foreign neighbours, corrupting both predictions unequally; check k against the smallest population and verify stability across k.
 
 </details>
 
 **Q7.** Antibody background and spillover inflate protein signal. What does that do to WNN?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Ambient antibody produces a background level of counts that is broadly shared across cells, and spillover produces correlated signal between antibodies, both of which make the protein space smoother and more structured than the underlying biology warrants. Because the weights are derived from how well neighbours predict a cell's profile, a smoother modality yields a better within-modality prediction almost by construction, so the protein weight can be inflated for reasons that have nothing to do with informativeness, and in the worst case neighbourhoods will be defined partly by shared background rather than by shared identity. The mitigations are to normalise the ADT counts appropriately, for example by a centred log-ratio transform across antibodies within each cell, to estimate and subtract background using empty droplets, to inspect isotype controls as a direct read-out of non-specific binding, and to confirm that the clusters obtained under WNN are supported by markers rather than by a diffuse elevation of many antibodies at once.
+**Answer.** Ambient antibody produces a background level of counts that is broadly shared across cells, and spillover produces correlated signal between antibodies, both of which make the protein space smoother and more structured than the underlying biology warrants. Because the weights are derived from how well neighbours predict a cell's profile, a smoother modality yields a better within-modality prediction almost by construction, so the protein weight can be inflated for reasons that have nothing to do with informativeness, and in the worst case neighbourhoods will be defined partly by shared background rather than by shared identity. The mitigations are to normalise the ADT counts appropriately, for example by a centred log-ratio transform across antibodies within each cell, to estimate and subtract background using empty droplets, to inspect isotype controls as a direct read-out of non-specific binding, and to confirm that the clusters obtained under WNN are supported by markers rather than by a diffuse elevation of many antibodies at once.
 
-**Grading keywords:** background and spillover add shared, correlated structure making protein space artificially smooth (0.75); smoothness improves the within-modality prediction, inflating the weight spuriously (0.75); CLR normalisation, empty-droplet background estimation, isotype controls, marker-based verification (0.5).
+**Key points:** background and spillover add shared, correlated structure making protein space artificially smooth; smoothness improves the within-modality prediction, inflating the weight spuriously; CLR normalisation, empty-droplet background estimation, isotype controls, marker-based verification.
 
 </details>
 
 **Q8.** How would you extend WNN to three modalities, and what breaks?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The mechanical extension is straightforward: for each cell one computes a within-modality prediction for each of the three modalities and cross-modality predictions from each of the others, then normalises the resulting kernelised ratios across the three so that the weights sum to one, and combines three affinity matrices instead of two. What breaks is the interpretation and the statistics. With two modalities the cross-modality prediction is unambiguous, but with three there are two possible predictors of each modality, so one must decide whether to use the best of them, their average, or their combination, and each choice encodes a different notion of redundancy; if two of the three modalities are largely redundant with one another, each will predict the third well and both will receive weight, so the redundant pair is effectively double-counted relative to the independent modality. The number of predictions also grows quadratically with the number of modalities while the number of cells does not, so each estimate is based on the same k neighbours and the weights become noisier. A principled solution would require a generative model with an explicit noise structure per modality, from which weights follow as posterior precisions, rather than a heuristic ratio.
+**Answer.** The mechanical extension is straightforward: for each cell one computes a within-modality prediction for each of the three modalities and cross-modality predictions from each of the others, then normalises the resulting kernelised ratios across the three so that the weights sum to one, and combines three affinity matrices instead of two. What breaks is the interpretation and the statistics. With two modalities the cross-modality prediction is unambiguous, but with three there are two possible predictors of each modality, so one must decide whether to use the best of them, their average, or their combination, and each choice encodes a different notion of redundancy; if two of the three modalities are largely redundant with one another, each will predict the third well and both will receive weight, so the redundant pair is effectively double-counted relative to the independent modality. The number of predictions also grows quadratically with the number of modalities while the number of cells does not, so each estimate is based on the same k neighbours and the weights become noisier. A principled solution would require a generative model with an explicit noise structure per modality, from which weights follow as posterior precisions, rather than a heuristic ratio.
 
-**Grading keywords:** mechanical extension with pairwise cross-predictions normalised across three (0.5); ambiguity in combining multiple predictors, encoding different redundancy assumptions (0.75); redundant modalities double-counted (0.5); quadratic growth in estimates, noisier weights, and the case for a generative alternative (0.5).
+**Key points:** mechanical extension with pairwise cross-predictions normalised across three; ambiguity in combining multiple predictors, encoding different redundancy assumptions; redundant modalities double-counted; quadratic growth in estimates, noisier weights, and the case for a generative alternative.
 
 </details>
 
 **Q9.** Design a validation showing that WNN's multimodal clusters are real and not an artefact of the weighting.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The claim to be tested is that a cluster appearing only in the WNN graph corresponds to a genuine cell state rather than to a region where the weighting happened to combine two noise patterns. I would first establish internal consistency by checking that each WNN cluster is supported by specific markers in at least one modality, and by confirming that it survives reasonable perturbations of the procedure, namely different values of k, different bandwidths, several seeds and subsampling of the cells, since an artefact of the weighting should be fragile to these while a real population should not. I would then seek evidence outside the weighting itself: hold out a set of antibodies or a set of genes, recompute, and ask whether the cluster persists without the features that defined it; and, most importantly, validate with an orthogonal measurement that WNN never saw, such as flow cytometry or index sorting for the implicated markers, functional assays, or recovery of the same population in an independent donor or an independent study analysed from scratch. Finally I would run negative controls, permuting the pairing between RNA and protein within a cell type so that any cluster that still appears must come from the method rather than from biology, which calibrates how much structure the procedure manufactures on its own.
+**Answer.** The claim to be tested is that a cluster appearing only in the WNN graph corresponds to a genuine cell state rather than to a region where the weighting happened to combine two noise patterns. I would first establish internal consistency by checking that each WNN cluster is supported by specific markers in at least one modality, and by confirming that it survives reasonable perturbations of the procedure, namely different values of k, different bandwidths, several seeds and subsampling of the cells, since an artefact of the weighting should be fragile to these while a real population should not. I would then seek evidence outside the weighting itself: hold out a set of antibodies or a set of genes, recompute, and ask whether the cluster persists without the features that defined it; and, most importantly, validate with an orthogonal measurement that WNN never saw, such as flow cytometry or index sorting for the implicated markers, functional assays, or recovery of the same population in an independent donor or an independent study analysed from scratch. Finally I would run negative controls, permuting the pairing between RNA and protein within a cell type so that any cluster that still appears must come from the method rather than from biology, which calibrates how much structure the procedure manufactures on its own.
 
-**Grading keywords:** marker support and robustness to k, bandwidth, seeds and subsampling (0.75); feature hold-out so the cluster is not defined by the features that found it (0.5); orthogonal validation such as flow cytometry or an independent donor or study (0.75); permuted-pairing negative control to calibrate manufactured structure (0.5).
+**Key points:** marker support and robustness to k, bandwidth, seeds and subsampling; feature hold-out so the cluster is not defined by the features that found it; orthogonal validation such as flow cytometry or an independent donor or study; permuted-pairing negative control to calibrate manufactured structure.
 
 </details>

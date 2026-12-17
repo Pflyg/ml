@@ -12,7 +12,7 @@
 
 ---
 
-> **🧭 EXAM USE.** TACTiCS is the **cross-species transfer** paper. Three examinable mechanics: replacing BLAST orthologs with **ProtBERT protein-embedding gene matching**, the **shared-encoder / per-species-head** architecture with its kNN alignment loss, and the **bidirectional confusion-matrix averaging** that produces the match matrix. The headline ablation is that swapping ProtBERT for BLAST drops human–mouse fine ADS from 0.856 to 0.509.
+> **🧭 HOW TO USE THIS.** TACTiCS is the **cross-species transfer** paper. Three key mechanics: replacing BLAST orthologs with **ProtBERT protein-embedding gene matching**, the **shared-encoder / per-species-head** architecture with its kNN alignment loss, and the **bidirectional confusion-matrix averaging** that produces the match matrix. The headline ablation is that swapping ProtBERT for BLAST drops human–mouse fine ADS from 0.856 to 0.509.
 
 ---
 
@@ -248,70 +248,70 @@ $$
 
 ---
 
-## Part 3: Practice Exam (20 points)
+## Part 3: Self-test questions (20 points)
 
 *Suggested time: 50 minutes.*
 
-### Question 1: Motivation and gene matching (4 points)
+### Question 1: Motivation and gene matching
 
-(a) Why is using only one-to-one orthologs problematic for cell-type matching? **(1 pt)**
-(b) Describe how TACTiCS turns a protein sequence into a gene match. Include the dimensions and the threshold. **(2 pts)**
-(c) The threshold is cosine distance ≤ 0.005. Explain why such an extreme value is needed. **(1 pt)**
+(a) Why is using only one-to-one orthologs problematic for cell-type matching?
+(b) Describe how TACTiCS turns a protein sequence into a gene match. Include the dimensions and the threshold.
+(c) The threshold is cosine distance ≤ 0.005. Explain why such an extreme value is needed.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Restricting the analysis to one-to-one orthologs discards every gene whose evolutionary history involved duplication, because such genes have one-to-many or many-to-many relationships between species and are therefore excluded. These are often exactly the genes whose divergence underlies the functional specialisation of cell types, so the remaining gene set is biased towards conserved housekeeping functions and loses much of the information needed to distinguish closely related cell types.
+**Answer.** **(a)** Restricting the analysis to one-to-one orthologs discards every gene whose evolutionary history involved duplication, because such genes have one-to-many or many-to-many relationships between species and are therefore excluded. These are often exactly the genes whose divergence underlies the functional specialisation of cell types, so the remaining gene set is biased towards conserved housekeeping functions and loses much of the information needed to distinguish closely related cell types.
 
 **(b)** ProtBERT embeds each residue in 1,024-d. Mean-pooling gives one 1,024-d vector per protein. Cosine distance is computed for every cross-species pair. Pairs with $d\le0.005$ are kept, with at most the 5 nearest per gene, restricted so at least one gene is among the 2,000 HVGs. The result is a weighted bipartite graph.
 
 **(c)** Mean-pooled PLM embeddings are anisotropic (all similar in direction), so almost all cosine similarities are near 1. Only a tiny distance separates functionally related from unrelated proteins.
 
-**Grading:** (a) 1.0 for the duplication/paralog argument. (b) 0.5 each: per-residue → mean pool; 1,024-d; cosine with threshold; top-5 / HVG filter. (c) 1.0 for anisotropy or crowding near similarity 1; 0.5 for "to keep only very close matches" without a reason.
+**Key points:** (a) 1.0 for the duplication/paralog argument. (b) 0.5 each: per-residue → mean pool; 1,024-d; cosine with threshold; top-5 / HVG filter. (c) 1.0 for anisotropy or crowding near similarity 1; 0.5 for "to keep only very close matches" without a reason.
 
 </details>
 
-### Question 2: Shared feature space computation (3 points)
+### Question 2: Shared feature space computation
 
 A marmoset gene $m$ matches human genes $h_1, h_2, h_3$ with weights 0.5, 0.3 and 0.2. A human cell has z-scores 1.0, 3.0 and −2.0 for these genes.
 
-(a) Compute the imputed value of $m$ for this cell. **(1.5 pts)**
-(b) Give one biological situation where this imputation is misleading. **(1 pt)**
-(c) Why z-score each gene within species before combining? **(0.5 pts)**
+(a) Compute the imputed value of $m$ for this cell.
+(b) Give one biological situation where this imputation is misleading.
+(c) Why z-score each gene within species before combining?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** $\dfrac{0.5(1.0)+0.3(3.0)+0.2(-2.0)}{0.5+0.3+0.2} = \dfrac{0.5+0.9-0.4}{1.0} = 1.0$
+**Answer.** **(a)** $\dfrac{0.5(1.0)+0.3(3.0)+0.2(-2.0)}{0.5+0.3+0.2} = \dfrac{0.5+0.9-0.4}{1.0} = 1.0$
 
 **(b)** Paralogs that sub- or neofunctionalised: $h_2$ may be expressed in a different cell type than $m$'s true counterpart, so averaging mixes unrelated signals. Another case: a gene lost or pseudogenised in one lineage.
 
 **(c)** It removes species-level differences in absolute expression and sequencing depth, so features are on comparable scales.
 
-**Grading:** (a) 1.0 correct setup, 0.5 correct value. (b) 1.0 for a valid scenario. (c) 0.5.
+**Key points:** (a) 1.0 correct setup, 0.5 correct value. (b) 1.0 for a valid scenario. (c) 0.5.
 
 </details>
 
-### Question 3: Model and loss design (4 points)
+### Question 3: Model and loss design
 
-(a) Draw or describe the network. Which parts are shared and which are species-specific, and why? **(1.5 pts)**
-(b) Explain the purpose of each of: label smoothing, accuracy-based class weights, and the kNN alignment loss. **(1.5 pts)**
-(c) Give one failure mode of the alignment loss. **(1 pt)**
+(a) Draw or describe the network. Which parts are shared and which are species-specific, and why?
+(b) Explain the purpose of each of: label smoothing, accuracy-based class weights, and the kNN alignment loss.
+(c) Give one failure mode of the alignment loss.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** The network consists of a shared encoder, made of a linear layer with a ReLU activation producing a 64-dimensional representation followed by a second linear layer producing a 32-dimensional cell embedding, and of one classification head per species, each a linear layer with a softmax over that species' own cell types. The encoder is shared so that both species are mapped into a common embedding space, which is what makes it possible to apply a classifier trained on one species to the cells of the other. The heads are species-specific because the two datasets have different label sets, and a single head could not output the types of both species.
+**Answer.** **(a)** The network consists of a shared encoder, made of a linear layer with a ReLU activation producing a 64-dimensional representation followed by a second linear layer producing a 32-dimensional cell embedding, and of one classification head per species, each a linear layer with a softmax over that species' own cell types. The encoder is shared so that both species are mapped into a common embedding space, which is what makes it possible to apply a classifier trained on one species to the cells of the other. The heads are species-specific because the two datasets have different label sets, and a single head could not output the types of both species.
 
 **(b)** Label smoothing replaces the hard one-hot target with a distribution that puts a small amount of probability on the other classes, which prevents the classifier from becoming overconfident; this matters here because the matching step reads the fractions of cells assigned to each type rather than only the top prediction. The accuracy-based class weights are recomputed each epoch so that cell types which are currently classified poorly, typically the rare ones, contribute more to the loss and are not ignored. The alignment loss is a mean squared error between each cell's features and the average features of its twenty nearest cross-species neighbours, which pulls corresponding populations from the two species towards each other and so improves the transfer of labels between them.
 
 **(c)** Nearest neighbours are computed in an imperfect space. Early wrong neighbours (for example for species-specific types) can pull non-corresponding types together and reinforce false matches. It can also over-mix, erasing real species differences.
 
-**Grading:** (a) 0.75 structure, 0.75 rationale. (b) 0.5 each. (c) 1.0.
+**Key points:** (a) 0.75 structure, 0.75 rationale. (b) 0.5 each. (c) 1.0.
 
 </details>
 
-### Question 4: Matching and metrics (5 points)
+### Question 4: Matching and metrics
 
 Directional assignment fractions for three human types (rows) and three mouse types (columns), all true pairs on the diagonal:
 
@@ -327,14 +327,14 @@ Directional assignment fractions for three human types (rows) and three mouse ty
 | **H2** | 0.0 | 0.7 | 0.2 |
 | **H3** | 0.2 | 0.1 | 0.6 |
 
-(a) Compute the combined matrix $M$. **(1.5 pts)**
-(b) Compute ADS and Recall. **(2 pts)**
-(c) Explain why the two metrics disagree, and which you would trust for deciding matches. **(1.5 pts)**
+(a) Compute the combined matrix $M$.
+(b) Compute ADS and Recall.
+(c) Explain why the two metrics disagree, and which you would trust for deciding matches.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Element-wise average:
+**Answer.** **(a)** Element-wise average:
 
 | | M1 | M2 | M3 |
 |---|---|---|---|
@@ -347,106 +347,106 @@ Recall: H1–M1 0.85 is max of row (yes) and column (yes) ✓. H2–M2 0.60: row
 
 **(c)** Recall only checks that the right entry is the reciprocal maximum, so H3–M3 counts despite a weak margin (0.50 vs 0.40 for H2–M3). ADS shows that substantial mass is off-diagonal (for example H2 cells drift to M3). For *deciding* matches, Recall's reciprocal-best rule is the decision criterion, but you should also look at margins and ADS, or add a margin/confidence threshold, before trusting weak matches like H3–M3.
 
-**Grading:** (a) 1.5 (−0.25 per wrong cell, minimum 0). (b) 1.0 ADS, 1.0 Recall (with justification). (c) 0.75 explanation of the disagreement, 0.75 reasoned recommendation.
+**Key points:** (a) 1.5 (−0.25 per wrong cell, minimum 0). (b) 1.0 ADS, 1.0 Recall (with justification). (c) 0.75 explanation of the disagreement, 0.75 reasoned recommendation.
 
 </details>
 
-### Question 5: Evaluation critique and improvements (4 points)
+### Question 5: Evaluation critique and improvements
 
-(a) The ground-truth labels came from analyses that used one-to-one BLAST orthologs. How could this bias the comparison? **(1 pt)**
-(b) TACTiCS has no rejection option. Propose a method to detect species-specific cell types, and a metric to evaluate it. **(1.5 pts)**
-(c) SAMap was run on 50k-cell subsets while TACTiCS also used full data. How should a fair comparison be designed? **(1.5 pts)**
+(a) The ground-truth labels came from analyses that used one-to-one BLAST orthologs. How could this bias the comparison?
+(b) TACTiCS has no rejection option. Propose a method to detect species-specific cell types, and a metric to evaluate it.
+(c) SAMap was run on 50k-cell subsets while TACTiCS also used full data. How should a fair comparison be designed?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Labels and correspondences were defined in a feature space built from BLAST one-to-one genes, so methods using the same genes (Seurat, the BLAST ablation) are favoured. TACTiCS's advantage is likely *underestimated*, while circularity could inflate BLAST-based baselines.
+**Answer.** **(a)** Labels and correspondences were defined in a feature space built from BLAST one-to-one genes, so methods using the same genes (Seurat, the BLAST ablation) are favoured. TACTiCS's advantage is likely *underestimated*, while circularity could inflate BLAST-based baselines.
 
 **(b)** Examples: a confidence threshold on max softmax or an energy score, marking low-confidence cells "unknown"; an extra "other" class trained with outlier exposure; reconstruction error from an autoencoder; reciprocal-match margin below a threshold. Evaluate by treating species-specific cells (mouse Meis2, Peri, SMC; "NA" cells) as positives and reporting AUROC/AUPRC for detection, plus accuracy on shared types at a fixed rejection rate.
 
 **(c)** Run all methods on identical subsets (several random seeds), with equal preprocessing (same HVGs and normalisation) and matched compute budgets. Tune hyperparameters fairly for each (or use defaults for all). Report mean ± SD across seeds with paired tests, and evaluate on the same label resolution.
 
-**Grading:** (a) 1.0 for identifying circularity and its direction. (b) 0.75 method, 0.75 metric with positives defined. (c) 0.5 each for any three valid fairness controls (cap 1.5).
+**Key points:** (a) 1.0 for identifying circularity and its direction. (b) 0.75 method, 0.75 metric with positives defined. (c) 0.5 each for any three valid fairness controls (cap 1.5).
 
 </details>
 
-### Question 6: ProtBERT versus BLAST (3 points)
+### Question 6: ProtBERT versus BLAST
 
-(a) ProtBERT and BLAST top-1 matches agree for about 94% of human genes that have a one-to-one BLAST ortholog, yet replacing ProtBERT with BLAST many-to-many matches drops cross-species ADS from 0.856 to 0.509. Reconcile these two facts. **(2 pts)**
-(b) What does this imply about where the method's benefit comes from? **(1 pt)**
+(a) ProtBERT and BLAST top-1 matches agree for about 94% of human genes that have a one-to-one BLAST ortholog, yet replacing ProtBERT with BLAST many-to-many matches drops cross-species ADS from 0.856 to 0.509. Reconcile these two facts.
+(b) What does this imply about where the method's benefit comes from?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** The 94% agreement is measured only on the subset of genes that already have a clean one-to-one BLAST ortholog, which are the easy cases where sequence similarity is unambiguous, so agreement there says nothing about the hard cases. The performance collapse occurs when BLAST is used in its many-to-many mode across all genes, where a single gene matches many partners on the basis of raw sequence similarity, including paralogues that have diverged in function; those spurious edges then propagate into the imputation step, so a cell's value for a cross-species gene becomes a weighted average over functionally unrelated genes and the shared feature space is corrupted. The two facts are therefore consistent: the methods agree where the problem is easy and diverge sharply where it is hard, and it is the hard cases that determine performance at fine cell-type resolution.
+**Answer.** **(a)** The 94% agreement is measured only on the subset of genes that already have a clean one-to-one BLAST ortholog, which are the easy cases where sequence similarity is unambiguous, so agreement there says nothing about the hard cases. The performance collapse occurs when BLAST is used in its many-to-many mode across all genes, where a single gene matches many partners on the basis of raw sequence similarity, including paralogues that have diverged in function; those spurious edges then propagate into the imputation step, so a cell's value for a cross-species gene becomes a weighted average over functionally unrelated genes and the shared feature space is corrupted. The two facts are therefore consistent: the methods agree where the problem is easy and diverge sharply where it is hard, and it is the hard cases that determine performance at fine cell-type resolution.
 
 **(b)** The benefit comes specifically from resolving genes with complex evolutionary histories rather than from better handling of straightforward orthologues, which is exactly the subset that the one-to-one filter used by competing methods discards and that matters most for distinguishing closely related cell types.
 
-**Grading**
+**Key points**
 
-- (a) 1.0: the 94% is conditioned on easy one-to-one cases. 0.5: many-to-many BLAST adds functionally divergent paralogue edges. 0.5: corrupted edges propagate through imputation into the feature space.
-- (b) 1.0: benefit is in the hard, duplicated gene families, which is where fine cell-type resolution lives.
+- (a) the 94% is conditioned on easy one-to-one cases. many-to-many BLAST adds functionally divergent paralogue edges. corrupted edges propagate through imputation into the feature space.
+- (b) benefit is in the hard, duplicated gene families, which is where fine cell-type resolution lives.
 
 </details>
 
-### Question 7: Reading the results table (3 points)
+### Question 7: Reading the results table
 
 Cross-species ADS is 0.920 for human–marmoset, 0.856 for human–mouse and 0.735 for mouse–marmoset.
 
-(a) Explain the ordering. **(1.5 pts)**
-(b) Why is this ordering reassuring rather than a problem? **(1.5 pts)**
+(a) Explain the ordering.
+(b) Why is this ordering reassuring rather than a problem?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** The ordering tracks evolutionary distance. Human and marmoset are both primates and therefore have the most similar protein sequences and the most similar cell-type programmes, so both the gene matching and the transfer of labels are easiest. Human and mouse are separated by a much greater distance, so more genes lack clean counterparts and cell-type programmes have diverged further. Mouse and marmoset are the most distant pair among those compared, and in addition neither is the reference species around which the annotation was originally built, so performance is lowest there.
+**Answer.** **(a)** The ordering tracks evolutionary distance. Human and marmoset are both primates and therefore have the most similar protein sequences and the most similar cell-type programmes, so both the gene matching and the transfer of labels are easiest. Human and mouse are separated by a much greater distance, so more genes lack clean counterparts and cell-type programmes have diverged further. Mouse and marmoset are the most distant pair among those compared, and in addition neither is the reference species around which the annotation was originally built, so performance is lowest there.
 
 **(b)** It is reassuring because it is the pattern a method that genuinely exploits sequence and expression homology must produce: if performance were unrelated to evolutionary distance one would suspect that the scores were being driven by something other than cross-species correspondence, such as dataset size or label granularity. A monotone relationship with divergence is therefore evidence that the method is measuring what it claims to measure, while also honestly bounding its applicability to more distant comparisons.
 
-**Grading**
+**Key points**
 
-- (a) 1.0: ordering follows evolutionary distance, with the primate pair easiest. 0.5: mouse–marmoset is the most distant and neither is the annotation reference.
-- (b) 1.0: the expected pattern for a homology-based method, so its absence would be suspicious. 0.5: it bounds applicability to distant species.
+- (a) ordering follows evolutionary distance, with the primate pair easiest. mouse–marmoset is the most distant and neither is the annotation reference.
+- (b) the expected pattern for a homology-based method, so its absence would be suspicious. it bounds applicability to distant species.
 
 </details>
 
-### Question 8: The rejection problem (3 points)
+### Question 8: The rejection problem
 
-(a) Mouse Meis2, Peri and SMC are species-specific subclasses. Explain precisely what happens to those cells and why ADS excludes them. **(1.5 pts)**
-(b) Propose a concrete modification that would let the method flag them, and the metric you would use. **(1.5 pts)**
+(a) Mouse Meis2, Peri and SMC are species-specific subclasses. Explain precisely what happens to those cells and why ADS excludes them.
+(b) Propose a concrete modification that would let the method flag them, and the metric you would use.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** Every classifier ends in a softmax over the other species' cell types and the transferred label is the arg max, so a cell has no option but to be assigned to some existing type; cells of a species-specific subclass are therefore distributed across whichever types they most resemble rather than being identified as unmatched. The average diagonal score excludes them because there is no corresponding pair on the diagonal to score: by construction they have no counterpart in the other species, so including them would penalise the method for a correspondence that does not exist, and the authors note that low scores can only suggest species specificity rather than detect it.
+**Answer.** **(a)** Every classifier ends in a softmax over the other species' cell types and the transferred label is the arg max, so a cell has no option but to be assigned to some existing type; cells of a species-specific subclass are therefore distributed across whichever types they most resemble rather than being identified as unmatched. The average diagonal score excludes them because there is no corresponding pair on the diagonal to score: by construction they have no counterpart in the other species, so including them would penalise the method for a correspondence that does not exist, and the authors note that low scores can only suggest species specificity rather than detect it.
 
 **(b)** I would add an explicit rejection mechanism, for example a confidence threshold on the maximum softmax probability or an energy score computed from the logits, below which a cell is labelled unknown, or an additional reject class trained with outlier exposure using held-out cell types. Evaluation should then treat the known species-specific cells and the cells labelled NA as positives for a detection task and report the area under the precision-recall curve for identifying them, together with the accuracy retained on shared cell types at a fixed rejection rate, so that the cost of rejection in terms of lost correct assignments is explicit.
 
-**Grading**
+**Key points**
 
-- (a) 0.75: arg max over the other species' types forces an assignment, so cells spread over look-alikes. 0.75: ADS has no diagonal entry for them, and low scores only suggest specificity.
-- (b) 0.75: concrete rejection mechanism. 0.75: detection metric with positives defined, plus accuracy at a fixed rejection rate.
+- (a) arg max over the other species' types forces an assignment, so cells spread over look-alikes. ADS has no diagonal entry for them, and low scores only suggest specificity.
+- (b) concrete rejection mechanism. detection metric with positives defined, plus accuracy at a fixed rejection rate.
 
 </details>
 
-### Question 9: Circular ground truth (3 points)
+### Question 9: Circular ground truth
 
 The ground-truth cross-species labels were produced by analyses that used BLAST one-to-one orthologues.
 
-(a) In which direction does this bias the comparison, and why? **(1.5 pts)**
-(b) Propose two sources of ground truth that are independent of gene matching. **(1.5 pts)**
+(a) In which direction does this bias the comparison, and why?
+(b) Propose two sources of ground truth that are independent of gene matching.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** **(a)** The correspondences that the evaluation treats as true were themselves derived in a feature space built from one-to-one BLAST orthologues, so methods that use the same gene set, namely Seurat and the BLAST ablation of TACTiCS, are being scored against labels defined in their own representation, which flatters them. The bias therefore runs against TACTiCS: its ProtBERT matching contributes information about genes that the ground-truth procedure never used, and any correspondence it finds that disagrees with the BLAST-derived labels is counted as an error even if it is biologically correct, so the reported advantage is if anything an underestimate.
+**Answer.** **(a)** The correspondences that the evaluation treats as true were themselves derived in a feature space built from one-to-one BLAST orthologues, so methods that use the same gene set, namely Seurat and the BLAST ablation of TACTiCS, are being scored against labels defined in their own representation, which flatters them. The bias therefore runs against TACTiCS: its ProtBERT matching contributes information about genes that the ground-truth procedure never used, and any correspondence it finds that disagrees with the BLAST-derived labels is counted as an error even if it is biologically correct, so the reported advantage is if anything an underestimate.
 
 **(b)** Independent ground truth can come from modalities that do not involve cross-species gene matching at all. Patch-seq links transcriptomic identity to morphology and electrophysiology in the same cell, so corresponding types across species can be identified by their intrinsic physiological and morphological properties; spatial transcriptomics or in situ hybridisation gives the laminar and anatomical position of each type within cortex, which is conserved and independent of which genes were matched; a third option is a curated panel of conserved marker proteins assessed by immunohistochemistry. Agreement with any of these provides a test that cannot be satisfied simply by reproducing the BLAST-based analysis.
 
-**Grading**
+**Key points**
 
-- (a) 0.75: labels defined in the BLAST one-to-one space, so BLAST-based methods are scored in their own representation. 0.75: bias runs against TACTiCS, whose advantage is underestimated.
-- (b) 0.75 each for two genuinely independent sources, for example Patch-seq morphology and electrophysiology, spatial or laminar position, or conserved marker protein panels.
+- (a) labels defined in the BLAST one-to-one space, so BLAST-based methods are scored in their own representation. bias runs against TACTiCS, whose advantage is underestimated.
+- (b) two genuinely independent sources, for example Patch-seq morphology and electrophysiology, spatial or laminar position, or conserved marker protein panels.
 
 </details>
 

@@ -1,39 +1,39 @@
 # CompBio × ML Paper Notes
 
-A fast, zero-build study site for computational biology and machine learning papers. It is plain Markdown, rendered in the browser by [Docsify](https://docsify.js.org). There's no build step and no dependencies.
+A fast, zero-build knowledge base for computational biology and machine learning papers. It is plain Markdown, rendered in the browser by [Docsify](https://docsify.js.org). There's no build step and no dependencies.
 
 - 📖 **Live site:** <https://luisaellamueller.github.io/ml/>
 - 💾 **Repository:** <https://github.com/luisaellamueller/ml>
 
 Each paper page has three parts:
 
-1. **Guide**: a Medium-style walkthrough. Every section notes **what goes into the model and what comes out (with shapes)**, **how each number is computed**, and **the trade-offs behind each model choice and metric**.
-2. **Cheat sheet**: one screen of formulas, numbers and "gotchas" for review.
-3. **Practice exam**: ML4G-style questions with a collapsible model answer and grading rubric. Every model answer is written as **complete sentences that you can copy and paste straight into an exam**, followed by the grading keywords and their point values.
+1. **Guide**: a walkthrough of the paper. Every section notes **what goes into the model and what comes out (with shapes)**, **how each number is computed**, and **the trade-offs behind each model choice and metric**.
+2. **Cheat sheet**: one screen of formulas, numbers and "gotchas" for quick reference.
+3. **Understanding questions**: questions that test whether you can actually explain the paper, each with a collapsible answer. Every answer is written as **complete, self-contained prose**, followed by a **Key points** line listing the specific claims it makes, so you can check your own explanation against it.
 
-## Exam focus
+## What the questions cover
 
-The exams test the questions a reviewer, examiner or interviewer would ask:
+The questions are the ones a reviewer, collaborator or interviewer would ask:
 
 - **Why this design?** Context vs. resolution, inductive biases, what was given up.
 - **What exactly is computed?** Shapes, scores (for example log2 fold change), losses and metrics. Worked numbers are included.
 - **Do the metrics measure what we care about?** When Pearson, AUROC or "relative improvement" mislead, and how benchmarks can be unfair.
 - **What would you change?** Limitations, calibration and better evaluation.
 
-Try each question first, then open **Show Model Answer & Grading Scheme**.
+Try to answer each question yourself first, then open **Show answer & key points** to compare.
 
 ## Start here
 
-- **[All papers (searchable overview)](papers/index.md)**: 117 papers with their lecture links, keywords and every exam question, 1,083 in total.
-- **[Glossary: biology, assays, methods, metrics](glossary.md)**: 357 entries / ~730 searchable names across 22 sections — molecules, genome anatomy, regulation, chromatin, cells and signalling, assays, tracks, normalisation, variants, 3D genome, single cell, deconvolution, spatial, development, cancer and the clinic, survival, ML architectures, ML training and causality, evaluation pitfalls, metrics, datasets, abbreviations. Each entry gives its technical definition *and* a plain-words explanation. Terms defined there are underlined across the whole site and show their definition on hover.
-- **[Exam playbook + metrics glossary](exam-playbook.md)**: the six question types from the 2024 SpatialGlue exam, an answer template, an open-internet workflow and a fairness checklist.
-- **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + full practice exam).
+- **[All papers (searchable overview)](papers/index.md)**: 117 papers with their lecture links, keywords and every understanding question, 1,083 in total.
+- **[Playbook + metrics glossary](playbook.md)**: the six questions worth asking of any method paper, an answer template, a reading workflow, a metrics glossary and a benchmark fairness checklist.
+- **[Glossary: biology, assays, methods, metrics](glossary.md)**: 358 entries / ~773 searchable names across 22 sections — molecules, genome anatomy, regulation, chromatin, cells and signalling, assays, tracks, normalisation, variants, 3D genome, single cell, deconvolution, spatial, development, cancer and the clinic, survival, ML architectures, ML training and causality, evaluation pitfalls, metrics, datasets, abbreviations. Each entry gives its technical definition *and* a plain-words explanation. Terms defined there are underlined across the whole site and show their definition on hover.
+- **Full reference pages:** [AlphaGenome](papers/alphagenome.md) and [TACTiCS](papers/tactics.md) (guide + cheat sheet + the full set of questions).
 
 ## Searching
 
 - **Sidebar filter:** the box at the top of the sidebar narrows the alphabetical paper list as you type. It matches the paper name, that page's keywords, its **published title, authors and journal**, its lecture link and its TL;DR — so a page titled *MrVI* is also found by searching `Deep generative modeling of sample-level heterogeneity` or by its authors. It shows how many pages match, Enter opens the first hit, Esc clears it.
 - **Across all papers:** the search box below it indexes every page, down to every heading level.
-- **Within a page:** the **Find on page** bar at the top of each page highlights all matches. Enter / Shift+Enter jumps between them, and collapsed model answers open automatically when they contain a hit. Esc clears the search.
+- **Within a page:** the **Find on page** bar at the top of each page highlights all matches. Enter / Shift+Enter jumps between them, and collapsed answers open automatically when they contain a hit. Esc clears the search.
 - Each page starts with a **Keywords** line, so searching an acronym (e.g. `FOSCTTM`, `Moran`, `ZINB`) lands on the right paper.
 - **In the glossary:** Find on page also *filters the table rows*, so typing `censoring` leaves only the rows that mention it.
 
@@ -56,12 +56,12 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
 ## Adding a new paper
 
 1. Copy an existing file in `papers/` to `papers/<short-name>.md`.
-2. Keep the same skeleton: `Guide → Cheat sheet → Practice exam → Sources`.
-3. Wrap every model answer in:
+2. Keep the same skeleton: `Guide → Cheat sheet → Self-test questions → Sources`.
+3. Wrap every answer in:
 
    ```html
    <details>
-   <summary>Show Model Answer & Grading Scheme</summary>
+   <summary>Show answer & key points</summary>
 
    ...answer in Markdown (leave the blank lines above and below)...
 
@@ -76,11 +76,11 @@ Try each question first, then open **Show Model Answer & Grading Scheme**.
 
 - Math: `$inline$` and `$$display$$` on their own lines. Inside Markdown tables, avoid writing a literal pipe character in formulas.
 - Every number from a paper should be traceable to the paper or its official model card. Your own illustrative numbers should be labelled *"worked example"*.
-- **Medium export:** Medium does not render LaTeX or `<details>`. Paste the Guide section, turn display equations into images or code blocks, and leave out the exam (or link back to this site).
+- **Medium export:** Medium does not render LaTeX or `<details>`. Paste the Guide section, turn display equations into images or code blocks, and leave out the question blocks (or link back to this site).
 
 ## Deploying on GitHub Pages (one time)
 
-1. Push `index.html`, `README.md`, `_sidebar.md`, `exam-playbook.md`, `.nojekyll` and the `papers/` folder to the repo.
+1. Push `index.html`, `README.md`, `_sidebar.md`, `playbook.md`, `.nojekyll` and the `papers/` folder to the repo.
 2. Go to **[Settings → Pages](https://github.com/luisaellamueller/ml/settings/pages) → Build and deployment → Deploy from a branch**, then choose `main` and `/ (root)`.
 3. Open <https://luisaellamueller.github.io/ml/>. The first deploy takes a few minutes; later pushes go live in about a minute.
 

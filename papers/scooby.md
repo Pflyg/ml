@@ -48,103 +48,103 @@ Earlier single-cell sequence models existed but were **local**: they predicted b
 - In silico motif deletion reports model behaviour, so causal claims about regulators need perturbation validation.
 - Predicts coverage and insertions, not the downstream phenotype; a predicted per-cell change is not a demonstrated cellular consequence.
 
-## 5. Exam-style questions
+## 5. Understanding questions
 
 **Q1.** What makes scooby's predictions cell-specific?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The sequence trunk is shared and would by itself give one prediction per sequence, so cell specificity comes from the decoder, which is conditioned on the cell's position in a precomputed single-cell embedding. Feeding the same DNA sequence together with different cell coordinates therefore yields different predicted coverage and insertion profiles, one per cell. Conditioning on a continuous embedding rather than on a discrete cell-type label is deliberate, because it allows the model to be queried for cells anywhere in the embedding, including intermediate differentiation states and cells whose type was not explicitly annotated.
+**Answer.** The sequence trunk is shared and would by itself give one prediction per sequence, so cell specificity comes from the decoder, which is conditioned on the cell's position in a precomputed single-cell embedding. Feeding the same DNA sequence together with different cell coordinates therefore yields different predicted coverage and insertion profiles, one per cell. Conditioning on a continuous embedding rather than on a discrete cell-type label is deliberate, because it allows the model to be queried for cells anywhere in the embedding, including intermediate differentiation states and cells whose type was not explicitly annotated.
 
-**Grading keywords:** cell-state-conditioned decoder on top of a shared trunk (0.75); same sequence plus different cell coordinates gives different profiles (0.5); continuous embedding rather than discrete labels, covering intermediates (0.25).
+**Key points:** cell-state-conditioned decoder on top of a shared trunk; same sequence plus different cell coordinates gives different profiles; continuous embedding rather than discrete labels, covering intermediates.
 
 </details>
 
 **Q2.** Which pretrained model does scooby build on, and what does it predict?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** It builds on Borzoi, a bulk sequence-to-profile model that takes five hundred and twenty-four thousand base pairs of DNA and predicts RNA-seq coverage and other genomic assays in thirty-two base pair bins. scooby reuses Borzoi's stem to obtain sequence embeddings at that same thirty-two base pair resolution and predicts, for each individual cell, single-cell RNA-seq coverage along the sequence together with single-cell ATAC-seq insertion profiles, so it is a multimodal single-cell counterpart of a bulk multiomic coverage model.
+**Answer.** It builds on Borzoi, a bulk sequence-to-profile model that takes five hundred and twenty-four thousand base pairs of DNA and predicts RNA-seq coverage and other genomic assays in thirty-two base pair bins. scooby reuses Borzoi's stem to obtain sequence embeddings at that same thirty-two base pair resolution and predicts, for each individual cell, single-cell RNA-seq coverage along the sequence together with single-cell ATAC-seq insertion profiles, so it is a multimodal single-cell counterpart of a bulk multiomic coverage model.
 
-**Grading keywords:** Borzoi, 524 kb input and 32 bp resolution (0.75); outputs scRNA coverage and scATAC insertions per cell (0.75).
+**Key points:** Borzoi, 524 kb input and 32 bp resolution; outputs scRNA coverage and scATAC insertions per cell.
 
 </details>
 
 **Q3.** What is LoRA and why is it used here?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Low-rank adaptation freezes a pretrained network's weights and introduces small trainable low-rank matrices whose product is added to selected weight matrices, so that only a tiny fraction of the parameters is updated while the effective change to the representation can still be substantial. It is used here because fully fine-tuning a model of Borzoi's size on a single-cell dataset would both overfit, given how sparse single-cell coverage is, and be computationally expensive, whereas low-rank adaptation lets the sequence representation be retuned for the new assay and the single-cell setting while retaining the pretrained behaviour that the sparse data could not relearn.
+**Answer.** Low-rank adaptation freezes a pretrained network's weights and introduces small trainable low-rank matrices whose product is added to selected weight matrices, so that only a tiny fraction of the parameters is updated while the effective change to the representation can still be substantial. It is used here because fully fine-tuning a model of Borzoi's size on a single-cell dataset would both overfit, given how sparse single-cell coverage is, and be computationally expensive, whereas low-rank adaptation lets the sequence representation be retuned for the new assay and the single-cell setting while retaining the pretrained behaviour that the sparse data could not relearn.
 
-**Grading keywords:** frozen weights plus small low-rank trainable updates (0.75); avoids overfitting on sparse single-cell data and is cheap (0.75).
+**Key points:** frozen weights plus small low-rank trainable updates; avoids overfitting on sparse single-cell data and is cheap.
 
 </details>
 
 **Q4.** Why is comparing scooby's prediction against the average of a cell's 100 nearest neighbours an important control?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** A single cell's measured profile is extremely sparse and noisy, so almost any smoothing procedure will agree with it better than the raw data agree with themselves, and a model could appear to succeed merely by predicting something close to the local average of similar cells, which requires no sequence understanding at all. Comparing against the average of the hundred nearest neighbours in the embedding sets exactly that bar: it asks whether scooby's sequence-based prediction is closer to the cell's measurement than a prediction obtained by copying from its neighbours. Passing that comparison is what distinguishes genuine sequence-to-profile modelling at single-cell resolution from sophisticated neighbourhood smoothing.
+**Answer.** A single cell's measured profile is extremely sparse and noisy, so almost any smoothing procedure will agree with it better than the raw data agree with themselves, and a model could appear to succeed merely by predicting something close to the local average of similar cells, which requires no sequence understanding at all. Comparing against the average of the hundred nearest neighbours in the embedding sets exactly that bar: it asks whether scooby's sequence-based prediction is closer to the cell's measurement than a prediction obtained by copying from its neighbours. Passing that comparison is what distinguishes genuine sequence-to-profile modelling at single-cell resolution from sophisticated neighbourhood smoothing.
 
-**Grading keywords:** sparse data make any smoothing look good (0.75); neighbour average is the smoothing baseline requiring no sequence (0.5); passing it demonstrates sequence contribution (0.25).
+**Key points:** sparse data make any smoothing look good; neighbour average is the smoothing baseline requiring no sequence; passing it demonstrates sequence contribution.
 
 </details>
 
 **Q5.** Explain how scooby decomposes a bulk eQTL effect, and why a bulk model cannot do this.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** For a variant with a known bulk effect, scooby predicts the profiles of the reference and alternative sequences separately for every cell in the dataset, so the variant's predicted effect becomes a distribution across cells rather than a single number, and cells can be grouped by type or state to see which populations carry the effect; because the model predicts both expression coverage and accessibility insertions, the effect can additionally be separated into a chromatin component and a transcriptional component. A bulk model structurally cannot do this because it has only one output per track, which represents an average over the tissue, so it has no mechanism for assigning different effects to different cells and a variant acting in opposite directions in two lineages can appear to have no effect at all.
+**Answer.** For a variant with a known bulk effect, scooby predicts the profiles of the reference and alternative sequences separately for every cell in the dataset, so the variant's predicted effect becomes a distribution across cells rather than a single number, and cells can be grouped by type or state to see which populations carry the effect; because the model predicts both expression coverage and accessibility insertions, the effect can additionally be separated into a chromatin component and a transcriptional component. A bulk model structurally cannot do this because it has only one output per track, which represents an average over the tissue, so it has no mechanism for assigning different effects to different cells and a variant acting in opposite directions in two lineages can appear to have no effect at all.
 
-**Grading keywords:** per-cell ref versus alt prediction gives a distribution of effects, groupable by population (0.75); separation into accessibility and expression components (0.5); bulk has one averaged output, opposing effects cancel (0.5).
+**Key points:** per-cell ref versus alt prediction gives a distribution of effects, groupable by population; separation into accessibility and expression components; bulk has one averaged output, opposing effects cancel.
 
 </details>
 
 **Q6.** scooby conditions on an externally computed cell embedding. Describe the risk and how you would test for it.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The embedding defines what the model means by a cell state, so any distortion in it propagates directly into the conditioning: if the embedding is confounded by batch, scooby may learn to predict batch-associated profile differences as if they were biological, and if the embedding was built from a restricted gene set or over-corrected during integration, genuinely distinct states may be collapsed so that the model cannot distinguish them. I would test this by recomputing the embedding with different pipelines and parameters, for instance with and without batch correction and with different numbers of highly variable genes, and checking whether the predicted cell-specific profiles and the eQTL decomposition are stable; I would also check whether predicted differences between cells align better with batch labels than with cell-type labels, and whether holding out an entire batch or donor degrades predictions more than holding out random cells.
+**Answer.** The embedding defines what the model means by a cell state, so any distortion in it propagates directly into the conditioning: if the embedding is confounded by batch, scooby may learn to predict batch-associated profile differences as if they were biological, and if the embedding was built from a restricted gene set or over-corrected during integration, genuinely distinct states may be collapsed so that the model cannot distinguish them. I would test this by recomputing the embedding with different pipelines and parameters, for instance with and without batch correction and with different numbers of highly variable genes, and checking whether the predicted cell-specific profiles and the eQTL decomposition are stable; I would also check whether predicted differences between cells align better with batch labels than with cell-type labels, and whether holding out an entire batch or donor degrades predictions more than holding out random cells.
 
-**Grading keywords:** embedding defines the conditioning, batch confounding or over-correction propagates (0.75); stability across embedding pipelines (0.5); alignment with batch versus biology, held-out batch or donor test (0.5).
+**Key points:** embedding defines the conditioning, batch confounding or over-correction propagates; stability across embedding pipelines; alignment with batch versus biology, held-out batch or donor test.
 
 </details>
 
 **Q7.** AlphaGenome lists the absence of native single-cell conditioning as a limitation and names scooby. Explain what "native" would mean and what scooby's approach gives up by not being native.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Native single-cell conditioning would mean that the model is trained from the outset with a cell-state input, so that the shared trunk itself learns representations which interact with cell state, and the training objective is defined on single-cell measurements across many tissues. scooby instead adapts a model whose trunk was trained to predict bulk averages, so the representation it starts from encodes the average regulatory logic, and adaptation is restricted to low-rank updates plus a conditioned decoder. What this gives up is the possibility that cell state influences early, low-level feature extraction rather than only the read-out, and it means the model inherits whatever the bulk pretraining smoothed away, including cell-type-specific effects that were averaged out of the training targets. In exchange it gains an enormous amount of statistical strength from the bulk data, which is almost certainly the right trade given how sparse single-cell coverage is.
+**Answer.** Native single-cell conditioning would mean that the model is trained from the outset with a cell-state input, so that the shared trunk itself learns representations which interact with cell state, and the training objective is defined on single-cell measurements across many tissues. scooby instead adapts a model whose trunk was trained to predict bulk averages, so the representation it starts from encodes the average regulatory logic, and adaptation is restricted to low-rank updates plus a conditioned decoder. What this gives up is the possibility that cell state influences early, low-level feature extraction rather than only the read-out, and it means the model inherits whatever the bulk pretraining smoothed away, including cell-type-specific effects that were averaged out of the training targets. In exchange it gains an enormous amount of statistical strength from the bulk data, which is almost certainly the right trade given how sparse single-cell coverage is.
 
-**Grading keywords:** native means cell state in training from the start, shaping the trunk (0.75); scooby's trunk encodes averages, adaptation only low-rank plus decoder (0.5); the trade buys statistical strength from bulk data (0.5).
+**Key points:** native means cell state in training from the start, shaping the trunk; scooby's trunk encodes averages, adaptation only low-rank plus decoder; the trade buys statistical strength from bulk data.
 
 </details>
 
 **Q8.** You find that scooby predicts a strong effect of a variant in one rare cell population. What checks would you run before believing it?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** First I would check how that population is represented: how many cells it contains, how well-separated it is in the embedding, and whether its predicted profiles are supported by enough measured coverage to have constrained the model during training, since a rare population may be modelled largely by extrapolation from its neighbours. Second I would check robustness: whether the effect persists when the embedding is recomputed, across different random seeds and model replicates, and when the variant is scored with shifted sequence windows, since sequence models are known to be sensitive to window placement. Third I would check mechanism and consistency: whether the predicted effect coincides with a recognisable motif for a factor expressed in that population, whether the accessibility and expression components agree in direction, and whether the population-level effect is consistent with the known bulk eQTL effect size once population frequency is taken into account. Finally I would seek external evidence, such as allele-specific expression or accessibility in that population from single-cell data in heterozygous donors, which is the natural validation because the two alleles share the same cell.
+**Answer.** First I would check how that population is represented: how many cells it contains, how well-separated it is in the embedding, and whether its predicted profiles are supported by enough measured coverage to have constrained the model during training, since a rare population may be modelled largely by extrapolation from its neighbours. Second I would check robustness: whether the effect persists when the embedding is recomputed, across different random seeds and model replicates, and when the variant is scored with shifted sequence windows, since sequence models are known to be sensitive to window placement. Third I would check mechanism and consistency: whether the predicted effect coincides with a recognisable motif for a factor expressed in that population, whether the accessibility and expression components agree in direction, and whether the population-level effect is consistent with the known bulk eQTL effect size once population frequency is taken into account. Finally I would seek external evidence, such as allele-specific expression or accessibility in that population from single-cell data in heterozygous donors, which is the natural validation because the two alleles share the same cell.
 
-**Grading keywords:** population size, separation and measured support, extrapolation risk (0.75); robustness to embedding, seeds and window shifts (0.5); motif and factor expression, accessibility–expression consistency, reconciliation with bulk effect (0.5); allele-specific single-cell validation (0.25).
+**Key points:** population size, separation and measured support, extrapolation risk; robustness to embedding, seeds and window shifts; motif and factor expression, accessibility–expression consistency, reconciliation with bulk effect; allele-specific single-cell validation.
 
 </details>
 
 **Q9.** Compare scooby, Borzoi and AlphaGenome as tools for answering "does this non-coding variant matter, and to which cells?", and say which you would use and why.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Borzoi answers the first half of the question for bulk tissues, predicting RNA-seq coverage over five hundred and twenty-four kilobases at thirty-two base pair resolution for many tissue tracks, which supports expression, polyadenylation and splicing-related scores but only at the granularity of whichever tissue tracks exist. AlphaGenome broadens the modalities and the context, reading a megabase and predicting eleven modalities down to single-base resolution with strong variant-effect performance, so it is the best single tool for asking which molecular process a variant perturbs, but its outputs are still fixed tracks representing bulk cell types, which is why its own authors list the absence of single-cell conditioning as a limitation. scooby is the only one of the three that answers the second half of the question directly, because its decoder is conditioned on a cell's position in an embedding and so returns a distribution of effects across individual cells, including a split between accessibility and expression. In practice I would screen with AlphaGenome to establish whether and how the variant acts, then use scooby on a single-cell dataset of the relevant tissue to attribute the effect to populations, treating scooby's per-cell numbers as hypotheses to be checked by allele-specific single-cell data because of its dependence on the pretrained trunk and the external embedding.
+**Answer.** Borzoi answers the first half of the question for bulk tissues, predicting RNA-seq coverage over five hundred and twenty-four kilobases at thirty-two base pair resolution for many tissue tracks, which supports expression, polyadenylation and splicing-related scores but only at the granularity of whichever tissue tracks exist. AlphaGenome broadens the modalities and the context, reading a megabase and predicting eleven modalities down to single-base resolution with strong variant-effect performance, so it is the best single tool for asking which molecular process a variant perturbs, but its outputs are still fixed tracks representing bulk cell types, which is why its own authors list the absence of single-cell conditioning as a limitation. scooby is the only one of the three that answers the second half of the question directly, because its decoder is conditioned on a cell's position in an embedding and so returns a distribution of effects across individual cells, including a split between accessibility and expression. In practice I would screen with AlphaGenome to establish whether and how the variant acts, then use scooby on a single-cell dataset of the relevant tissue to attribute the effect to populations, treating scooby's per-cell numbers as hypotheses to be checked by allele-specific single-cell data because of its dependence on the pretrained trunk and the external embedding.
 
-**Grading keywords:** correct characterisation of each model's inputs, outputs and granularity (0.75); only scooby resolves per-cell attribution with modality split (0.5); sensible combined workflow with stated caveats (0.75).
+**Key points:** correct characterisation of each model's inputs, outputs and granularity; only scooby resolves per-cell attribution with modality split; sensible combined workflow with stated caveats.
 
 </details>

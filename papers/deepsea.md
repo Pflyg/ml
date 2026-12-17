@@ -56,103 +56,103 @@ Any single TF ChIP-seq experiment provides a modest number of positives and is n
 - Training labels come from a biased compendium of cell lines; features are not available for most primary tissues.
 - The functional significance score is **supervised on known variants**, so it inherits the ascertainment bias of those catalogues: variants resembling previously discovered ones score best.
 
-## 7. Exam-style questions
+## 7. Understanding questions
 
 **Q1.** What does DeepSEA take as input and what exactly does it predict?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The input is a one-thousand-base-pair window of DNA in one-hot encoding, four channels wide, centred on the region of interest. The output is a vector of nine hundred and nineteen probabilities, one for each chromatin feature in the training compendium, comprising six hundred and ninety transcription-factor ChIP-seq profiles, one hundred and twenty-five DNase hypersensitivity profiles and one hundred and four histone-mark profiles, measured across many cell types by ENCODE and Roadmap Epigenomics. Each probability is the model's estimate that the central two-hundred-base-pair bin of the window overlaps a called peak for that feature, so the surrounding sequence serves as context for a prediction about the centre.
+**Answer.** The input is a one-thousand-base-pair window of DNA in one-hot encoding, four channels wide, centred on the region of interest. The output is a vector of nine hundred and nineteen probabilities, one for each chromatin feature in the training compendium, comprising six hundred and ninety transcription-factor ChIP-seq profiles, one hundred and twenty-five DNase hypersensitivity profiles and one hundred and four histone-mark profiles, measured across many cell types by ENCODE and Roadmap Epigenomics. Each probability is the model's estimate that the central two-hundred-base-pair bin of the window overlaps a called peak for that feature, so the surrounding sequence serves as context for a prediction about the centre.
 
-**Grading keywords:** 1 kb one-hot input (0.5); 919 features with the three categories (0.5); probability that the central bin overlaps a peak, context versus target (0.5).
+**Key points:** 1 kb one-hot input; 919 features with the three categories; probability that the central bin overlaps a peak, context versus target.
 
 </details>
 
 **Q2.** Describe how DeepSEA scores a single-nucleotide variant.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The variant is placed at the centre of a one-kilobase window, and two sequences are constructed, one carrying the reference allele and one carrying the alternative allele. Both are passed through the network, giving two vectors of nine hundred and nineteen predicted probabilities, and the chromatin effect of the variant on each feature is summarised by both the absolute difference and the logarithm of the ratio between the alternative and reference probabilities. These effects are then calibrated against a background distribution of common variants, so that each feature's effect can be expressed as the proportion of background variants with a larger effect, and the calibrated effects are combined with evolutionary conservation scores by a boosted-tree classifier into a single functional significance score.
+**Answer.** The variant is placed at the centre of a one-kilobase window, and two sequences are constructed, one carrying the reference allele and one carrying the alternative allele. Both are passed through the network, giving two vectors of nine hundred and nineteen predicted probabilities, and the chromatin effect of the variant on each feature is summarised by both the absolute difference and the logarithm of the ratio between the alternative and reference probabilities. These effects are then calibrated against a background distribution of common variants, so that each feature's effect can be expressed as the proportion of background variants with a larger effect, and the calibrated effects are combined with evolutionary conservation scores by a boosted-tree classifier into a single functional significance score.
 
-**Grading keywords:** two sequences differing at the centre, forward pass each (0.5); absolute difference and log ratio per feature (0.5); e-value calibration plus conservation into one score (0.5).
+**Key points:** two sequences differing at the centre, forward pass each; absolute difference and log ratio per feature; e-value calibration plus conservation into one score.
 
 </details>
 
 **Q3.** Why is a single multi-task network preferred over 919 separate networks?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Individual chromatin-feature experiments provide limited numbers of positive examples and are noisy, so a separate network for each would overfit and would learn each motif independently from a small sample. A shared convolutional trunk trained on all features at once is forced to learn motif detectors that are useful across many factors and cell types, which acts as a strong regulariser and lets poorly sampled features benefit from the data of well sampled ones. Multi-task training also makes variant interpretation coherent, because one forward pass yields the predicted change in every feature on a common scale, instead of requiring hundreds of separately tuned models whose outputs would have to be combined in an ad hoc way.
+**Answer.** Individual chromatin-feature experiments provide limited numbers of positive examples and are noisy, so a separate network for each would overfit and would learn each motif independently from a small sample. A shared convolutional trunk trained on all features at once is forced to learn motif detectors that are useful across many factors and cell types, which acts as a strong regulariser and lets poorly sampled features benefit from the data of well sampled ones. Multi-task training also makes variant interpretation coherent, because one forward pass yields the predicted change in every feature on a common scale, instead of requiring hundreds of separately tuned models whose outputs would have to be combined in an ad hoc way.
 
-**Grading keywords:** few positives per feature, regularisation through sharing (0.75); transfer to rare features (0.25); coherent, single-pass variant scoring (0.5).
+**Key points:** few positives per feature, regularisation through sharing; transfer to rare features; coherent, single-pass variant scoring.
 
 </details>
 
 **Q4.** DeepSEA reports AUROC near 0.95 for many transcription-factor tasks. Why is this number optimistic, and what should be reported instead?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** For any one chromatin feature the positive class is a tiny fraction of genomic windows, so the negative set is enormous and the false-positive rate is divided by a very large number; a model can therefore rank most positives above most negatives, giving a high area under the receiver operating characteristic curve, while still producing mostly false positives among its highest-scoring predictions. The quantity that matters operationally is precision at the top of the ranking, so the area under the precision–recall curve should be reported together with the positive rate, since the random baseline for that curve equals the prevalence rather than one half. Reporting both makes clear whether a feature is genuinely predictable or merely rare.
+**Answer.** For any one chromatin feature the positive class is a tiny fraction of genomic windows, so the negative set is enormous and the false-positive rate is divided by a very large number; a model can therefore rank most positives above most negatives, giving a high area under the receiver operating characteristic curve, while still producing mostly false positives among its highest-scoring predictions. The quantity that matters operationally is precision at the top of the ranking, so the area under the precision–recall curve should be reported together with the positive rate, since the random baseline for that curve equals the prevalence rather than one half. Reporting both makes clear whether a feature is genuinely predictable or merely rare.
 
-**Grading keywords:** extreme imbalance inflates AUROC (0.75); AUPRC with prevalence as the baseline (0.75).
+**Key points:** extreme imbalance inflates AUROC; AUPRC with prevalence as the baseline.
 
 </details>
 
 **Q5.** Explain why DeepSEA computes both an absolute difference and a log ratio of predicted probabilities, with a numerical illustration.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The two summaries answer different questions and each is misleading alone. Consider a feature whose predicted probability rises from 0.02 with the reference allele to 0.06 with the alternative allele, and a second feature that rises from 0.50 to 0.54. The absolute differences are identical at 0.04, which suggests equal importance, but the first case is a tripling of a near-zero baseline, with a log ratio of about 1.1 in base two, whereas the second is a change of eight per cent with a log ratio of about 0.11. In a weakly marked region a tripling can be the difference between an element being inactive and active, so the relative change captures biologically meaningful events at low baselines, while the absolute change prevents tiny, noise-dominated probabilities from producing enormous ratios. Reporting both therefore avoids systematically favouring either strongly or weakly marked regions.
+**Answer.** The two summaries answer different questions and each is misleading alone. Consider a feature whose predicted probability rises from 0.02 with the reference allele to 0.06 with the alternative allele, and a second feature that rises from 0.50 to 0.54. The absolute differences are identical at 0.04, which suggests equal importance, but the first case is a tripling of a near-zero baseline, with a log ratio of about 1.1 in base two, whereas the second is a change of eight per cent with a log ratio of about 0.11. In a weakly marked region a tripling can be the difference between an element being inactive and active, so the relative change captures biologically meaningful events at low baselines, while the absolute change prevents tiny, noise-dominated probabilities from producing enormous ratios. Reporting both therefore avoids systematically favouring either strongly or weakly marked regions.
 
-**Grading keywords:** worked example with matched absolute differences (0.75); relative change matters at low baseline, absolute change guards against noise amplification (0.75).
+**Key points:** worked example with matched absolute differences; relative change matters at low baseline, absolute change guards against noise amplification.
 
 </details>
 
 **Q6.** The functional significance score is trained on known regulatory variants. What bias does this introduce?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The positive examples are variants that have already been discovered and curated, which means they were found by the methods and in the contexts that previous studies could interrogate, typically promoter-proximal variants in well-studied genes, well-powered tissues and common-disease association studies. A classifier trained to recognise such variants therefore learns the signature of previously discoverable variants rather than of functional variants in general, and will rank novel mechanisms, rare-variant effects and variants acting in poorly profiled cell types below their true importance. The practical consequences are that reported performance is an optimistic estimate of prospective performance and that validation requires independent, prospectively collected functional data such as reporter assays rather than further curated catalogues.
+**Answer.** The positive examples are variants that have already been discovered and curated, which means they were found by the methods and in the contexts that previous studies could interrogate, typically promoter-proximal variants in well-studied genes, well-powered tissues and common-disease association studies. A classifier trained to recognise such variants therefore learns the signature of previously discoverable variants rather than of functional variants in general, and will rank novel mechanisms, rare-variant effects and variants acting in poorly profiled cell types below their true importance. The practical consequences are that reported performance is an optimistic estimate of prospective performance and that validation requires independent, prospectively collected functional data such as reporter assays rather than further curated catalogues.
 
-**Grading keywords:** ascertainment bias of curated catalogues (0.75); under-ranks novel mechanisms and unprofiled cell types (0.5); needs prospective functional validation (0.25).
+**Key points:** ascertainment bias of curated catalogues; under-ranks novel mechanisms and unprofiled cell types; needs prospective functional validation.
 
 </details>
 
 **Q7.** A colleague proposes extending DeepSEA by simply increasing the input window from 1 kb to 100 kb while keeping the architecture. Explain what will and will not improve.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Widening the window does make distal sequence formally visible, but with a stack of convolutions and poolings followed by a fully connected layer it mostly adds parameters and noise rather than usable long-range information: the receptive field of a given output unit grows only slowly with depth, the fully connected layer over a hundred-fold longer sequence has far more weights to fit from the same number of labelled windows, and the proportion of genuinely informative distal positions among all distal positions is small, so the class imbalance between real and candidate regulatory elements worsens with distance. What is needed instead is an architecture whose interactions are both long-range and content-dependent, which is why the field moved to dilated convolutions in Basenji and then to self-attention in Enformer; even then, Karollus and colleagues showed empirically that the effective use of distal sequence lags far behind the nominal receptive field.
+**Answer.** Widening the window does make distal sequence formally visible, but with a stack of convolutions and poolings followed by a fully connected layer it mostly adds parameters and noise rather than usable long-range information: the receptive field of a given output unit grows only slowly with depth, the fully connected layer over a hundred-fold longer sequence has far more weights to fit from the same number of labelled windows, and the proportion of genuinely informative distal positions among all distal positions is small, so the class imbalance between real and candidate regulatory elements worsens with distance. What is needed instead is an architecture whose interactions are both long-range and content-dependent, which is why the field moved to dilated convolutions in Basenji and then to self-attention in Enformer; even then, Karollus and colleagues showed empirically that the effective use of distal sequence lags far behind the nominal receptive field.
 
-**Grading keywords:** receptive field and parameter blow-up, not more usable signal (0.75); worsening imbalance of true versus candidate distal elements (0.5); dilated convolutions and attention as the real fixes, with the Karollus caveat (0.75).
+**Key points:** receptive field and parameter blow-up, not more usable signal; worsening imbalance of true versus candidate distal elements; dilated convolutions and attention as the real fixes, with the Karollus caveat.
 
 </details>
 
 **Q8.** Compare DeepSEA's output representation with Sei's sequence classes and with Borzoi's coverage tracks, and say what each buys.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** DeepSEA outputs a long vector of independent binary probabilities, one per experimental profile, which is faithful to the training data but is highly redundant and leaves the analyst to decide how to summarise hundreds of correlated changes for a single variant. Sei keeps that style of output but adds an interpretable layer on top, clustering the predicted profiles of tens of millions of genomic windows into forty named sequence classes and scoring a variant by its projection onto those class directions, which denoises by averaging over correlated tracks and yields an answer phrased in terms of regulatory programmes. Borzoi changes the output type altogether, predicting quantitative coverage along the sequence at thirty-two-base-pair resolution rather than binary peak membership, which preserves where within a region the signal lies and how much of it there is, and therefore supports scores for splicing, polyadenylation and gene-level expression that a binary peak label cannot express.
+**Answer.** DeepSEA outputs a long vector of independent binary probabilities, one per experimental profile, which is faithful to the training data but is highly redundant and leaves the analyst to decide how to summarise hundreds of correlated changes for a single variant. Sei keeps that style of output but adds an interpretable layer on top, clustering the predicted profiles of tens of millions of genomic windows into forty named sequence classes and scoring a variant by its projection onto those class directions, which denoises by averaging over correlated tracks and yields an answer phrased in terms of regulatory programmes. Borzoi changes the output type altogether, predicting quantitative coverage along the sequence at thirty-two-base-pair resolution rather than binary peak membership, which preserves where within a region the signal lies and how much of it there is, and therefore supports scores for splicing, polyadenylation and gene-level expression that a binary peak label cannot express.
 
-**Grading keywords:** DeepSEA redundant binary vector, aggregation left open (0.5); Sei adds interpretable class projection that denoises (0.5); Borzoi quantitative positional coverage enables process-specific scores (0.5).
+**Key points:** DeepSEA redundant binary vector, aggregation left open; Sei adds interpretable class projection that denoises; Borzoi quantitative positional coverage enables process-specific scores.
 
 </details>
 
 **Q9.** Design an evaluation that would test whether DeepSEA's predicted chromatin effects are causal rather than correlational, and state what result would falsify the causal claim.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The evaluation must intervene on sequence while holding context fixed, so I would use saturation mutagenesis of a set of regulatory elements in a massively parallel reporter assay, measuring the activity of every single-base variant in each element, and compare the measured activity change with DeepSEA's predicted chromatin effect for the matching cell type, computing the correlation within each element rather than pooling across elements so that between-element differences cannot carry the result. I would complement this with allele-specific chromatin data from heterozygous individuals, where the two alleles sit in the same nucleus and therefore share trans context, and with CRISPR interference or base editing of predicted-critical bases in their native locus. The causal claim is falsified if, within elements, predicted effects are uncorrelated with measured effects while still correlating across elements, because that pattern shows the model is ranking elements by their general regulatory character rather than recognising which specific bases matter.
+**Answer.** The evaluation must intervene on sequence while holding context fixed, so I would use saturation mutagenesis of a set of regulatory elements in a massively parallel reporter assay, measuring the activity of every single-base variant in each element, and compare the measured activity change with DeepSEA's predicted chromatin effect for the matching cell type, computing the correlation within each element rather than pooling across elements so that between-element differences cannot carry the result. I would complement this with allele-specific chromatin data from heterozygous individuals, where the two alleles sit in the same nucleus and therefore share trans context, and with CRISPR interference or base editing of predicted-critical bases in their native locus. The causal claim is falsified if, within elements, predicted effects are uncorrelated with measured effects while still correlating across elements, because that pattern shows the model is ranking elements by their general regulatory character rather than recognising which specific bases matter.
 
-**Grading keywords:** intervention with context held fixed, saturation MPRA (0.75); within-element rather than pooled correlation (0.5); allele-specific and CRISPR complements (0.25); explicit falsification criterion (0.5).
+**Key points:** intervention with context held fixed, saturation MPRA; within-element rather than pooled correlation; allele-specific and CRISPR complements; explicit falsification criterion.
 
 </details>

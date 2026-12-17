@@ -1,10 +1,10 @@
 # Navigating the Pitfalls of Applying Machine Learning in Genomics
 
 **Paper:** Whalen, S., Schreiber, J., Noble, W. S. & Pollard, K. S. "Navigating the pitfalls of applying machine learning in genomics." *Nature Reviews Genetics* 23, 169–181 (2022). [doi:10.1038/s41576-021-00434-9](https://doi.org/10.1038/s41576-021-00434-9)
-**Lecture link:** L3 (working with DNA), after-lecture paper. **This is the single most useful page on the site during the exam:** every "is the benchmark fair?" and "design a better experiment" question is answered with this vocabulary.
+**Lecture link:** L3 (working with DNA), after-lecture paper. **This is the single most useful page on the site:** every "is the benchmark fair?" and "design a better experiment" question is answered with this vocabulary.
 **Keywords:** distributional differences, covariate shift, dependent examples, data leakage, confounding, collider, leaky preprocessing, class imbalance, unbalanced classes, chromosome split, cross-validation, group k-fold, inflated performance, effect size error, false discovery, negative controls, GC matching, AUROC, AUPRC, prevalence
 
-> **🧭 EXAM USE.** When a question asks whether a comparison is fair, walk these five pitfalls in order and name the ones that apply. When it asks you to design a better experiment, your answer is: fix the split, fit preprocessing inside the fold, match the confounder, report AUPRC with prevalence, and add a negative control.
+> **🧭 HOW TO USE THIS.** When a question asks whether a comparison is fair, walk these five pitfalls in order and name the ones that apply. When it asks you to design a better experiment, your answer is: fix the split, fit preprocessing inside the fold, match the confounder, report AUPRC with prevalence, and add a negative control.
 
 ---
 
@@ -18,7 +18,7 @@ Supervised machine learning rests on assumptions that are routinely violated by 
 | **Independent** | Each example is a fresh draw | Overlapping windows, paralogues, repeated donors, neighbouring cells |
 | **No hidden common cause** | Features relate to the label directly | GC content, sequencing depth and batch all correlate with labels |
 
-The review's contribution is not a new method but a **shared vocabulary and checklist**, which is exactly what an examiner wants you to deploy.
+The review's contribution is not a new method but a **shared vocabulary and checklist**, which is exactly what a careful reading needs.
 
 ## 2. The five pitfalls, each in full
 
@@ -82,7 +82,7 @@ The review's contribution is not a new method but a **shared vocabulary and chec
 
 ## 3. Inflated performance versus wrong conclusions
 
-A distinction the review makes that examiners like:
+A distinction the review makes that is worth keeping:
 
 | Failure | Meaning | Example |
 |---|---|---|
@@ -100,103 +100,103 @@ Useful for a "critique the paper" question:
 2. **Little quantification.** Pitfalls are described rather than measured. *Improvement:* a benchmark that induces each pitfall deliberately and reports the resulting inflation, so reviewers have a sense of magnitude.
 3. **Causal evaluation is thin.** The review stops at avoiding leakage rather than recommending interventional validation. *Improvement:* recommend perturbation benchmarks (CRISPRi, MPRA, saturation mutagenesis) as the standard for causal claims, as Karollus and colleagues did.
 
-## 5. Exam-style questions
+## 5. Understanding questions
 
 **Q1.** Name the five pitfalls and give one genomic instance of each.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The first is distributional differences, for example training a model on immortalised cell lines and applying it to primary tissue, where the input distribution and the feature-label relationship both differ. The second is dependent examples, for example tiling the genome into overlapping sequence windows so that a test window shares most of its sequence with windows used in training. The third is confounding, for example GC content influencing both the sequence features and whether a peak is called, so the model learns composition rather than binding. The fourth is leaky preprocessing, for example selecting highly variable genes or fitting a normalisation on the complete dataset before splitting it, so that information from the held-out data has already entered the features. The fifth is unbalanced classes, for example true causal variants making up around one per cent of the candidates in a locus, so that threshold-free metrics averaged over the negatives look excellent while precision at the operating point is poor.
+**Answer.** The first is distributional differences, for example training a model on immortalised cell lines and applying it to primary tissue, where the input distribution and the feature-label relationship both differ. The second is dependent examples, for example tiling the genome into overlapping sequence windows so that a test window shares most of its sequence with windows used in training. The third is confounding, for example GC content influencing both the sequence features and whether a peak is called, so the model learns composition rather than binding. The fourth is leaky preprocessing, for example selecting highly variable genes or fitting a normalisation on the complete dataset before splitting it, so that information from the held-out data has already entered the features. The fifth is unbalanced classes, for example true causal variants making up around one per cent of the candidates in a locus, so that threshold-free metrics averaged over the negatives look excellent while precision at the operating point is poor.
 
-**Grading keywords:** all five named (1.0, 0.2 each); a correct and specific genomic instance for each (1.0, 0.2 each).
+**Key points:** all five named (1.0, 0.2 each); a correct and specific genomic instance for each (1.0, 0.2 each).
 
 </details>
 
 **Q2.** Define a collider and give a genomic example in which adjusting for it induces a spurious association.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** A collider is a variable that is a common effect of two other variables, that is both of them point into it in a causal diagram. Conditioning on a collider, whether by stratifying on it, filtering to one of its values or including it as a covariate, opens a non-causal path between its two causes and therefore induces an association between them that does not exist in the unconditioned population. A genomic example is restriction of an analysis to called ChIP-seq peaks: whether a region is called as a peak depends both on genuine transcription-factor binding and on chromatin accessibility and GC-driven sequencing efficiency, so analysing only peaks conditions on that common effect and can create an apparent relationship between GC content and binding among the retained regions even when none exists genome-wide. A second example is restricting to samples that passed quality control, where passing depends both on disease status and on RNA quality, which induces an artefactual association between the two.
+**Answer.** A collider is a variable that is a common effect of two other variables, that is both of them point into it in a causal diagram. Conditioning on a collider, whether by stratifying on it, filtering to one of its values or including it as a covariate, opens a non-causal path between its two causes and therefore induces an association between them that does not exist in the unconditioned population. A genomic example is restriction of an analysis to called ChIP-seq peaks: whether a region is called as a peak depends both on genuine transcription-factor binding and on chromatin accessibility and GC-driven sequencing efficiency, so analysing only peaks conditions on that common effect and can create an apparent relationship between GC content and binding among the retained regions even when none exists genome-wide. A second example is restricting to samples that passed quality control, where passing depends both on disease status and on RNA quality, which induces an artefactual association between the two.
 
-**Grading keywords:** common effect of two variables, formally stated (0.5); conditioning opens a non-causal path and induces association (0.5); a concrete, correct genomic example (1.0).
+**Key points:** common effect of two variables, formally stated; conditioning opens a non-causal path and induces association; a concrete, correct genomic example.
 
 </details>
 
 **Q3.** State the rule for which variables to adjust for, and why the distinction cannot be made from correlations alone.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The rule is to adjust for confounders, which are common causes of both the exposure and the outcome, and never to adjust for colliders, which are common effects of them; adjusting for a confounder removes a spurious association, whereas adjusting for a collider creates one. The distinction cannot be made from the data's correlation structure because a confounder and a collider can produce identical observed correlations with the exposure and the outcome, so the two are statistically indistinguishable without additional knowledge. Deciding which is which therefore requires a causal diagram built from subject-matter understanding of what causes what, for instance knowing that GC content influences sequencing efficiency rather than being influenced by binding, which is why the review insists on reasoning about mechanism before choosing covariates.
+**Answer.** The rule is to adjust for confounders, which are common causes of both the exposure and the outcome, and never to adjust for colliders, which are common effects of them; adjusting for a confounder removes a spurious association, whereas adjusting for a collider creates one. The distinction cannot be made from the data's correlation structure because a confounder and a collider can produce identical observed correlations with the exposure and the outcome, so the two are statistically indistinguishable without additional knowledge. Deciding which is which therefore requires a causal diagram built from subject-matter understanding of what causes what, for instance knowing that GC content influences sequencing efficiency rather than being influenced by binding, which is why the review insists on reasoning about mechanism before choosing covariates.
 
-**Grading keywords:** adjust for common causes, never for common effects (0.75); identical observed correlations, statistically indistinguishable (0.75); requires a causal diagram from domain knowledge (0.5).
+**Key points:** adjust for common causes, never for common effects; identical observed correlations, statistically indistinguishable; requires a causal diagram from domain knowledge.
 
 </details>
 
 **Q4.** A transcription-factor binding CNN reports AUROC 0.97 under random 10-fold cross-validation on overlapping 1 kb windows. Identify two pitfalls and give the fix for each.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The first pitfall is dependent examples: because the windows overlap, a window placed in the test fold shares a large part of its sequence with windows in the training fold, so the model can achieve a high score by recognising near-duplicates rather than by generalising, and random cross-validation does nothing to prevent this. The fix is to split the data by chromosome so that training and test sequences cannot overlap, using group cross-validation, and additionally to remove paralogous or repeat-related sequences, since those can be shared across chromosomes. The second pitfall is unbalanced classes: genuine binding sites occupy a tiny fraction of genomic windows, so the area under the receiver operating characteristic curve is dominated by the vast negative set and can be near one while most top-ranked predictions are false. The fix is to report the area under the precision-recall curve together with the prevalence, since that curve's random baseline equals the positive rate, and to calibrate the operating threshold to the intended use. Other defensible answers are leaky preprocessing, if motif selection or normalisation was fitted before splitting, fixed by fitting inside the training fold, and GC confounding, fixed by using composition-matched negatives.
+**Answer.** The first pitfall is dependent examples: because the windows overlap, a window placed in the test fold shares a large part of its sequence with windows in the training fold, so the model can achieve a high score by recognising near-duplicates rather than by generalising, and random cross-validation does nothing to prevent this. The fix is to split the data by chromosome so that training and test sequences cannot overlap, using group cross-validation, and additionally to remove paralogous or repeat-related sequences, since those can be shared across chromosomes. The second pitfall is unbalanced classes: genuine binding sites occupy a tiny fraction of genomic windows, so the area under the receiver operating characteristic curve is dominated by the vast negative set and can be near one while most top-ranked predictions are false. The fix is to report the area under the precision-recall curve together with the prevalence, since that curve's random baseline equals the positive rate, and to calibrate the operating threshold to the intended use. Other defensible answers are leaky preprocessing, if motif selection or normalisation was fitted before splitting, fixed by fitting inside the training fold, and GC confounding, fixed by using composition-matched negatives.
 
-**Grading keywords:** dependent examples identified with the overlap mechanism (0.5) and the chromosome or group split fix including the paralogue caveat (0.5); class imbalance identified with the AUROC inflation mechanism (0.5) and the AUPRC-with-prevalence fix (0.5).
+**Key points:** dependent examples identified with the overlap mechanism and the chromosome or group split fix including the paralogue caveat; class imbalance identified with the AUROC inflation mechanism and the AUPRC-with-prevalence fix.
 
 </details>
 
 **Q5.** Distinguish inflated performance, effect-size error and false discovery, with an example of each.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Inflated performance means that the substantive finding is correct but the reported accuracy is too high, as when leaky cross-validation on overlapping windows yields an exaggerated area under the curve while the motif the model discovered is genuinely the binding motif; the discovery stands, the number does not. Effect-size error means that the direction or existence of an effect is right but its magnitude is wrong, as when a sequence model correctly predicts that a variant lowers expression but is badly miscalibrated about by how much, which matters when the prediction is used to prioritise by severity. False discovery means that the claimed relationship does not exist at all, as when conditioning on called peaks, a collider, produces an apparent association between GC content and transcription-factor binding. The practical importance of the distinction is that a leaky analysis is not automatically worthless: what is lost is the ability to state how well the method works, which is fatal only when the number itself is the claim.
+**Answer.** Inflated performance means that the substantive finding is correct but the reported accuracy is too high, as when leaky cross-validation on overlapping windows yields an exaggerated area under the curve while the motif the model discovered is genuinely the binding motif; the discovery stands, the number does not. Effect-size error means that the direction or existence of an effect is right but its magnitude is wrong, as when a sequence model correctly predicts that a variant lowers expression but is badly miscalibrated about by how much, which matters when the prediction is used to prioritise by severity. False discovery means that the claimed relationship does not exist at all, as when conditioning on called peaks, a collider, produces an apparent association between GC content and transcription-factor binding. The practical importance of the distinction is that a leaky analysis is not automatically worthless: what is lost is the ability to state how well the method works, which is fatal only when the number itself is the claim.
 
-**Grading keywords:** all three defined correctly (0.75); a correct example for each (0.75); the consequence that leaky results may still be substantively right (0.5).
+**Key points:** all three defined correctly; a correct example for each; the consequence that leaky results may still be substantively right.
 
 </details>
 
 **Q6.** Why is chromosome hold-out insufficient on its own, and what would you add?
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Splitting by chromosome prevents the most obvious dependence, namely that two windows physically overlap or lie adjacent to one another, but relatedness in genomics is not confined to physical adjacency. Paralogous gene families, segmental duplications, transposable-element families and repeat classes have near-identical members distributed across different chromosomes, so a test chromosome can contain sequences that are close copies of training sequences, and a model can score well by recognising the family rather than by generalising. I would therefore add a similarity-based filter on top of the chromosome split, clustering sequences by alignment identity and ensuring that no cluster is split across folds, and for gene-level tasks I would hold out whole gene families; for cohort data I would additionally split by individual and, where relevant, by study or platform, so that donor-level and batch-level dependence is also removed.
+**Answer.** Splitting by chromosome prevents the most obvious dependence, namely that two windows physically overlap or lie adjacent to one another, but relatedness in genomics is not confined to physical adjacency. Paralogous gene families, segmental duplications, transposable-element families and repeat classes have near-identical members distributed across different chromosomes, so a test chromosome can contain sequences that are close copies of training sequences, and a model can score well by recognising the family rather than by generalising. I would therefore add a similarity-based filter on top of the chromosome split, clustering sequences by alignment identity and ensuring that no cluster is split across folds, and for gene-level tasks I would hold out whole gene families; for cohort data I would additionally split by individual and, where relevant, by study or platform, so that donor-level and batch-level dependence is also removed.
 
-**Grading keywords:** chromosome split handles overlap and adjacency only (0.5); paralogues, duplications and repeat families cross chromosomes (0.75); add similarity clustering, family-level and donor or study-level grouping (0.75).
+**Key points:** chromosome split handles overlap and adjacency only; paralogues, duplications and repeat families cross chromosomes; add similarity clustering, family-level and donor or study-level grouping.
 
 </details>
 
 **Q7.** A paper reports AUROC 0.88 and AUPRC 0.06 on a causal-variant benchmark with 0.5% positives. Is the model useful? Justify quantitatively.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** Both numbers must be read against the correct baselines. The area under the precision-recall curve has a random baseline equal to the prevalence, which is 0.005 here, so an area of 0.06 is about twelve times better than chance and therefore reflects a real, substantial signal rather than noise. The area under the receiver operating characteristic curve, by contrast, looks impressive largely because the negative set is enormous, so even a considerable number of false positives produces a very small false-positive rate; 0.88 should not be interpreted as nearly solving the problem. Practically the model is useful for prioritisation, that is for reducing a list of thousands of candidates to a shortlist worth testing experimentally, but not for confident individual calls, since at any usable operating point the great majority of its top predictions will still be false. A full report should therefore state the prevalence, give precision and recall at the specific threshold intended for use, and compare against a sensible baseline such as distance to the transcription start site or conservation.
+**Answer.** Both numbers must be read against the correct baselines. The area under the precision-recall curve has a random baseline equal to the prevalence, which is 0.005 here, so an area of 0.06 is about twelve times better than chance and therefore reflects a real, substantial signal rather than noise. The area under the receiver operating characteristic curve, by contrast, looks impressive largely because the negative set is enormous, so even a considerable number of false positives produces a very small false-positive rate; 0.88 should not be interpreted as nearly solving the problem. Practically the model is useful for prioritisation, that is for reducing a list of thousands of candidates to a shortlist worth testing experimentally, but not for confident individual calls, since at any usable operating point the great majority of its top predictions will still be false. A full report should therefore state the prevalence, give precision and recall at the specific threshold intended for use, and compare against a sensible baseline such as distance to the transcription start site or conservation.
 
-**Grading keywords:** AUPRC baseline equals prevalence, so 0.06 is about twelvefold enrichment (0.75); AUROC inflated by the large negative set (0.5); conclusion: useful for prioritisation not for individual calls, with the reporting requirements (0.75).
+**Key points:** AUPRC baseline equals prevalence, so 0.06 is about twelvefold enrichment; AUROC inflated by the large negative set; conclusion: useful for prioritisation not for individual calls, with the reporting requirements.
 
 </details>
 
 **Q8.** Give three distinct ways that pretraining a foundation model can leak evaluation data, and how each should be handled.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** The first is direct dataset overlap, where cells or samples from the evaluation dataset were part of the pretraining corpus, as happened with Tabula Sapiens and the immune atlas for scGPT and with part of the pancreas data for Geneformer; this should be handled by documenting corpora at study level and constructing benchmarks verifiably absent from them, reporting seen and unseen datasets separately. The second is genomic-interval overlap in sequence models, where a variant used for evaluation lies inside a region that was part of training, or where an orthologous region in another species was in training, which is why Borzoi's splits are inherited by scooby and why cross-species models need orthologue exclusion. The third is indirect leakage through the labels, where the evaluation labels were themselves produced by a pipeline related to the model's inputs, as with cell-type labels derived by highly variable gene and principal component clustering, or cross-species correspondences derived from one-to-one BLAST orthologues, which should be handled by validating against an independent modality such as morphology, electrophysiology or spatial position rather than against labels from a homologous pipeline.
+**Answer.** The first is direct dataset overlap, where cells or samples from the evaluation dataset were part of the pretraining corpus, as happened with Tabula Sapiens and the immune atlas for scGPT and with part of the pancreas data for Geneformer; this should be handled by documenting corpora at study level and constructing benchmarks verifiably absent from them, reporting seen and unseen datasets separately. The second is genomic-interval overlap in sequence models, where a variant used for evaluation lies inside a region that was part of training, or where an orthologous region in another species was in training, which is why Borzoi's splits are inherited by scooby and why cross-species models need orthologue exclusion. The third is indirect leakage through the labels, where the evaluation labels were themselves produced by a pipeline related to the model's inputs, as with cell-type labels derived by highly variable gene and principal component clustering, or cross-species correspondences derived from one-to-one BLAST orthologues, which should be handled by validating against an independent modality such as morphology, electrophysiology or spatial position rather than against labels from a homologous pipeline.
 
-**Grading keywords:** corpus overlap with the documentation and seen-versus-unseen remedy (0.75); genomic interval or orthologue overlap with split inheritance and orthologue exclusion (0.75); label circularity with independent-modality validation (0.75).
+**Key points:** corpus overlap with the documentation and seen-versus-unseen remedy; genomic interval or orthologue overlap with split inheritance and orthologue exclusion; label circularity with independent-modality validation.
 
 </details>
 
 **Q9.** You are asked to redesign the benchmark in a paper that compares a new method against five competitors on three datasets. Write the protocol.
 
 <details>
-<summary>Show Model Answer & Grading Scheme</summary>
+<summary>Show answer & key points</summary>
 
-**Model answer.** I would fix the data partition first, splitting by the unit that carries dependence, which for sequence tasks means chromosomes with an additional sequence-similarity filter and for cohort data means individuals or studies, publishing the exact partitions so that every method uses the same ones, and holding out a final test partition that is untouched during any tuning. I would then standardise the inputs, giving every method the same preprocessed matrices, the same feature selection and the same dimensionality, so that differences cannot arise from preprocessing, and I would fit every preprocessing step inside the training partition only. For hyperparameters I would give each competitor a tuning budget equal to that spent on the new method, reporting both default and tuned performance, since defaults reflect practice while tuned results reflect capability. For metrics I would report a discrimination metric and a calibration metric together with the prevalence, use the area under the precision-recall curve rather than the receiver operating characteristic alone where positives are rare, and stratify results by the main confounders and by the subgroups where the method's claim applies, for example by genomic distance or by whether a gene has any measured interaction. I would quantify uncertainty by repeating every method over several random seeds and bootstrapping the evaluation examples, reporting confidence intervals and paired tests on identical examples rather than comparing point estimates. Finally I would add controls that bound the result from below and above: a trivial baseline such as no change or distance alone, a permuted or randomised version of the method's distinctive input to show that its advantage depends on real signal, and a negative control whose correct answer is known.
+**Answer.** I would fix the data partition first, splitting by the unit that carries dependence, which for sequence tasks means chromosomes with an additional sequence-similarity filter and for cohort data means individuals or studies, publishing the exact partitions so that every method uses the same ones, and holding out a final test partition that is untouched during any tuning. I would then standardise the inputs, giving every method the same preprocessed matrices, the same feature selection and the same dimensionality, so that differences cannot arise from preprocessing, and I would fit every preprocessing step inside the training partition only. For hyperparameters I would give each competitor a tuning budget equal to that spent on the new method, reporting both default and tuned performance, since defaults reflect practice while tuned results reflect capability. For metrics I would report a discrimination metric and a calibration metric together with the prevalence, use the area under the precision-recall curve rather than the receiver operating characteristic alone where positives are rare, and stratify results by the main confounders and by the subgroups where the method's claim applies, for example by genomic distance or by whether a gene has any measured interaction. I would quantify uncertainty by repeating every method over several random seeds and bootstrapping the evaluation examples, reporting confidence intervals and paired tests on identical examples rather than comparing point estimates. Finally I would add controls that bound the result from below and above: a trivial baseline such as no change or distance alone, a permuted or randomised version of the method's distinctive input to show that its advantage depends on real signal, and a negative control whose correct answer is known.
 
-**Grading keywords:** dependence-aware published splits with an untouched test set (0.5); identical inputs and preprocessing fitted inside the fold (0.5); matched tuning budget, defaults and tuned both reported (0.5); appropriate metrics with prevalence and stratification (0.5); seeds, bootstrapping, paired tests (0.5); trivial baseline, randomised-input control and negative control (0.5).
+**Key points:** dependence-aware published splits with an untouched test set; identical inputs and preprocessing fitted inside the fold; matched tuning budget, defaults and tuned both reported; appropriate metrics with prevalence and stratification; seeds, bootstrapping, paired tests; trivial baseline, randomised-input control and negative control.
 
 </details>
